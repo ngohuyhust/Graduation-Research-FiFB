@@ -5,17 +5,19 @@
 Base URL for Flutter: `/api/v1`. Legacy `/api` remains available for React during the transition.
 
 Swagger UI: `/api/docs`. Machine-readable OpenAPI: `/api/openapi.json`.
-The paths below use the legacy prefix; replace `/api` with `/api/v1` for version 1.
+Tables with relative paths support both prefixes unless marked **v1 only**. Native auth, training profiles, recommendations and adaptive session routes use only `/api/v1`. The OpenAPI document lists the v1 paths.
 Both prefixes share validation, access control, envelopes and authentication rate limits.
 Unknown versions return 404. OpenAPI request schemas come from runtime Zod validators;
 endpoint-specific response data schemas remain untyped.
 
-The backend is the authority for authentication, authorization, validation, business rules, notifications, audit logs, and database writes. The future frontend must call these APIs only. Protected APIs derive identity from the access token and never trust frontend-sent `user_id`.
+The backend is the authority for authentication, authorization, validation, business rules, notifications, audit logs, and database writes. Flutter and React both call the backend. Protected APIs derive identity from the access token and never trust frontend-sent `user_id`.
 
 Flyway migrations in `server/flyway/sql` define the executable schema. `Document/DatabaseSQL-v2.txt`
 is a reference snapshot. V2 makes gender, height and weight optional without fabricating values
 when omitted, while preserving existing measurements. It does not require token tables,
 `email_deliveries`, or exercise library views.
+
+`GET /health` is public under both prefixes and returns `data: { "status": "ok" }`. It checks the HTTP handler; database connectivity requires a separate check.
 
 ## Auth And Tokens
 
@@ -34,7 +36,7 @@ Native Flutter clients use these version-1-only endpoints (no browser cookies):
   and returns the new token pair. `expiresAt` is the refresh-session expiry.
 - `POST /api/v1/auth/mobile/logout`: `{ refreshToken }`; revokes that session and returns 204.
 
-Token responses include `Cache-Control: no-store`. Mobile login shares the existing
+Native login and refresh responses include `Cache-Control: no-store`. Mobile login shares the existing
 authentication rate limit. Native clients store only refresh tokens in OS secure
 storage and use access tokens in the Authorization header. Registration, verification,
 password reset and `/auth/me` are shared with Web. Device listing and per-device
@@ -43,8 +45,8 @@ management are follow-up work.
 - `app_users.password_hash` stores bcrypt password hashes.
 - Refresh/session/reset token hashes and email verification OTP hashes are stored in Redis when enabled.
 - If `REDIS_DISABLED=true`, the backend uses an in-memory fallback for local development only.
-- Raw tokens and OTPs are never stored.
-- Register creates `status = pending_verification`, sends SMTP verification email, and activates the account after verification.
+- The auth store persists hashes for opaque refresh/reset tokens and verification OTPs.
+- Register creates `status = pending_verification`, sends verification email through SendGrid after the account transaction commits, and activates the account after verification.
 
 Use access tokens as:
 
@@ -65,6 +67,8 @@ Authorization: Bearer <accessToken>
 { "success": true, "data": {}, "message": "OK" }
 ```
 
+Responses with HTTP 204 have an empty body.
+
 ## Standard Error
 
 ```json
@@ -74,7 +78,8 @@ Authorization: Bearer <accessToken>
     "code": "VALIDATION_ERROR",
     "message": "Request validation failed",
     "details": {}
-  }
+  },
+  "requestId": "example-request-id"
 }
 ```
 
@@ -133,7 +138,7 @@ Verify email body:
 | PATCH  | `/users/me`         | Authenticated | Update own profile fields.                                                |
 | GET    | `/users`            | Admin         | List users with `page`, `limit`, `role`, `status`, `keyword`.             |
 | GET    | `/users/:id`        | Admin         | Get one user.                                                             |
-| PATCH  | `/users/:id/status` | Admin         | Set `active`, `locked`, or `disabled`; writes audit log and notification. |
+| PATCH  | `/users/:id/status` | Admin         | Set `active`, `locked`, `disabled`, or `pending_verification`; writes audit log and notification. |
 
 ## Trainers
 
@@ -144,17 +149,14 @@ Verify email body:
 | PUT    | `/trainers/me/profile`      | Trainer | Create/update own trainer profile.                           |
 | POST   | `/trainers/me/certificates` | Trainer | Submit certificate metadata.                                 |
 | GET    | `/trainers/me/certificates` | Trainer | List own certificates.                                       |
-| GET    | `/trainers/me/requests`     | Trainer | List incoming connection requests.                           |
-| GET    | `/trainers/me/connections`  | Trainer | List own trainer connections.                                |
-| POST   | `/trainers/me/exercises`    | Trainer | Submit pending exercise.                                     |
 
 ## Trainer Connections
 
 | Method | URL                                        | Role          | Description                                                    |
 | ------ | ------------------------------------------ | ------------- | -------------------------------------------------------------- |
-| POST   | `/trainer-connection-requests`             | User/Trainer  | Send connection request to trainer.                            |
-| GET    | `/trainer-connection-requests`             | User/Trainer  | List own outgoing or incoming requests.                        |
-| GET    | `/trainer-connection-requests/connections` | User/Trainer  | List own current/historical connections.                       |
+| POST   | `/trainer-connection-requests`             | Authenticated | Send connection request to trainer.                            |
+| GET    | `/trainer-connection-requests`             | Authenticated | List own outgoing or incoming requests.                        |
+| GET    | `/trainer-connection-requests/connections` | Authenticated | List own current/historical connections.                       |
 | PATCH  | `/trainer-connection-requests/:id/cancel`  | Request owner | Cancel pending request.                                        |
 | PATCH  | `/trainer-connection-requests/:id/approve` | Trainer       | Approve pending request and create `user_trainer_connections`. |
 | PATCH  | `/trainer-connection-requests/:id/reject`  | Trainer       | Reject pending request with `rejectReason`.                    |
@@ -165,7 +167,7 @@ Verify email body:
 | ------ | --------------------------------- | ----- | -------------------------------------- |
 | GET    | `/exercises`                      | Guest | List active exercises.                 |
 | GET    | `/exercises/:id`                  | Guest | Get active exercise detail.            |
-| POST   | `/exercises`                      | Admin | Create admin exercise.                 |
+| POST   | `/exercises`                      | Admin/Trainer | Create an exercise. Trainer submissions start as pending.                 |
 | PATCH  | `/exercises/:id`                  | Admin | Update exercise and taxonomy mappings. |
 | GET    | `/admin/exercises`                | Admin | List all exercise statuses.            |
 | PATCH  | `/admin/exercises/:id/review`     | Admin | Approve/reject submitted exercise.     |
@@ -180,7 +182,9 @@ Exercise filters: `keyword`, `bodyPart`, `equipment`, `targetMuscle`, `secondary
 | GET    | `/exercise-taxonomy/bodyParts`  | Guest | List body parts.                         |
 | GET    | `/exercise-taxonomy/equipments` | Guest | List equipment.                          |
 | GET    | `/exercise-taxonomy/muscles`    | Guest | List muscles.                            |
-| POST   | same URLs                       | Admin | Create or return existing taxonomy item. |
+| POST | `/exercise-taxonomy/bodyParts` | Admin | Create or return existing item by name. |
+| POST | `/exercise-taxonomy/equipments` | Admin | Create or return existing item by name. |
+| POST | `/exercise-taxonomy/muscles` | Admin | Create or return existing item by name. |
 
 ## Favorites
 
@@ -206,7 +210,7 @@ Item order is returned by `day_number`, then `sort_order`.
 
 | Method | URL                     | Role         | Description                                  |
 | ------ | ----------------------- | ------------ | -------------------------------------------- |
-| POST   | `/trainers/:id/reviews` | User/Trainer | Create/update review after valid connection. |
+| POST   | `/trainers/:id/reviews` | Authenticated | Create/update own review after an active connection as the trainee. |
 | GET    | `/trainers/:id/reviews` | Guest        | List visible trainer reviews.                |
 
 Rating must be 1 to 5.
@@ -219,7 +223,7 @@ Rating must be 1 to 5.
 | PATCH  | `/notifications/:id/read` | Owner         | Mark one notification read.      |
 | PATCH  | `/notifications/read-all` | Owner         | Mark all own notifications read. |
 
-Only important backend events create database notifications.
+Notifications are scoped to the recipient. Marking all as read returns HTTP 204. The server also emits unread counts over Socket.IO.
 
 ## Admin And Audit
 
@@ -233,12 +237,18 @@ Only important backend events create database notifications.
 | PATCH  | `/admin/exercises/:id/review`     | Admin | Approve/reject exercise.                                     |
 | PATCH  | `/admin/exercises/:id/deactivate` | Admin | Deactivate exercise.                                         |
 | GET    | `/admin/audit-logs`               | Admin | List audit logs; filters: `action`, `entityType`, `actorId`. |
-| GET    | `/admin/email-deliveries`         | Admin | Runtime-only SMTP delivery attempts from current process.    |
-## Training profile (Flutter onboarding)
+| GET    | `/admin/email-deliveries`         | Admin | Runtime-only SendGrid delivery attempts from current process.    |
+
+## Training profile (Flutter onboarding, v1 only)
+
+| Method | URL | Role | Result in data |
+| --- | --- | --- | --- |
+| GET | `/api/v1/users/me/training-profile` | User | Current profile or null. |
+| PUT | `/api/v1/users/me/training-profile` | User | Saved profile. |
 
 `GET /api/v1/users/me/training-profile` returns `{ profile: null }` before onboarding, otherwise the saved profile. `PUT` fully replaces the authenticated User's profile; Admin and Trainer accounts cannot access it. Both responses use the standard success envelope and `Cache-Control: no-store`.
 
-Required JSON fields: `goal` (`general_fitness`, `build_muscle`, `lose_fat`, `strength`), `experienceLevel` (`beginner`, `intermediate`, `advanced`), `daysPerWeek` (1–7), `sessionMinutes` (15–180), `location` (`home`, `gym`, `both`), `equipmentIds`, `priorityMuscleIds`, `dislikedExerciseIds` (unique UUID arrays, at most 100 each), and `limitations` (at most 1000 characters; empty is allowed). Empty selections are valid. Taxonomy IDs must exist; new disliked exercises must be active; previously excluded retired exercises may be retained. Saves are atomic; `completedAt` records the first successful save and `updatedAt` the latest. Apply Flyway V3 before using these endpoints. These preferences are inputs for the later recommendation milestone, not a generated program.
+Required JSON fields: `goal` (`general_fitness`, `build_muscle`, `lose_fat`, `strength`), `experienceLevel` (`beginner`, `intermediate`, `advanced`), `daysPerWeek` (1–7), `sessionMinutes` (15–180), `location` (`home`, `gym`, `both`), `equipmentIds`, `priorityMuscleIds`, `dislikedExerciseIds` (unique UUID arrays, at most 100 each), and `limitations` (at most 1000 characters; empty is allowed). Empty selections are valid. Taxonomy IDs must exist; new disliked exercises must be active; previously excluded retired exercises may be retained. Saves are atomic; `completedAt` records the first successful save and `updatedAt` the latest. Apply Flyway V3 before using these endpoints. The recommendation preview reads the saved profile to select a template and rank exercises.
 
 ## Flutter exercise discovery addition
 
@@ -282,6 +292,23 @@ Flutter creates private plans and omits visibility when editing existing plans.
 Archive/restore changes status without deleting items or schedules. Plan CRUD,
 Today and archive all derive ownership from authentication, including Admin callers.
 
+## Workout session history and statistics
+
+All routes in this table accept User and Trainer accounts. Reads and writes are scoped to the caller. Field names below are inside the success envelope’s `data`.
+
+| Method | URL | Request or result |
+| --- | --- | --- |
+| GET | `/workout-sessions` | Paginated history with logged-set counts. |
+| POST | `/workout-sessions` | Required `title`; optional `notes`, `workoutPlanId`, `dayNumber`, `clientOperationId`. Returns `{ session }`. |
+| GET | `/workout-sessions/stats` | `totalSessions`, `thisWeekSessions`, `totalVolumeKg`, `currentStreak`, `longestStreak`, `weeklyVolume`, `topExercises`. |
+| GET | `/workout-sessions/progression/:exerciseId` | `exerciseId`, `exerciseName`, `progression`, `personalRecord`. |
+| GET | `/workout-sessions/:id` | `{ session }` with `logs` and `planned_exercises`. |
+| PATCH | `/workout-sessions/:id` | At least one of `title`, `notes`, `completed`, `paused`, `restEndsAt`. Returns `{ session }`. |
+| POST | `/workout-sessions/:id/logs` | Required `exerciseId` and at least one of `actualReps`, `actualWeightKg`, `durationSeconds`. Optional `setNumber` (default 1), `note`, `clientOperationId`, `restEndsAt`. Returns `{ log }`. |
+| PUT | `/workout-sessions/:id/logs/:logId` | Replace a set with the same exercise ID; uses the exercise-log validator. Returns `{ log }`. |
+| DELETE | `/workout-sessions/:id/logs/:logId` | Soft-delete a set. Returns HTTP 200 with `{ log: { deleted: true } }`. |
+| GET | `/workout-sessions/:id/previous` | Required query `exerciseId` (UUID). Returns `{ items }` with previous results for that exercise. |
+
 ## Live workout sessions (V5)
 
 Apply `V5__durable_workout_sessions.sql` before running this version.
@@ -318,7 +345,7 @@ simultaneous editing from multiple devices.
 
 V5 freezes the current full plan for older sessions, whose selected day was never
 recorded. It cannot reconstruct plan versions lost before migration. New selected-day
-sessions use immutable snapshots. Existing response field names remain snake_case.
+sessions use a snapshot independent of later plan edits. Accepting a substitution or progression suggestion updates that session’s snapshot. Existing response field names remain snake_case.
 
 Flutter keeps cached session data and an ordered pending-set queue under keys
 scoped to the signed-in account using the secure-storage plugin. Requests are
@@ -335,3 +362,41 @@ removing its draft; interrupted cleanup is repeated before replay. Draft metadat
 stays on the client and does not change the API payload. Cached data is not shown after
 authorization failures or a missing session lookup. Native secure storage and Web browser persistence still
 require device/browser smoke tests (Web secure storage requires a secure context).
+
+## Recommendations and adaptive workouts (v1 only)
+
+These routes require an active, verified User account. Apply Flyway migrations through V8 for the recommendation tables, constraints and core exercise catalog. Previews return a UUID `runId` and can return a `problem` string in a successful HTTP response, for example when the training profile is missing or no candidate fits. Check the result before enabling Accept.
+
+| Method | URL | Input and result in data |
+| --- | --- | --- |
+| POST | `/api/v1/recommendations` | No body required. Uses the caller’s profile. Returns `runId` with `plan`, `selections`, `exclusions` when successful. |
+| POST | `/api/v1/recommendations/:id/accept` | Path ID is the plan preview’s run ID. Returns `{ planId }`. Repeating an accepted run returns the same plan. A stale or dismissed plan preview conflicts (409). |
+| POST | `/api/v1/recommendations/:id/dismiss` | Path ID is the caller’s run ID. Returns `{ decision: "dismissed" }`; an accepted run conflicts. |
+| POST | `/api/v1/workout-sessions/:id/substitutions` | Preview a replacement for a slot in the owned session. Returns `runId` with `replacement`, `reason`, `minutes` or a problem. |
+| POST | `/api/v1/workout-sessions/:id/substitutions/accept` | Body `{ runId }`. Applies the replacement to the session and returns `{ applied, planned_exercises }`. |
+| PUT | `/api/v1/workout-sessions/:id/exercises/:exerciseId/feedback` | Body requires `difficulty` (easy, right, hard); optional `preference` (liked, disliked). Requires a logged exercise in a finished session. Returns `{ saved: true }`. |
+| GET | `/api/v1/workout-sessions/:id/exercises/:exerciseId/suggestion` | Preview a progression target for an unlogged exercise appearing once in an active session. Returns `runId` plus advice and target, or a problem. Response uses `Cache-Control: private, no-store`. |
+| POST | `/api/v1/workout-sessions/:id/exercises/:exerciseId/suggestion/accept` | Body `{ runId }`. Applies the target to the session snapshot and returns `{ applied, planned_exercises }`. |
+
+Substitution requests require UUIDs `slotId` (the snapshot item) and `expectedExerciseId`, plus `reason` (equipment_busy, at_home, short_on_time, disliked or too_hard). Optional fields are `equipmentIds` (up to 100 UUIDs) and `remainingMinutes` (integer, 1–180). The path `:id` in the adaptive workout routes identifies the session. The run ID belongs in the accept body.
+
+## Trainer–user chat and Socket.IO
+
+| Method | URL | Role | Result in data |
+| --- | --- | --- | --- |
+| GET | `/chat/unread` | User/Trainer | `{ items }` containing unread counts by connection. |
+| GET | `/chat/:connectionId/messages` | Active connection member | Paginated messages; default page 1, limit 50, maximum limit 100. |
+| POST | `/chat/:connectionId/messages` | Active connection member | Body `{ content, messageType? }`; trimmed content 1–5000 characters, type text (default) or image. Returns `{ message }`. |
+| PATCH | `/chat/:connectionId/read` | Active connection member | Mark incoming messages read. Returns `{ updated }` with the affected count. |
+
+When Socket.IO is enabled, connect to the backend origin with an access token in `auth.token` at handshake. The server checks the account and joins its private user room. Use the UUID of an **active connection** for chat.
+
+| Direction | Event | Payload or behavior |
+| --- | --- | --- |
+| Client → server | `chat:join` | `{ connectionId }`; checks membership before joining the chat room. |
+| Client → server | `chat:send` | `{ connectionId, content, messageType? }`; persists through the same service as REST. |
+| Client → server | `chat:typing`, `chat:read` | Typing sends `{ connectionId, typing: boolean }`; read sends `{ connectionId }`. |
+| Server → room | `chat:receive`, `chat:typing`, `chat:read` | Saved message, typing state of the other participant, or read update. |
+| Server → user | `notification:new`, `notification:count` | Notification record or numeric unread count. |
+
+Chat commands accept an optional acknowledgement callback with `{ ok: true, data }` or `{ ok: false, error }`. Read persisted messages or notifications through REST after reconnecting.
