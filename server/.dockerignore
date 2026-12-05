@@ -1,6 +1,7 @@
 node_modules
 coverage
 .env
+.env.scripts
 tests
 *.md
 npm-debug.log

@@ -1,4 +1,5 @@
 // Clear exercise library cache after a direct database cleanup or rollback.
+import "../load-script-env";
 import { invalidateByPrefix } from "../../src/utils/cache";
 import { closeRedis } from "../../src/redis/client";
 

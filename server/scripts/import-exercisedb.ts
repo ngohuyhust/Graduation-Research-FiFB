@@ -1,4 +1,5 @@
 // Script ho tro import exercisedb cho server.
+import "./load-script-env";
 import { env } from "../src/config/env";
 import { withTransaction, closePool } from "../src/db/pool";
 import type { PoolClient } from "pg";
