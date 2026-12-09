@@ -13,6 +13,15 @@ export class RecommendationsService {
     private plans: WorkoutPlansService,
   ) {}
 
+  async listTemplates() {
+    const { rows: items } = await this.db.query(
+      `SELECT id, title, days_per_week AS "daysPerWeek", schedule, slots, approved,
+              reviewed_by AS "reviewedBy", updated_at AS "updatedAt"
+       FROM recommendation_templates ORDER BY days_per_week`,
+    );
+    return { ruleVersion, items };
+  }
+
   async inputs(db: QueryExecutor, user: string) {
     // Profile saves lock the same owner before replacing taxonomy and preference rows.
     await db.query("SELECT id FROM app_users WHERE id=$1 FOR SHARE", [user]);

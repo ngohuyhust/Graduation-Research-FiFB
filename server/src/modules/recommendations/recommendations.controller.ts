@@ -7,6 +7,18 @@ import { AdaptiveSessionService, changeSchema, feedbackSchema } from "./adaptive
 const runSchema = z.object({ runId: z.string().uuid() }).strict();
 const ok = (data: unknown) => ({ success: true, data, message: "OK" });
 
+@Controller("admin/recommendation-templates")
+@UseGuards(AuthGuard)
+@Roles("admin")
+export class AdminRecommendationTemplatesController {
+  constructor(private service: RecommendationsService) {}
+
+  @Get()
+  async list() {
+    return ok(await this.service.listTemplates());
+  }
+}
+
 @Controller({ path: "recommendations", version: "1" })
 @UseGuards(AuthGuard)
 @Roles("user")

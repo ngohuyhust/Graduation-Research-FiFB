@@ -236,8 +236,12 @@ Notifications are scoped to the recipient. Marking all as read returns HTTP 204.
 | GET    | `/admin/exercises`                | Admin | List exercises.                                              |
 | PATCH  | `/admin/exercises/:id/review`     | Admin | Approve/reject exercise.                                     |
 | PATCH  | `/admin/exercises/:id/deactivate` | Admin | Deactivate exercise.                                         |
+| GET    | `/admin/recommendation-templates` | Admin | List all core templates by days per week, including unapproved ones. |
 | GET    | `/admin/audit-logs`               | Admin | List audit logs; filters: `action`, `entityType`, `actorId`. |
 | GET    | `/admin/email-deliveries`         | Admin | Runtime-only SendGrid delivery attempts from current process.    |
+
+The template list returns `data.ruleVersion` (the active recommendation rule version) and `data.items`.
+Each template includes `id`, `title`, `daysPerWeek`, `schedule` (ISO weekdays), `slots` (movement patterns grouped by training day), `approved`, `reviewedBy` (nullable account ID), and `updatedAt`.
 
 ## Training profile (Flutter onboarding, v1 only)
 

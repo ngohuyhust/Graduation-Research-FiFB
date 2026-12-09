@@ -150,6 +150,32 @@ describe("Nest users and admin HTTP contracts", () => {
     expect(response.body.data.items[0].password_hash).toBeUndefined();
   });
 
+  test.each(["/api", "/api/v1"])("%s exposes the core template catalog only to admins", async (prefix) => {
+    const { DatabaseService } = require("../src/db/database.service");
+    const { ruleVersion } = require("../src/modules/recommendations/recommendation.rules");
+    const template = {
+      id: "full-body-2",
+      title: "Full Body",
+      daysPerWeek: 2,
+      schedule: [1, 4],
+      slots: [["squat"], ["core"]],
+      approved: false,
+      reviewedBy: null,
+      updatedAt: "2026-11-19T00:00:00.000Z",
+    };
+    const query = jest.spyOn(app.locals.nest.get(DatabaseService), "query").mockResolvedValue({ rows: [template] });
+    const path = prefix + "/admin/recommendation-templates";
+    await request(app).get(path).expect(401);
+    for (const role of ["user", "trainer"]) {
+      actor.role = role;
+      await request(app).get(path).set("Authorization", token()).expect(403);
+    }
+    expect(query).not.toHaveBeenCalled();
+    actor.role = "admin";
+    const response = await request(app).get(path).set("Authorization", token()).expect(200);
+    expect(response.body).toEqual({ success: true, data: { ruleVersion, items: [template] }, message: "OK" });
+  });
+
   test("admin can fetch user detail; missing users and profile updates return 404", async () => {
     const found = await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(200);
     expect(found.body.data.user.id).toBe(id);

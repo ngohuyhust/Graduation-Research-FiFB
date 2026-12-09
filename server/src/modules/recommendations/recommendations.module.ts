@@ -5,10 +5,14 @@ import { TrainingProfilesModule } from "../trainingProfiles/trainingProfiles.mod
 import { WorkoutPlansModule } from "../workoutPlans/workoutPlans.module";
 import { RecommendationsService } from "./recommendations.service";
 import { AdaptiveSessionService } from "./adaptive-session.service";
-import { RecommendationsController, AdaptiveSessionController } from "./recommendations.controller";
+import {
+  RecommendationsController,
+  AdaptiveSessionController,
+  AdminRecommendationTemplatesController,
+} from "./recommendations.controller";
 @Module({
   imports: [HttpModule, DatabaseModule, TrainingProfilesModule, WorkoutPlansModule],
   providers: [RecommendationsService, AdaptiveSessionService],
-  controllers: [RecommendationsController, AdaptiveSessionController],
+  controllers: [RecommendationsController, AdaptiveSessionController, AdminRecommendationTemplatesController],
 })
 export class RecommendationsModule {}
