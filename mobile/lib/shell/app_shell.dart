@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../admin/template_review.dart';
 import '../auth/auth_controller.dart';
 import '../training/training_profile_page.dart';
 import '../exercises/exercise_library.dart';
@@ -188,6 +189,11 @@ class AppShell extends StatelessWidget {
                             else if (!user.isAdmin && tab == 'explore')
                               ExerciseLibrary(
                                 repository: ExerciseRepository(auth.repository),
+                              )
+                            else if (user.isAdmin && tab == 'review')
+                              TemplateReview(
+                                key: ValueKey(user.id),
+                                auth: auth.repository,
                               )
                             else if (tab == 'profile')
                               Card(

@@ -863,3 +863,15 @@ Flutter passed 55 tests. In Chrome with a local API, the two-day plan appeared
 in Today Workout, substitution preserved a logged set, and an easy rating
 after 12 reps at 20 kg yielded a confirmed 20.5 kg target. Formal Android/Web
 acceptance was waived by the project owner. No Android device run is claimed.
+
+## 25. Week 14 implementation — core template review
+
+An Admin can open Review in the Flutter shell, inspect each core template's weekly
+schedule and movement slots, see the active rule version, and approve or withdraw
+the template. The shared review endpoint records the reviewer and decision in
+the audit log. Widget tests exercise this workflow at phone and desktop widths,
+including cancellation and recovery after a failed request.
+
+Remaining week 14 work includes Flutter exercise moderation, taxonomy management,
+account management, audit browsing and the Admin dashboard. Live verification of
+template review against a migrated database remains open.
