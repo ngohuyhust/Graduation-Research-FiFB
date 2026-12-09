@@ -176,6 +176,51 @@ describe("Nest users and admin HTTP contracts", () => {
     expect(response.body).toEqual({ success: true, data: { ruleVersion, items: [template] }, message: "OK" });
   });
 
+  test.each(["/api", "/api/v1"])("%s reviews templates atomically and keeps retries idempotent", async (prefix) => {
+    const { DatabaseService } = require("../src/db/database.service");
+    const db = { query: jest.fn() };
+    const transaction = jest
+      .spyOn(app.locals.nest.get(DatabaseService), "withTransaction")
+      .mockImplementation(async (run) => (run as (client: typeof db) => unknown)(db));
+    const templateId = "full-body-2";
+    const path = prefix + "/admin/recommendation-templates/" + templateId + "/review";
+    const review = (body) => request(app).patch(path).set("Authorization", token()).send(body);
+    await request(app).patch(path).send({ approved: true }).expect(401);
+    for (const role of ["user", "trainer"]) {
+      actor.role = role;
+      await review({ approved: false }).expect(403);
+    }
+    actor.role = "admin";
+    await review({ approved: "false" }).expect(400);
+    await review({ approved: true, reviewedBy: id }).expect(400);
+    expect(transaction).not.toHaveBeenCalled();
+
+    db.query.mockResolvedValueOnce({ rows: [] });
+    await review({ approved: false }).expect(404);
+    expect(createAudit).not.toHaveBeenCalled();
+    let previous = { id: templateId, approved: true, reviewedBy: null as string | null, updatedAt: "2026-11-19" };
+    for (const approved of [true, false]) {
+      const template = { ...previous, approved, reviewedBy: actorId, updatedAt: "2026-12-09" };
+      db.query.mockResolvedValueOnce({ rows: [previous] }).mockResolvedValueOnce({ rows: [template] });
+      const result = await review({ approved }).expect(200);
+      expect(result.body).toEqual({ success: true, data: { template }, message: "OK" });
+      expect(db.query).toHaveBeenLastCalledWith(expect.stringContaining("UPDATE recommendation_templates"), [
+        templateId,
+        approved,
+        actorId,
+      ]);
+      expect(createAudit).toHaveBeenLastCalledWith(
+        db,
+        expect.objectContaining({ entityId: templateId, actorId, oldValues: previous, newValues: template }),
+      );
+      previous = template;
+    }
+    db.query.mockClear().mockResolvedValueOnce({ rows: [previous] });
+    await review({ approved: false }).expect(200);
+    expect(db.query).toHaveBeenCalledTimes(1);
+    expect(createAudit).toHaveBeenCalledTimes(2);
+  });
+
   test("admin can fetch user detail; missing users and profile updates return 404", async () => {
     const found = await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(200);
     expect(found.body.data.user.id).toBe(id);

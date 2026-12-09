@@ -237,11 +237,14 @@ Notifications are scoped to the recipient. Marking all as read returns HTTP 204.
 | PATCH  | `/admin/exercises/:id/review`     | Admin | Approve/reject exercise.                                     |
 | PATCH  | `/admin/exercises/:id/deactivate` | Admin | Deactivate exercise.                                         |
 | GET    | `/admin/recommendation-templates` | Admin | List all core templates by days per week, including unapproved ones. |
+| PATCH  | `/admin/recommendation-templates/:id/review` | Admin | Set the boolean `approved` field. |
 | GET    | `/admin/audit-logs`               | Admin | List audit logs; filters: `action`, `entityType`, `actorId`. |
 | GET    | `/admin/email-deliveries`         | Admin | Runtime-only SendGrid delivery attempts from current process.    |
 
 The template list returns `data.ruleVersion` (the active recommendation rule version) and `data.items`.
 Each template includes `id`, `title`, `daysPerWeek`, `schedule` (ISO weekdays), `slots` (movement patterns grouped by training day), `approved`, `reviewedBy` (nullable account ID), and `updatedAt`.
+
+Template review returns `data.template` with `id`, `approved`, `reviewedBy`, and `updatedAt`. The first explicit review and subsequent approval changes record an audit entry. Repeating a reviewed decision preserves its reviewer and timestamp. While a template is withdrawn, new previews for its schedule explain its unavailability, and accepting a pending preview for that schedule returns HTTP 409.
 
 ## Training profile (Flutter onboarding, v1 only)
 

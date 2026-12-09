@@ -444,6 +444,13 @@ describe("migrated PostgreSQL and Redis backend", () => {
       const discarded = (await post()).body.data;
       await post("/" + discarded.runId + "/dismiss").expect(201);
       await post("/" + discarded.runId + "/accept").expect(409);
+      await pool.query("UPDATE recommendation_templates SET approved=false WHERE id=$1", [input.template.id]);
+      try {
+        expect((await post().expect(201)).body.data.problem).toMatch(/no approved template/i);
+        await post("/" + preview.runId + "/accept").expect(409);
+      } finally {
+        await pool.query("UPDATE recommendation_templates SET approved=true WHERE id=$1", [input.template.id]);
+      }
       const first = preview.selections[0].exerciseId;
       await pool.query("UPDATE recommendation_exercises SET review_status='pending' WHERE exercise_id=$1", [first]);
       try {

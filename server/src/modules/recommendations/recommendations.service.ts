@@ -1,6 +1,8 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { isDeepStrictEqual } from "node:util";
 import { DatabaseService, type QueryExecutor } from "../../db/database.service";
+import { AuditRepository } from "../audit/audit.repository";
+import type { RequestMeta } from "../auth/auth.types";
 import { TrainingProfilesService } from "../trainingProfiles/trainingProfiles.service";
 import { WorkoutPlansService } from "../workoutPlans/workoutPlans.service";
 import { generatePlan, ruleVersion, type Candidate, type Profile, type Template } from "./recommendation.rules";
@@ -9,6 +11,7 @@ import { generatePlan, ruleVersion, type Candidate, type Profile, type Template 
 export class RecommendationsService {
   constructor(
     readonly db: DatabaseService,
+    private audit: AuditRepository,
     private profiles: TrainingProfilesService,
     private plans: WorkoutPlansService,
   ) {}
@@ -20,6 +23,33 @@ export class RecommendationsService {
        FROM recommendation_templates ORDER BY days_per_week`,
     );
     return { ruleVersion, items };
+  }
+
+  async reviewTemplate(id: string, approved: boolean, actorId: string, meta: RequestMeta) {
+    return this.db.withTransaction(async (db) => {
+      const columns = 'id, approved, reviewed_by AS "reviewedBy", updated_at AS "updatedAt"';
+      const previous = (await db.query(`SELECT ${columns} FROM recommendation_templates WHERE id=$1 FOR UPDATE`, [id]))
+        .rows[0];
+      if (!previous) throw new NotFoundException("Recommendation template not found");
+      if (previous.approved === approved && previous.reviewedBy !== null) return { template: previous };
+      const template = (
+        await db.query(
+          `UPDATE recommendation_templates SET approved=$2, reviewed_by=$3, updated_at=now()
+         WHERE id=$1 RETURNING ${columns}`,
+          [id, approved, actorId],
+        )
+      ).rows[0];
+      await this.audit.createAudit(db, {
+        actorId,
+        action: "recommendation_template.review",
+        entityType: "recommendation_template",
+        entityId: id,
+        oldValues: previous,
+        newValues: template,
+        ...meta,
+      });
+      return { template };
+    });
   }
 
   async inputs(db: QueryExecutor, user: string) {
@@ -60,7 +90,13 @@ export class RecommendationsService {
     const result =
       profile && template
         ? generatePlan(profile, template, candidates)
-        : { problem: profile ? "Choose 2, 3 or 4 training days per week." : "Complete your training profile first." };
+        : {
+            problem: !profile
+              ? "Complete your training profile first."
+              : [2, 3, 4].includes(profile.daysPerWeek)
+                ? "No approved template is available for this training schedule."
+                : "Choose 2, 3 or 4 training days per week.",
+          };
     return { input: { profile, candidates, template }, result };
   }
 

@@ -1,9 +1,10 @@
-import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Header, Param, ParseUUIDPipe, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 import { AuthGuard, Roles, type AuthenticatedRequest } from "../../common/auth.guard";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { RecommendationsService } from "./recommendations.service";
 import { AdaptiveSessionService, changeSchema, feedbackSchema } from "./adaptive-session.service";
+const reviewSchema = z.object({ approved: z.boolean() }).strict();
 const runSchema = z.object({ runId: z.string().uuid() }).strict();
 const ok = (data: unknown) => ({ success: true, data, message: "OK" });
 
@@ -16,6 +17,20 @@ export class AdminRecommendationTemplatesController {
   @Get()
   async list() {
     return ok(await this.service.listTemplates());
+  }
+
+  @Patch(":id/review")
+  async review(
+    @Req() req: AuthenticatedRequest,
+    @Param("id") id: string,
+    @Body(new ZodValidationPipe(reviewSchema)) body: z.infer<typeof reviewSchema>,
+  ) {
+    return ok(
+      await this.service.reviewTemplate(id, body.approved, req.auth.userId, {
+        ipAddress: req.ip,
+        userAgent: req.get("user-agent"),
+      }),
+    );
   }
 }
 
