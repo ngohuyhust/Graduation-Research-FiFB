@@ -14,7 +14,7 @@
     "sourceMap": true
   },
   "ts-node": {
-    "files": true,
+    "files": true
   },
   "include": ["src/**/*", "scripts/**/*.ts", "server.ts"],
   "exclude": ["node_modules", "dist", "tests"]
