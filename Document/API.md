@@ -185,6 +185,10 @@ Exercise filters: `keyword`, `bodyPart`, `equipment`, `targetMuscle`, `secondary
 | POST | `/exercise-taxonomy/bodyParts` | Admin | Create or return existing item by name. |
 | POST | `/exercise-taxonomy/equipments` | Admin | Create or return existing item by name. |
 | POST | `/exercise-taxonomy/muscles` | Admin | Create or return existing item by name. |
+| PATCH | `/exercise-taxonomy/:kind/:id` | Admin | Rename an item with `{ "name": "..." }`. An existing name returns 409. |
+| DELETE | `/exercise-taxonomy/:kind/:id` | Admin | Remove an unused item. References from exercises or training profiles return 409. |
+
+Both mutations accept `bodyParts`, `equipments`, or `muscles` and a UUID. They return `data.item` on success and 404 for a missing item.
 
 ## Favorites
 

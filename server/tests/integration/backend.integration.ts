@@ -210,6 +210,84 @@ describe("migrated PostgreSQL and Redis backend", () => {
     }
   });
 
+  test("admin reviews a template and exercise, manages an account and taxonomy, and reads the audit trail", async () => {
+    const actor = randomUUID();
+    const ex = randomUUID();
+    const name = "week14-" + ex;
+    const template = (await pool.query("SELECT * FROM recommendation_templates WHERE days_per_week=2")).rows[0];
+    await pool.query(
+      "INSERT INTO app_users(id,email,password_hash,role,email_verified_at) VALUES($1,$2,'unused','admin',now())",
+      [actor, actor + "@example.com"],
+    );
+    const admin = nest.get(JwtService).signAccessToken({ id: actor, role: "admin", status: "active" });
+    const api = "/api/v1";
+    const auth = { Authorization: "Bearer " + admin };
+    try {
+      await pool.query("INSERT INTO exercises(id,name,status) VALUES($1,$2,'pending')", [ex, name]);
+      const catalog = api + "/admin/recommendation-templates";
+      await request(app)
+        .patch(catalog + "/" + template.id + "/review")
+        .set(auth)
+        .send({ approved: false })
+        .expect(200);
+      expect((await request(app).get(catalog).set(auth).expect(200)).body.data.items).toContainEqual(
+        expect.objectContaining({ id: template.id, approved: false, reviewedBy: actor }),
+      );
+      const taxonomy = api + "/exercise-taxonomy/muscles";
+      const item = (await request(app).post(taxonomy).set(auth).send({ name }).expect(201)).body.data.item;
+      const path = taxonomy + "/" + item.id;
+      await request(app).patch(path).auth(token, { type: "bearer" }).send({ name: "invalid" }).expect(403);
+      await request(app)
+        .patch(path)
+        .set(auth)
+        .send({ name: name + "-renamed" })
+        .expect(200);
+      await pool.query("INSERT INTO exercise_muscles VALUES($1,$2,'target')", [ex, item.id]);
+      await request(app).delete(path).set(auth).expect(409);
+      await request(app)
+        .patch(api + "/admin/exercises/" + ex + "/review")
+        .set(auth)
+        .send({ status: "approved" })
+        .expect(200);
+      for (const status of ["locked", "active", "disabled", "active"]) {
+        await request(app)
+          .patch(api + "/admin/users/" + otherId + "/status")
+          .set(auth)
+          .send({ status })
+          .expect(200);
+        await request(app)
+          .get(api + "/users/me")
+          .auth(otherToken, { type: "bearer" })
+          .expect(status === "active" ? 200 : 403);
+      }
+      const audit = await request(app)
+        .get(api + "/admin/audit-logs")
+        .set(auth)
+        .query({ actorId: actor })
+        .expect(200);
+      expect(audit.body.data.items.map((row) => row.action)).toEqual(
+        expect.arrayContaining(["user.locked", "user.disabled", "exercise.active", "recommendation_template.review"]),
+      );
+      await pool.query("DELETE FROM exercise_muscles WHERE exercise_id=$1", [ex]);
+      await request(app).delete(path).set(auth).expect(200);
+      await request(app).delete(path).set(auth).expect(404);
+    } finally {
+      await pool.query("UPDATE recommendation_templates SET approved=$2,reviewed_by=$3,updated_at=$4 WHERE id=$1", [
+        template.id,
+        template.approved,
+        template.reviewed_by,
+        template.updated_at,
+      ]);
+      await pool.query("UPDATE app_users SET status='active' WHERE id=$1", [otherId]);
+      await pool.query("DELETE FROM exercise_muscles WHERE exercise_id=$1", [ex]);
+      await pool.query("DELETE FROM exercises WHERE id=$1", [ex]);
+      await pool.query("DELETE FROM muscles WHERE name IN ($1,$2)", [name, name + "-renamed"]);
+      await pool.query("DELETE FROM notifications WHERE actor_id=$1", [actor]);
+      await pool.query("DELETE FROM audit_logs WHERE actor_id=$1", [actor]);
+      await pool.query("DELETE FROM app_users WHERE id=$1", [actor]);
+    }
+  });
+
   test("muscle filters execute with role isolation and favorites remain private", async () => {
     const muscleId = randomUUID();
     const name = `integration-${muscleId}`;

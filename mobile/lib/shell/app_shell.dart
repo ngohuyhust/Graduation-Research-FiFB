@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../admin/template_review.dart';
+import '../admin/taxonomy_editor.dart';
+import '../admin/admin_records.dart';
+import '../admin/admin_dashboard.dart';
 import '../auth/auth_controller.dart';
 import '../training/training_profile_page.dart';
 import '../exercises/exercise_library.dart';
@@ -190,10 +193,25 @@ class AppShell extends StatelessWidget {
                               ExerciseLibrary(
                                 repository: ExerciseRepository(auth.repository),
                               )
-                            else if (user.isAdmin && tab == 'review')
+                            else if (user.isAdmin && tab == 'review') ...[
+                              TaxonomyEditor(auth: auth.repository),
                               TemplateReview(
                                 key: ValueKey(user.id),
                                 auth: auth.repository,
+                              ),
+                              AdminRecords(
+                                key: ValueKey('exercises-${user.id}'),
+                                auth: auth.repository,
+                                kind: AdminRecordsKind.exercises,
+                              ),
+                            ] else if (user.isAdmin &&
+                                (tab == 'users' || tab == 'audit'))
+                              AdminRecords(
+                                key: ValueKey('${user.id}-$tab'),
+                                auth: auth.repository,
+                                kind: tab == 'users'
+                                    ? AdminRecordsKind.accounts
+                                    : AdminRecordsKind.audit,
                               )
                             else if (tab == 'profile')
                               Card(
@@ -264,6 +282,11 @@ class AppShell extends StatelessWidget {
                                     ],
                                   ),
                                 ),
+                              )
+                            else if (user.isAdmin && index == 0)
+                              AdminDashboard(
+                                auth: auth.repository,
+                                name: user.displayName,
                               )
                             else if (index == 0) ...[
                               Container(
