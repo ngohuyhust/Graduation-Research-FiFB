@@ -22,6 +22,15 @@ export class ExerciseTaxonomyRepository {
     return result.rows;
   }
 
+  async change(kind: TaxonomyKind, id: string, name?: string) {
+    const table = resolveTable(kind);
+    const result =
+      name === undefined
+        ? await this.db.query(`DELETE FROM ${table} WHERE id=$1 RETURNING id,name`, [id])
+        : await this.db.query(`UPDATE ${table} SET name=$2 WHERE id=$1 RETURNING id,name`, [id, name]);
+    return result.rows[0];
+  }
+
   async create(kind: TaxonomyKind, name: string) {
     const table = resolveTable(kind);
     const result = await this.db.query<{ id: string; name: string }>(

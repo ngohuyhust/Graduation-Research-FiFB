@@ -3,8 +3,12 @@ const request = require("supertest");
 jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository", () => {
   const actual = jest.requireActual("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
   const list = jest.fn(),
-    create = jest.fn();
+    create = jest.fn(),
+    change = jest.fn();
   class ExerciseTaxonomyRepository extends actual.ExerciseTaxonomyRepository {
+    change(...args) {
+      return change(...args);
+    }
     list(...args) {
       return list(...args);
     }
@@ -12,7 +16,7 @@ jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository", () => {
       return create(...args);
     }
   }
-  return { ...actual, ExerciseTaxonomyRepository, list, create };
+  return { ...actual, ExerciseTaxonomyRepository, list, create, change };
 });
 jest.mock("../src/modules/auth/jwt.service", () => {
   const actual = jest.requireActual("../src/modules/auth/jwt.service");
@@ -91,6 +95,32 @@ describe("Nest exercise taxonomy HTTP contract", () => {
       message: "Taxonomy item saved",
     });
   });
+
+  test.each(["/api", "/api/v1"])(
+    "%s protects taxonomy changes and returns conflicts without invalidating caches",
+    async (prefix) => {
+      const id = "110e8400-e29b-41d4-a716-446655440000";
+      const path = prefix + "/exercise-taxonomy/equipments/" + id;
+      await request(app).delete(path).expect(401);
+      login("user");
+      await request(app).patch(path).set("Authorization", "Bearer token").send({ name: "Band" }).expect(403);
+      login();
+      repository.change.mockRejectedValueOnce({ code: "23503" });
+      await request(app).delete(path).set("Authorization", "Bearer token").expect(409);
+      repository.change.mockRejectedValueOnce({ code: "23505" });
+      await request(app).patch(path).set("Authorization", "Bearer token").send({ name: "Band" }).expect(409);
+      expect(invalidateByPrefix).not.toHaveBeenCalled();
+      repository.change.mockResolvedValueOnce({ id, name: "Band" });
+      const response = await request(app)
+        .patch(path)
+        .set("Authorization", "Bearer token")
+        .send({ name: " Band " })
+        .expect(200);
+      expect(response.body.data.item).toEqual({ id, name: "Band" });
+      expect(repository.change).toHaveBeenLastCalledWith("equipments", id, "Band");
+      expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
+    },
+  );
 
   test.each(kinds)("%s writes enforce authentication and authorization", async (kind) => {
     const path = `/api/exercise-taxonomy/${kind}`;

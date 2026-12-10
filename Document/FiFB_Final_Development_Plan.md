@@ -875,3 +875,16 @@ including cancellation and recovery after a failed request.
 Remaining week 14 work includes Flutter exercise moderation, taxonomy management,
 account management, audit browsing and the Admin dashboard. Live verification of
 template review against a migrated database remains open.
+
+## 26. Week 14 implementation — Admin workflows
+
+Flutter Dashboard links live account, pending exercise and audit counts to the
+corresponding lists. Review supports exercise approval or rejection with a
+reason, template moderation, and taxonomy maintenance across body parts,
+equipment and muscles. Referenced taxonomy items cannot be removed. Users
+supports lock, activation and disablement. Audit shows the action, actor,
+affected entity and time, with pagination and a wide-screen table.
+
+The Flutter workflow tests exercise administrative decisions through the shell.
+The migrated PostgreSQL/Redis integration suite checks template and exercise
+review, account access after status changes, taxonomy conflicts, and audit records.

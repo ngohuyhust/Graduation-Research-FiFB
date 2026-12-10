@@ -29,6 +29,9 @@ void main() {
         if (req.url.path.endsWith('/login')) return ok(tokenData());
         if (req.url.path.endsWith('/auth/me')) return ok(userData('admin'));
         expect(req.headers['Authorization'], 'Bearer access-1');
+        if (!req.url.path.contains('recommendation-templates')) {
+          return ok({'total': 0, 'totalPages': 0, 'items': []});
+        }
         if (req.method == 'PATCH') {
           expect(req.url.path, '$path/full-body-2/review');
           if (failNextWrite) {
