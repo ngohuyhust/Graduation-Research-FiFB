@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  testWidgets(
+  responsiveTestWidgets(
     'Admin manages accounts, reads audit, moderates exercises and maintains taxonomy',
     (tester) async {
       var status = 'active', exercisePending = true;

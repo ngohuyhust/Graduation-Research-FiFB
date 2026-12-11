@@ -1,3 +1,16 @@
+## Báo cáo ngày 11/12/2026
+
+- Tuần 15: kiểm thử giao diện Flutter ở chiều rộng 320, 800 và 1280 px. Với User, kiểm tra đăng nhập, hồ sơ, onboarding, Explore, kế hoạch, Today Workout, ghi buổi tập, thay bài và phản hồi. Với Admin, kiểm tra dashboard, tài khoản, audit, duyệt bài tập, taxonomy và template.
+- Sửa hai lỗi tràn ngang trên màn hình 320 px ở nhãn xác minh email và ô chọn sở thích bài tập. Toàn bộ 79 widget/unit test đạt, `flutter analyze` không báo lỗi. Các bài kiểm thử giao diện dùng API mô phỏng.
+
+## Báo cáo bổ sung từ 20/11 đến 10/12/2026
+
+- Hoàn tất tích hợp Spec Kit; bổ sung hướng dẫn dự án, chạy ứng dụng trên iOS, sơ đồ luồng nghiệp vụ và tài liệu hợp đồng API cho React/Flutter.
+- Viết script lọc GIF bài tập, chuyển sang WebP và chuyển media lên Cloudflare R2; bổ sung test cho bộ lọc và quy trình di chuyển.
+- Tuần 14: Admin có thể xem phiên bản rule, kiểm tra lịch và các nhóm chuyển động, duyệt hoặc thu hồi template. Backend lưu quyết định vào audit trong cùng giao dịch và xử lý yêu cầu lặp.
+- Hoàn thiện dashboard Admin, duyệt hoặc từ chối bài tập, thêm/đổi tên/xóa taxonomy, khóa/mở khóa/vô hiệu hóa tài khoản và tra cứu audit phân trang. Backend chặn xóa taxonomy đang được dùng.
+- Khôi phục bước kiểm tra Prettier của server. CI tuần 14 đạt cả sáu job, bao gồm kiểm thử PostgreSQL/Redis, build Flutter Web và APK debug.
+
 ## Báo cáo ngày 19/11/2026
 
 - Chọn iOS làm nền tảng mobile chính để phát triển trên Mac và chạy trên iPhone; Flutter Web tiếp tục phục vụ màn hình lớn.
