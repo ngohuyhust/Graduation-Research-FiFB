@@ -1,3 +1,8 @@
+## Báo cáo ngày 12/12/2026
+
+- Tuần 16: bổ sung kiểm thử E2E trên Flutter Web cho hai vai trò, chạy với NestJS, PostgreSQL đã migrate và Redis trong môi trường CI dùng một lần. User đăng nhập, onboarding, nhận plan, mở Today Workout, ghi set, tạm dừng/mở lại buổi, đánh giá và xác nhận gợi ý tăng tạ. Admin duyệt bài tập, kiểm tra audit và khóa/mở khóa tài khoản thử.
+- Chưa có người tham gia để đo thời gian thao tác, thu SUS và phỏng vấn. Chủ dự án sẽ tự chạy Xcode sau; chưa triển khai demo.
+
 ## Báo cáo ngày 11/12/2026
 
 - Tuần 15: kiểm thử giao diện Flutter ở chiều rộng 320, 800 và 1280 px. Với User, kiểm tra đăng nhập, hồ sơ, onboarding, Explore, kế hoạch, Today Workout, ghi buổi tập, thay bài và phản hồi. Với Admin, kiểm tra dashboard, tài khoản, audit, duyệt bài tập, taxonomy và template.

@@ -83,6 +83,39 @@ jobs:
       - run: npm run test:integration
         working-directory: server
 
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+          cache: true
+      - name: Run Flutter User and Admin journeys against the migrated backend
+        timeout-minutes: 12
+        env:
+          NODE_ENV: test
+          DATABASE_URL: ${{ env.FIFB_INTEGRATION_DATABASE_URL }}
+          REDIS_URL: ${{ env.FIFB_INTEGRATION_REDIS_URL }}
+          CORS_ORIGIN: http://localhost:7357
+        run: |
+          cd server
+          npm run build
+          hash=$(node -p 'require("bcryptjs").hashSync("integration-password", 8)')
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v hash="$hash" <<'SQL'
+          INSERT INTO app_users(email,password_hash,role,email_verified_at) VALUES
+            ('e2e-user@example.test', :'hash','user',now()), ('e2e-admin@example.test', :'hash','admin',now());
+          INSERT INTO exercises(name,status) VALUES ('Week 16 pending exercise','pending');
+          SQL
+          node dist/src/server.js &
+          api_pid=$!
+          chromedriver --port=4444 &
+          driver_pid=$!
+          trap 'kill "$api_pid" "$driver_pid" 2>/dev/null || true' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:4000/api/v1/health
+          cd ../mobile
+          flutter pub get --enforce-lockfile
+          flutter drive -d web-server --web-port=7357 --web-hostname=localhost --no-web-resources-cdn \
+            --driver=test_driver/integration_test.dart --target=integration_test/live_journeys_test.dart
+
+
   server:
     runs-on: ubuntu-latest
     defaults:
