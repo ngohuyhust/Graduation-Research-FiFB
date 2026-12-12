@@ -174,7 +174,11 @@ class _AdminRecordsState extends State<AdminRecords> {
           ),
         )
       else
-        for (final row in rows) Card(child: record(row)),
+        for (final row in rows)
+          Card(
+            key: row['id'] == null ? null : ValueKey(row['id']),
+            child: record(row),
+          ),
       if (error == null && pages > 1)
         Row(
           mainAxisAlignment: MainAxisAlignment.center,

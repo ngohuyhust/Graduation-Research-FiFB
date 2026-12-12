@@ -1,6 +1,7 @@
 ## Báo cáo ngày 12/12/2026
 
 - Tuần 16: bổ sung kiểm thử E2E trên Flutter Web cho hai vai trò, chạy với NestJS, PostgreSQL đã migrate và Redis trong môi trường CI dùng một lần. User đăng nhập, onboarding, nhận plan, mở Today Workout, ghi set, tạm dừng/mở lại buổi, đánh giá và xác nhận gợi ý tăng tạ. Admin duyệt bài tập, kiểm tra audit và khóa/mở khóa tài khoản thử.
+- E2E phát hiện danh sách tài khoản có thể đổi thứ tự sau khi khóa người dùng, khiến nhóm nút đang mở chuyển sang dòng khác. Đã gắn trạng thái dòng với ID tài khoản và thêm ID vào thứ tự phân trang khi trùng thời điểm tạo.
 - Chưa có người tham gia để đo thời gian thao tác, thu SUS và phỏng vấn. Chủ dự án sẽ tự chạy Xcode sau; chưa triển khai demo.
 
 ## Báo cáo ngày 11/12/2026
