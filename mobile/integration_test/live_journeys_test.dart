@@ -13,7 +13,12 @@ void main() {
       while (target.evaluate().isEmpty && DateTime.now().isBefore(until)) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(target, findsWidgets);
+      expect(
+        target,
+        findsWidgets,
+        reason:
+            'Visible text: ${tester.widgetList<Text>(find.byType(Text)).map((text) => text.data).whereType<String>().join(" | ")}',
+      );
     }
 
     Future<void> tap(Finder target) async {
@@ -61,7 +66,21 @@ void main() {
     await label('Save profile');
     await label('Workout');
     await label('Suggest a plan');
+    await waitFor(
+      find.textContaining('Matches the movement', findRichText: true),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Save plan'),
+      350,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await label('Save plan');
+    await waitFor(find.text('Edit plan'));
     final plans = await auth.authorized('GET', '/workout-plans');
     final plan = plans['items'].single;
     // Make the saved plan runnable on any weekday the test executes.
