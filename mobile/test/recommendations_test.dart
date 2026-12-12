@@ -17,7 +17,7 @@ Future<void> tap(WidgetTester t, String text) async {
 }
 
 void main() {
-  testWidgets(
+  responsiveTestWidgets(
     'preview displays schedule and reasons, saves once and refreshes Workout',
     (t) async {
       var saved = false;
@@ -76,7 +76,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  responsiveTestWidgets(
     'replacement keeps the preview after conflict and sends the selected equipment and budget',
     (t) async {
       var requests = 0;
@@ -134,7 +134,7 @@ void main() {
       expect(requests, 2);
     },
   );
-  testWidgets(
+  responsiveTestWidgets(
     'queued set blocks replacement of a different slot until synced',
     (t) async {
       final data = sessionData();
@@ -168,7 +168,7 @@ void main() {
       await t.pumpWidget(const SizedBox());
     },
   );
-  testWidgets(
+  responsiveTestWidgets(
     'rating can be saved and the next suggestion explicitly dismissed',
     (t) async {
       final paths = <String>[];

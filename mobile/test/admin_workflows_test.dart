@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  testWidgets(
+  responsiveTestWidgets(
     'Admin manages accounts, reads audit, moderates exercises and maintains taxonomy',
     (tester) async {
       var status = 'active', exercisePending = true;
@@ -44,14 +44,22 @@ void main() {
         if (path == '/admin/recommendation-templates') {
           return ok({'ruleVersion': '1', 'items': []});
         }
+        final other = {
+          'id': 'other',
+          'email': 'other@example.org',
+          'role': 'user',
+          'status': 'active',
+        };
         final rows = switch (path) {
           '/admin/users' => [
+            if (status == 'locked') other,
             {
               'id': 'member',
               'email': 'test@example.org',
               'role': 'user',
               'status': status,
             },
+            if (status != 'locked') other,
           ],
           '/admin/exercises' => [
             if (exercisePending)

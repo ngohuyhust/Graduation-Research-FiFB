@@ -71,7 +71,7 @@ void main() {
     },
   );
 
-  testWidgets(
+  responsiveTestWidgets(
     'editor preserves changes after failure and asks before discarding',
     (tester) async {
       final auth = createAuth(
@@ -223,7 +223,7 @@ void main() {
     },
   );
 
-  for (final width in [320.0, 1280.0]) {
+  for (final width in [320.0, 800.0, 1280.0]) {
     testWidgets('today uses local weekday and renders targets at $width', (
       tester,
     ) async {

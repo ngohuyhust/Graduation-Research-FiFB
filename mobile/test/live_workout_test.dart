@@ -267,7 +267,7 @@ void main() {
     },
   );
 
-  for (final width in [320.0, 1280.0]) {
+  for (final width in [320.0, 800.0, 1280.0]) {
     testWidgets(
       'draft survives reopening and is consumed on submit at $width',
       (tester) async {
@@ -522,7 +522,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  for (final width in [320.0, 1280.0]) {
+  for (final width in [320.0, 800.0, 1280.0]) {
     testWidgets('editing and deleting sets works at width $width', (
       tester,
     ) async {

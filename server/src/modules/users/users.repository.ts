@@ -138,7 +138,7 @@ export class UsersRepository {
       values,
     );
     const result = await this.database.query<UserRow>(
-      `SELECT ${selectable} FROM app_users WHERE ${where} ORDER BY created_at DESC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      `SELECT ${selectable} FROM app_users WHERE ${where} ORDER BY created_at DESC, id ASC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
       [...values, limit, offset],
     );
     return { rows: result.rows, total: count.rows[0].total };
