@@ -17,6 +17,7 @@ export class ApiExceptionFilter implements ExceptionFilter {
           401: codes.UNAUTHENTICATED,
           403: codes.FORBIDDEN,
           404: codes.NOT_FOUND,
+          409: codes.CONFLICT,
         }[status] || codes.SERVER_ERROR;
       const message = status === 404 ? `Route not found: ${request.method} ${request.originalUrl}` : exception.message;
       error = new AppError(code, message, status);
