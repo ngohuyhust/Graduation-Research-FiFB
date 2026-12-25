@@ -32,7 +32,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 
 ## P0. Mốc an toàn
 
-- [ ] **P0-C0** Kiểm tra working tree sạch, gắn tag `pre-express` tại commit bắt đầu.
+- [x] **P0-C0** Kiểm tra working tree sạch, gắn tag `pre-express` tại commit bắt đầu.
 - [x] **P0-C2** Xóa module trainer, certificate, review, connection và chat khỏi server; giữ bảng dữ liệu, migration và role `trainer`.
 - [ ] **P0-C1** Sửa `api-exception.filter.ts` trên bản Nest: 409 trả mã `CONFLICT`.
 - [ ] **P0-T1** Thêm test cho P0-C1: `ConflictException` trả 409, `CONFLICT` và giữ nguyên message.
