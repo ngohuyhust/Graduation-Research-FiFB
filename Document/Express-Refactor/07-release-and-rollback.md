@@ -2,8 +2,7 @@
 
 ## 1. Trước khi bắt đầu
 
-- **Tách các thay đổi đang có.** Tại thời điểm viết, `V8__core_exercise_catalog.sql` và tài liệu recommendation đang nằm trong staging. Commit riêng hoặc stash để không lẫn vào refactor.
-- **V8:** nếu file đã chạy trên bất kỳ database nào, khôi phục V8 và đưa thay đổi vào `V9`. Sửa migration đã chạy sẽ làm Flyway báo sai checksum.
+- **V8: giữ nguyên file hiện tại, không sửa và không khôi phục bản cũ.** Bản ở commit `c5d9379` đã chạy trên Supabase ngày 14/12/2026 và khớp checksum. Bản cũ trên `main` không khớp, nên không chạy Flyway lên Supabase từ `main` trước khi merge. Thay đổi schema mới phải nằm trong file `V9` trở đi.
 - **CI không chạy khi push nhánh `refactor`.** Workflow chỉ nhận `main`, `develop`, `feature/**` hoặc pull request vào `main`/`develop`. Mở draft PR để có CI.
 
 ## 2. Điều kiện merge
