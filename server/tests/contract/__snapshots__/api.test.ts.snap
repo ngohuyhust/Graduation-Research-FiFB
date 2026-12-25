@@ -1,0 +1,5637 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`DELETE /exercise-taxonomy/:kind/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+          "kind": [
+            "Invalid enum value. Expected 'bodyParts' | 'equipments' | 'muscles', received 'invalid'",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /exercise-taxonomy/:kind/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /exercise-taxonomy/:kind/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`DELETE /exercise-taxonomy/:kind/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /exercise-taxonomy/:kind/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /exercise-taxonomy/:kind/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /favorites/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /favorites/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /favorites/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`DELETE /favorites/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /favorites/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /favorites/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /workout-plans/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /workout-plans/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-plans/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`DELETE /workout-plans/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /workout-plans/:id unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-plans/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-plans/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+          "logId": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`DELETE /workout-sessions/:id/logs/:logId user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+          "logId": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /admin/audit-logs admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /admin/audit-logs locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/audit-logs no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /admin/audit-logs trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/audit-logs unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/audit-logs user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/email-deliveries admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /admin/email-deliveries locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/email-deliveries no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /admin/email-deliveries trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/email-deliveries unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/email-deliveries user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/exercises admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /admin/exercises locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/exercises no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /admin/exercises trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/exercises unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/exercises user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/recommendation-templates admin 1`] = `
+{
+  "body": {
+    "data": {
+      "items": [],
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /admin/recommendation-templates locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/recommendation-templates no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /admin/recommendation-templates trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/recommendation-templates unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/recommendation-templates user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/users admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /admin/users locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/users no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /admin/users trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/users unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /admin/users user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /auth/me admin 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "admin",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /auth/me locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /auth/me no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /auth/me trainer 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "trainer",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /auth/me unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /auth/me user 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "user",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /exercise-taxonomy/bodyParts no bearer token 1`] = `
+{
+  "body": {
+    "data": {
+      "items": [],
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /exercise-taxonomy/equipments no bearer token 1`] = `
+{
+  "body": {
+    "data": {
+      "items": [],
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /exercise-taxonomy/muscles no bearer token 1`] = `
+{
+  "body": {
+    "data": {
+      "items": [],
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /exercises no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /exercises/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /favorites admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /favorites trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /favorites unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /favorites/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /favorites/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /favorites/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /favorites/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /health no bearer token 1`] = `
+{
+  "body": {
+    "data": {
+      "status": "ok",
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /notifications admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /notifications locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /notifications no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /notifications trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /notifications unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /notifications user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /users admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /users locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /users trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /users/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /users/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me admin 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "admin",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /users/me locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /users/me trainer 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "trainer",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /users/me unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me user 1`] = `
+{
+  "body": {
+    "data": {
+      "user": {
+        "emailVerifiedAt": "2026-01-01",
+        "height": null,
+        "id": "d44b9038-7685-40c5-bb65-c075584c83ac",
+        "role": "user",
+        "status": "active",
+        "weight": null,
+      },
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /users/me/training-profile absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: GET /api/users/me/training-profile",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`GET /users/me/training-profile admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me/training-profile locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me/training-profile no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /users/me/training-profile trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me/training-profile unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /users/me/training-profile user 1`] = `
+{
+  "body": {
+    "data": {
+      "profile": null,
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /workout-plans admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-plans trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-plans/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/:id unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/today admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "weekday": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/today locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/today no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-plans/today trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "weekday": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-plans/today unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/today unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-plans/today user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "weekday": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "page": [
+            "Expected number, received nan",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: GET /api/workout-sessions/invalid/exercises/invalid/suggestion",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/exercises/:exerciseId/suggestion user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": null,
+      "message": "Validation failed (uuid is expected)",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/:id/previous user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/progression/:exerciseId user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`GET /workout-sessions/stats admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/stats locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/stats no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`GET /workout-sessions/stats trainer 1`] = `
+{
+  "body": {
+    "data": {
+      "totalSessions": 0,
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`GET /workout-sessions/stats unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`GET /workout-sessions/stats user 1`] = `
+{
+  "body": {
+    "data": {
+      "totalSessions": 0,
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 200,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/deactivate user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "status": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/exercises/:id/review user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "approved": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/recommendation-templates/:id/review user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "status": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /admin/users/:id/status user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercise-taxonomy/:kind/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercises/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /exercises/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercises/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /exercises/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercises/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /exercises/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /notifications/:id/read admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /notifications/:id/read locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /notifications/:id/read no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /notifications/:id/read trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /notifications/:id/read unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /notifications/:id/read user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /notifications/read-all admin 1`] = `
+{
+  "body": {},
+  "status": 204,
+}
+`;
+
+exports[`PATCH /notifications/read-all locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /notifications/read-all no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /notifications/read-all trainer 1`] = `
+{
+  "body": {},
+  "status": 204,
+}
+`;
+
+exports[`PATCH /notifications/read-all unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /notifications/read-all user 1`] = `
+{
+  "body": {},
+  "status": 204,
+}
+`;
+
+exports[`PATCH /users/:id/status admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "status": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /users/:id/status locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/:id/status no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /users/:id/status trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/:id/status unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/:id/status user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/me admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "fullName": [
+            "String must contain at least 1 character(s)",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /users/me locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/me no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /users/me trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "fullName": [
+            "String must contain at least 1 character(s)",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /users/me unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /users/me user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "fullName": [
+            "String must contain at least 1 character(s)",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /workout-plans/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /workout-plans/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-plans/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /workout-plans/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /workout-plans/:id unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-plans/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-plans/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "id": [
+            "Invalid uuid",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {},
+        "formErrors": [
+          "At least one field is required",
+        ],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PATCH /workout-sessions/:id user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {},
+        "formErrors": [
+          "At least one field is required",
+        ],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/change-password admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "currentPassword": [
+            "Required",
+          ],
+          "newPassword": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/change-password locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /auth/change-password no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /auth/change-password trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "currentPassword": [
+            "Required",
+          ],
+          "newPassword": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/change-password unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /auth/change-password user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "currentPassword": [
+            "Required",
+          ],
+          "newPassword": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/bodyParts user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/equipments user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercise-taxonomy/muscles user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercises admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercises locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercises no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /exercises trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "name": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /exercises unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /exercises user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /favorites admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /favorites locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /favorites no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /favorites trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /favorites unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /favorites user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /recommendations absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/recommendations",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /recommendations admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /recommendations trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations user 1`] = `
+{
+  "body": {
+    "data": {
+      "runId": "fixture",
+    },
+    "message": "OK",
+    "success": true,
+  },
+  "status": 201,
+}
+`;
+
+exports[`POST /recommendations/:id/accept absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/recommendations/invalid/accept",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /recommendations/:id/accept admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/accept locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/accept no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /recommendations/:id/accept trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/accept unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/accept user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": null,
+      "message": "Validation failed (uuid is expected)",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/recommendations/invalid/dismiss",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /recommendations/:id/dismiss user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": null,
+      "message": "Validation failed (uuid is expected)",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-plans admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "title": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-plans locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-plans no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-plans trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "title": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-plans unknown role 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-plans unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-plans user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "title": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-sessions trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "title": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "title": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/workout-sessions/invalid/exercises/invalid/suggestion/accept",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/exercises/:exerciseId/suggestion/accept user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "runId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/logs user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/workout-sessions/invalid/substitutions",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "expectedExerciseId": [
+            "Required",
+          ],
+          "reason": [
+            "Required",
+          ],
+          "slotId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/workout-sessions/invalid/substitutions/accept",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`POST /workout-sessions/:id/substitutions/accept user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "runId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PUT /users/me/training-profile absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: PUT /api/users/me/training-profile",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`PUT /users/me/training-profile admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /users/me/training-profile locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /users/me/training-profile no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PUT /users/me/training-profile trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /users/me/training-profile unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /users/me/training-profile user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "daysPerWeek": [
+            "Required",
+          ],
+          "dislikedExerciseIds": [
+            "Required",
+          ],
+          "equipmentIds": [
+            "Required",
+          ],
+          "experienceLevel": [
+            "Required",
+          ],
+          "goal": [
+            "Required",
+          ],
+          "limitations": [
+            "Required",
+          ],
+          "location": [
+            "Required",
+          ],
+          "priorityMuscleIds": [
+            "Required",
+          ],
+          "sessionMinutes": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: PUT /api/workout-sessions/invalid/exercises/invalid/feedback",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/exercises/:exerciseId/feedback user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "difficulty": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId admin 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Insufficient role",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId locked 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Account is not active",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing bearer token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId trainer 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId unverified 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "FORBIDDEN",
+      "details": null,
+      "message": "Email verification required",
+    },
+    "success": false,
+  },
+  "status": 403,
+}
+`;
+
+exports[`PUT /workout-sessions/:id/logs/:logId user 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "exerciseId": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;

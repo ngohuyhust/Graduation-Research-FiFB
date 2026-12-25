@@ -1,0 +1,250 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`POST /auth/login no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "email": [
+            "Required",
+          ],
+          "password": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/logout no bearer token 1`] = `
+{
+  "body": {},
+  "status": 204,
+}
+`;
+
+exports[`POST /auth/mobile/login absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/auth/mobile/login",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /auth/mobile/login no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "email": [
+            "Required",
+          ],
+          "password": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/mobile/logout absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/auth/mobile/logout",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /auth/mobile/logout no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "refreshToken": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/mobile/refresh absent under /api 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "NOT_FOUND",
+      "details": null,
+      "message": "Route not found: POST /api/auth/mobile/refresh",
+    },
+    "success": false,
+  },
+  "status": 404,
+}
+`;
+
+exports[`POST /auth/mobile/refresh no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "refreshToken": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/refresh no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "UNAUTHENTICATED",
+      "details": null,
+      "message": "Missing refresh token",
+    },
+    "success": false,
+  },
+  "status": 401,
+}
+`;
+
+exports[`POST /auth/register no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "email": [
+            "Required",
+          ],
+          "password": [
+            "Required",
+          ],
+          "phone": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/request-password-reset no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "email": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/reset-password no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "newPassword": [
+            "Required",
+          ],
+          "token": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
+
+exports[`POST /auth/verify-email no bearer token 1`] = `
+{
+  "body": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "fieldErrors": {
+          "email": [
+            "Required",
+          ],
+          "otp": [
+            "Required",
+          ],
+        },
+        "formErrors": [],
+      },
+      "message": "Request validation failed",
+    },
+    "success": false,
+  },
+  "status": 400,
+}
+`;
