@@ -4,15 +4,14 @@ FiFB is a fitness platform built with NestJS, PostgreSQL, Redis, Socket.IO, Reac
 The current direction is a Flutter mobile-first beginner fitness app with User/Admin
 roles and a planned rule-based recommendation engine. See
 [the final development plan](Document/FiFB_Final_Development_Plan.md).
-The React trainer/chat modules remain available during the transition; they are
-not part of the Flutter graduation MVP.
+The backend no longer serves trainer profiles, certificates, reviews, connections or chat.
+Their database tables are kept; the matching pages in the React client no longer work.
 
 ## Features
 
-- JWT authentication, email verification, roles, trainers, certificates, reviews, and connections
+- JWT authentication, email verification and roles
 - Exercise library, taxonomy, favorites, and workout plans
 - Workout tracking with set/rep/weight logs, volume, streaks, and exercise progression
-- Persistent trainer-user chat with REST fallback and Socket.IO events
 - Real-time notifications and unread badge
 - Redis/Upstash response caching and distributed rate limiting
 - Docker, Render blueprint, and GitHub Actions workflows
@@ -47,10 +46,8 @@ HTTP adapter with shared CORS, security headers, parsing, logging and rate limit
 | `AuthModule` | `/api/auth`, credentials, verification/reset tokens, refresh sessions and cookies |
 | `UsersModule`, `AdminModule` | `/api/users`, `/api/admin`, user administration and delegation to business services |
 | `ExercisesModule`, `ExerciseTaxonomyModule` | `/api/exercises`, `/api/admin/exercises`, `/api/exercise-taxonomy` |
-| `TrainersModule`, `TrainerCertificatesModule`, `TrainerConnectionsModule`, `ReviewsModule` | Trainer profiles, certificates, connection requests and reviews |
 | `FavoritesModule` | `/api/favorites` |
 | `WorkoutPlansModule`, `WorkoutSessionsModule` | `/api/workout-plans`, `/api/workout-sessions`, logs, statistics and progression |
-| `ChatModule` | `/api/chat`; Socket.IO handlers receive the same Nest `ChatService` instance |
 | `NotificationsModule` | `/api/notifications` and shared transactional notification creation |
 | `AuditModule`, `EmailDeliveriesModule` | Shared audit/mail providers; administration routes live in `AdminController` |
 
@@ -231,19 +228,11 @@ Workout sessions:
 - `PATCH /api/workout-sessions/:id`
 - `POST /api/workout-sessions/:id/logs`
 
-Trainer-user chat:
-
-- `GET /api/chat/unread`
-- `GET /api/chat/:connectionId/messages`
-- `POST /api/chat/:connectionId/messages`
-- `PATCH /api/chat/:connectionId/read`
-
 Socket events:
 
 - `notification:new`, `notification:count`
-- `chat:join`, `chat:send`, `chat:receive`, `chat:typing`, `chat:read`
 
-All existing API response formats remain unchanged.
+All remaining API response formats are unchanged.
 
 ## Docker
 

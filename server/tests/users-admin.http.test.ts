@@ -49,11 +49,8 @@ const { AdminService } = require("../src/modules/admin/admin.service");
 const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
 const { createAudit } = require("../src/modules/audit/audit.repository");
 const { createNotification } = require("../src/modules/notifications/notifications.repository");
-const { TrainerCertificatesService } = require("../src/modules/trainerCertificates/trainerCertificates.service");
-const certificates = TrainerCertificatesService.prototype;
 const audit = require("../src/modules/audit/audit.service");
 const email = require("../src/modules/emailDeliveries/emailDeliveries.service");
-const { AppError } = require("../src/utils/errors/AppError");
 const id = "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb";
 const actorId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const user = {
@@ -81,8 +78,6 @@ describe("Nest users and admin HTTP contracts", () => {
     await app.locals.nest.close();
   });
   beforeEach(() => {
-    jest.spyOn(certificates, "listAll");
-    jest.spyOn(certificates, "review");
     jest.clearAllMocks();
     actor = { ...user, id: actorId, role: "admin" };
     jest
@@ -283,8 +278,6 @@ describe("Nest users and admin HTTP contracts", () => {
     ["patch", `/api/users/${id}/status`],
     ["get", "/api/admin/users"],
     ["patch", `/api/admin/users/${id}/status`],
-    ["get", "/api/admin/certificates"],
-    ["patch", `/api/admin/certificates/${id}/review`],
     ["get", "/api/admin/audit-logs"],
     ["get", "/api/admin/email-deliveries"],
   ])("%s %s enforces token, active account and verified email", async (method, path) => {
@@ -303,18 +296,13 @@ describe("Nest users and admin HTTP contracts", () => {
       "/api/users",
       `/api/users/${id}`,
       "/api/admin/users",
-      "/api/admin/certificates",
       "/api/admin/audit-logs",
       "/api/admin/email-deliveries",
       "/api/admin/exercises",
     ]) {
       await request(app).get(path).set("Authorization", token()).expect(403);
     }
-    for (const path of [
-      `/api/users/${id}/status`,
-      `/api/admin/users/${id}/status`,
-      `/api/admin/certificates/${id}/review`,
-    ]) {
+    for (const path of [`/api/users/${id}/status`, `/api/admin/users/${id}/status`]) {
       await request(app).patch(path).set("Authorization", token()).send({ status: "active" }).expect(403);
     }
     expect(repository.listUsers).not.toHaveBeenCalled();
@@ -328,8 +316,6 @@ describe("Nest users and admin HTTP contracts", () => {
     ["patch", `/api/users/${id}/status`, { status: "deleted" }],
     ["get", "/api/admin/users?page=0", undefined],
     ["patch", "/api/admin/users/bad-id/status", { status: "active" }],
-    ["get", "/api/admin/certificates?status=invalid", undefined],
-    ["patch", `/api/admin/certificates/${id}/review`, { status: "rejected" }],
     ["get", "/api/admin/audit-logs?actorId=bad-id", undefined],
     ["get", "/api/admin/email-deliveries?limit=0", undefined],
   ])("%s %s preserves validation errors", async (method, path, body) => {
@@ -346,33 +332,6 @@ describe("Nest users and admin HTTP contracts", () => {
     });
     expect(repository.updateProfile).not.toHaveBeenCalled();
     expect(repository.setStatus).not.toHaveBeenCalled();
-    expect(certificates.review).not.toHaveBeenCalled();
-  });
-
-  test("admin certificate routes preserve service validation, decision and request metadata", async () => {
-    certificates.listAll.mockResolvedValue({ items: [], page: 1, limit: 20, total: 0, totalPages: 0 });
-    await request(app).get("/api/admin/certificates?status=pending").set("Authorization", token()).expect(200);
-    expect(certificates.listAll).toHaveBeenCalledWith({ page: 1, limit: 20, status: "pending" });
-    certificates.review.mockResolvedValue({ certificate: { id, status: "rejected" } });
-    const response = await request(app)
-      .patch(`/api/admin/certificates/${id}/review`)
-      .set("Authorization", token())
-      .set("User-Agent", "review-migration")
-      .send({ status: "rejected", rejectionReason: " Invalid certificate " })
-      .expect(200);
-    expect(certificates.review).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: actorId }),
-      id,
-      { status: "rejected", rejectionReason: "Invalid certificate" },
-      expect.objectContaining({ userAgent: "review-migration" }),
-    );
-    expect(response.body.message).toBe("Certificate reviewed");
-    certificates.review.mockRejectedValue(new AppError("CONFLICT", "Only pending certificates can be reviewed", 409));
-    await request(app)
-      .patch(`/api/admin/certificates/${id}/review`)
-      .set("Authorization", token())
-      .send({ status: "approved" })
-      .expect(409);
   });
 
   test("admin audit and delivery listings retain filters and envelope", async () => {

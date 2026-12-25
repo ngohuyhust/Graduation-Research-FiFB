@@ -2,8 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { UsersService } from "../users/users.service";
 import type { UsersQuery, UserStatus } from "../users/users.validation";
 import type { Actor } from "../../common/auth.guard";
-import type { CertificateQuery, CertificateDecision, AuditQuery, DeliveryQuery } from "./admin.validation";
-import { TrainerCertificatesService } from "../trainerCertificates/trainerCertificates.service";
+import type { AuditQuery, DeliveryQuery } from "./admin.validation";
 import { AuditService } from "../audit/audit.service";
 import { EmailDeliveriesService } from "../emailDeliveries/emailDeliveries.service";
 
@@ -13,7 +12,6 @@ type RequestMeta = { ipAddress?: string; userAgent?: string };
 export class AdminService {
   constructor(
     private readonly users: UsersService,
-    private readonly certificates: TrainerCertificatesService,
     private readonly audit: AuditService,
     private readonly emailDeliveries: EmailDeliveriesService,
   ) {}
@@ -24,14 +22,6 @@ export class AdminService {
 
   updateUserStatus(actor: Actor, id: string, status: UserStatus, meta: RequestMeta) {
     return this.users.updateUserStatus(actor, id, status, meta);
-  }
-
-  listCertificates(query: CertificateQuery) {
-    return this.certificates.listAll(query);
-  }
-
-  reviewCertificate(actor: Actor, id: string, decision: CertificateDecision, meta: RequestMeta) {
-    return this.certificates.review(actor, id, decision, meta);
   }
 
   listAuditLogs(query: AuditQuery) {

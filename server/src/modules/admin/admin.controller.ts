@@ -3,16 +3,8 @@ import { AuthGuard, Roles } from "../../common/auth.guard";
 import type { AuthenticatedRequest } from "../../common/auth.guard";
 import { ZodValidationPipe } from "../../common/zod-validation.pipe";
 import { AdminService } from "./admin.service";
-import {
-  usersQuerySchema,
-  statusSchema,
-  uuidParam,
-  certificateQuerySchema,
-  certificateReviewDecisionSchema,
-  auditQuerySchema,
-  deliveryQuerySchema,
-} from "./admin.validation";
-import type { CertificateQuery, CertificateDecision, AuditQuery, DeliveryQuery } from "./admin.validation";
+import { usersQuerySchema, statusSchema, uuidParam, auditQuerySchema, deliveryQuerySchema } from "./admin.validation";
+import type { AuditQuery, DeliveryQuery } from "./admin.validation";
 import type { UsersQuery, UserStatus } from "../users/users.validation";
 
 @Controller("admin")
@@ -39,27 +31,6 @@ export class AdminController {
         userAgent: req.get("user-agent"),
       }),
       message: "User status updated",
-    };
-  }
-
-  @Get("certificates")
-  async listCertificates(@Query(new ZodValidationPipe(certificateQuerySchema)) query: CertificateQuery) {
-    return { success: true, data: await this.service.listCertificates(query), message: "OK" };
-  }
-
-  @Patch("certificates/:id/review")
-  async reviewCertificate(
-    @Req() req: AuthenticatedRequest,
-    @Param(new ZodValidationPipe(uuidParam)) { id }: { id: string },
-    @Body(new ZodValidationPipe(certificateReviewDecisionSchema)) body: CertificateDecision,
-  ) {
-    return {
-      success: true,
-      data: await this.service.reviewCertificate(req.auth, id, body, {
-        ipAddress: req.ip,
-        userAgent: req.get("user-agent"),
-      }),
-      message: "Certificate reviewed",
     };
   }
 

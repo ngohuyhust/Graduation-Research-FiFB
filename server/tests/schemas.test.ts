@@ -1,7 +1,6 @@
 // Kiem thu tu dong cho schemas.
 const authSchemas = require("../src/modules/auth/auth.validation");
 const exerciseValidation = require("../src/modules/exercises/exercises.validation");
-const reviewsValidation = require("../src/modules/reviews/reviews.validation");
 const workoutPlansValidation = require("../src/modules/workoutPlans/workoutPlans.validation");
 
 describe("request schemas", () => {
@@ -40,11 +39,6 @@ describe("request schemas", () => {
   test("certificate rejection requires reason", () => {
     const parsed = exerciseValidation.reviewDecisionSchema.safeParse({ status: "rejected" });
     expect(parsed.success).toBe(false);
-  });
-
-  test("rating is constrained to 1 through 5", () => {
-    expect(reviewsValidation.reviewSchema.safeParse({ rating: 0 }).success).toBe(false);
-    expect(reviewsValidation.reviewSchema.safeParse({ rating: 5 }).success).toBe(true);
   });
 
   test("workout items require positive order fields", () => {

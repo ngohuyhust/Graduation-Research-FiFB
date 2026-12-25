@@ -2,20 +2,13 @@
 import { Server, type Socket } from "socket.io";
 import type { Server as HttpServer } from "http";
 import type { UsersRepository } from "../modules/users/users.repository";
-import type { ChatService } from "../modules/chat/chat.service";
 import type { JwtService } from "../modules/auth/jwt.service";
 import { env } from "../config/env";
-import { registerChatHandlers } from "./chatHandler";
 
-export type AuthenticatedSocket = Socket & { user: { id: string; role: string; status: string } };
+type AuthenticatedSocket = Socket & { user: { id: string; role: string; status: string } };
 let io: Server | null = null;
 
-export function initializeSocket(
-  httpServer: HttpServer,
-  userRepository: UsersRepository,
-  chatService: ChatService,
-  jwtService: JwtService,
-) {
+export function initializeSocket(httpServer: HttpServer, userRepository: UsersRepository, jwtService: JwtService) {
   if (!env.socketIoEnabled) return null;
   io = new Server(httpServer, {
     cors: {
@@ -42,7 +35,6 @@ export function initializeSocket(
 
   io.on("connection", (socket) => {
     socket.join(`user:${(socket as AuthenticatedSocket).user.id}`);
-    registerChatHandlers(socket as AuthenticatedSocket, chatService);
   });
   return io;
 }
