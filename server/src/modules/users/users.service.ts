@@ -8,16 +8,12 @@ import type { Actor } from "../../common/auth.guard";
 const { AppError } = require("../../utils/errors/AppError");
 const codes = require("../../utils/errors/errorCodes");
 const { paginate } = require("../../utils/responses");
-import { AuditRepository } from "../audit/audit.repository";
-import { NotificationsRepository } from "../notifications/notifications.repository";
+import * as auditRepository from "../audit/audit.repository";
+import * as notificationsRepository from "../notifications/notifications.repository";
 
 @Injectable()
 export class UsersService {
-  constructor(
-    private readonly auditRepository: AuditRepository,
-    private readonly notificationRepository: NotificationsRepository,
-    private readonly database: DatabaseService,
-  ) {}
+  constructor(private readonly database: DatabaseService) {}
 
   async getOwnProfile(user: UserRow) {
     return { user: publicUser(user) };
@@ -54,7 +50,7 @@ export class UsersService {
     const user = await this.database.withTransaction(async (client) => {
       const updated = await usersRepository.setStatus(client, targetUserId, status);
       if (!updated.user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
-      await this.auditRepository.createAudit(client, {
+      await auditRepository.createAudit(client, {
         actorId: actor.userId,
         action: `user.${status}`,
         entityType: "app_user",
@@ -64,7 +60,7 @@ export class UsersService {
         ipAddress: requestMeta.ipAddress,
         userAgent: requestMeta.userAgent,
       });
-      await this.notificationRepository.createNotification(client, {
+      await notificationsRepository.createNotification(client, {
         recipientId: targetUserId,
         actorId: actor.userId,
         type: `account_${status}`,

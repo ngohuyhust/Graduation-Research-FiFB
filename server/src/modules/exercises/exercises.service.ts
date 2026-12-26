@@ -8,8 +8,8 @@ import { DatabaseService } from "../../db/database.service";
 const { AppError } = require("../../utils/errors/AppError");
 const codes = require("../../utils/errors/errorCodes");
 const { paginate } = require("../../utils/responses");
-import { AuditRepository } from "../audit/audit.repository";
-import { NotificationsRepository } from "../notifications/notifications.repository";
+import * as auditRepository from "../audit/audit.repository";
+import * as notificationsRepository from "../notifications/notifications.repository";
 const { invalidateByPrefix } = require("../../utils/cache");
 
 export function hasMappingPayload(payload: ExerciseUpdate) {
@@ -22,8 +22,6 @@ export function hasMappingPayload(payload: ExerciseUpdate) {
 export class ExercisesService {
   constructor(
     private readonly db: DatabaseService,
-    private readonly auditRepository: AuditRepository,
-    private readonly notificationRepository: NotificationsRepository,
     private readonly repository: ExercisesRepository,
   ) {}
 
@@ -54,7 +52,7 @@ export class ExercisesService {
       if (!oldExercise) throw new AppError(codes.NOT_FOUND, "Exercise not found", 404);
       const updated = await this.repository.update(client, id, payload);
       if (hasMappingPayload(payload)) await this.repository.replaceMappings(client, id, payload);
-      await this.auditRepository.createAudit(client, {
+      await auditRepository.createAudit(client, {
         actorId: actor.userId,
         action: "exercise.update",
         entityType: "exercise",
@@ -83,7 +81,7 @@ export class ExercisesService {
       const status = decision.status === "approved" ? "active" : "rejected";
       const updated = await this.repository.setReviewStatus(client, id, actor, status, decision.rejectionReason);
       if (oldExercise.created_by) {
-        await this.notificationRepository.createNotification(client, {
+        await notificationsRepository.createNotification(client, {
           recipientId: oldExercise.created_by,
           actorId: actor.userId,
           type: `exercise_${status}`,
@@ -93,7 +91,7 @@ export class ExercisesService {
           metadata: { exerciseId: id },
         });
       }
-      await this.auditRepository.createAudit(client, {
+      await auditRepository.createAudit(client, {
         actorId: actor.userId,
         action: `exercise.${status}`,
         entityType: "exercise",

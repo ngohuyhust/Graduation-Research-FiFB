@@ -2,12 +2,14 @@ import { Router, type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 import openapi from "../openapi.json";
 import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxonomy.routes";
+import { notificationsRoutes } from "./modules/notifications/notifications.routes";
 import { sendSuccess } from "./utils/responses";
 
 const shared = Router();
 export const v1Only = Router();
 
 shared.use("/exercise-taxonomy", exerciseTaxonomyRoutes);
+shared.use("/notifications", notificationsRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
 export function mountRoutes(app: Express) {

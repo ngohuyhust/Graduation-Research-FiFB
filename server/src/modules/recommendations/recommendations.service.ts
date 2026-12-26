@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { isDeepStrictEqual } from "node:util";
 import { DatabaseService, type QueryExecutor } from "../../db/database.service";
-import { AuditRepository } from "../audit/audit.repository";
+import * as auditRepository from "../audit/audit.repository";
 import type { RequestMeta } from "../auth/auth.types";
 import { TrainingProfilesService } from "../trainingProfiles/trainingProfiles.service";
 import { WorkoutPlansService } from "../workoutPlans/workoutPlans.service";
@@ -11,7 +11,6 @@ import { generatePlan, ruleVersion, type Candidate, type Profile, type Template 
 export class RecommendationsService {
   constructor(
     readonly db: DatabaseService,
-    private audit: AuditRepository,
     private profiles: TrainingProfilesService,
     private plans: WorkoutPlansService,
   ) {}
@@ -39,7 +38,7 @@ export class RecommendationsService {
           [id, approved, actorId],
         )
       ).rows[0];
-      await this.audit.createAudit(db, {
+      await auditRepository.createAudit(db, {
         actorId,
         action: "recommendation_template.review",
         entityType: "recommendation_template",
