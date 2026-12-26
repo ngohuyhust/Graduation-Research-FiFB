@@ -136,7 +136,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F04 · **Module:** `workoutPlans/` · **Contract:** mục 4.7
 
-- [ ] **F07-T1** **Trước khi đổi:** thêm test GET chi tiết plan thành công.
+- [x] **F07-T1** **Trước khi đổi:** thêm test GET chi tiết plan thành công.
 - [ ] **F07-C1** Chuyển repository thành hàm.
 - [ ] **F07-C2** Chuyển service. `createInTransaction` vẫn nhận client bắt buộc vì recommendation dùng nó.
 - [ ] **F07-C3** Tạo 6 route, `/today` đứng trước `/:id`.

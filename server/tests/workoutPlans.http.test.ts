@@ -80,6 +80,30 @@ describe("Nest workout plans with real repository and transaction handling", () 
     expect(queries.some(([sql]) => sql === "COMMIT")).toBe(false);
     expect(client.release).toHaveBeenCalledTimes(1);
   });
+  test.each(["/api", "/api/v1"])("%s returns the owner's plan with its exercise items", async (prefix) => {
+    const plan = { id, owner_id: userId, title: "Push", schedule: [{ weekday: 1, dayNumber: 1 }] };
+    const item = {
+      id: "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb",
+      workout_plan_id: id,
+      exercise_name: "Push up",
+      exercise_status: "active",
+      day_number: 1,
+      sort_order: 1,
+    };
+    pool.query.mockResolvedValueOnce({ rows: [plan] }).mockResolvedValueOnce({ rows: [item] });
+
+    const response = await request(app)
+      .get(`${prefix}/workout-plans/${id}`)
+      .set("Authorization", auth(actor))
+      .expect(200);
+
+    expect(response.body).toEqual({ success: true, data: { plan: { ...plan, items: [item] } }, message: "OK" });
+    expect(pool.query).toHaveBeenNthCalledWith(1, expect.stringContaining("WHERE id = $1 AND owner_id = $2"), [
+      id,
+      userId,
+    ]);
+    expect(pool.query).toHaveBeenNthCalledWith(2, expect.stringContaining("WHERE i.workout_plan_id = $1"), [id]);
+  });
   test("list is scoped to owner and archive retains 200 response", async () => {
     await request(app).get("/api/workout-plans?page=2&limit=5").set("Authorization", auth(actor)).expect(200);
     expect(queries.at(-1)[1]).toEqual([userId, 5, 5]);
