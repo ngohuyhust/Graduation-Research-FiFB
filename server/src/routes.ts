@@ -3,6 +3,7 @@ import swaggerUi from "swagger-ui-express";
 import openapi from "../openapi.json";
 import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxonomy.routes";
 import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exercises.routes";
+import { favoritesRoutes } from "./modules/favorites/favorites.routes";
 import { notificationsRoutes } from "./modules/notifications/notifications.routes";
 import { sendSuccess } from "./utils/responses";
 
@@ -12,6 +13,7 @@ export const v1Only = Router();
 shared.use("/exercise-taxonomy", exerciseTaxonomyRoutes);
 shared.use("/exercises", exercisesRoutes);
 shared.use("/admin/exercises", adminExercisesRoutes);
+shared.use("/favorites", favoritesRoutes);
 shared.use("/notifications", notificationsRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 

@@ -2,7 +2,6 @@ import { RecommendationsModule } from "./modules/recommendations/recommendations
 import { TrainingProfilesModule } from "./modules/trainingProfiles/trainingProfiles.module";
 import { WorkoutSessionsModule } from "./modules/workoutSessions/workoutSessions.module";
 import { WorkoutPlansModule } from "./modules/workoutPlans/workoutPlans.module";
-import { FavoritesModule } from "./modules/favorites/favorites.module";
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./modules/auth/auth.module";
 import { UsersModule } from "./modules/users/users.module";
@@ -14,7 +13,6 @@ import { AdminModule } from "./modules/admin/admin.module";
     RecommendationsModule,
     WorkoutSessionsModule,
     WorkoutPlansModule,
-    FavoritesModule,
     AuthModule,
     UsersModule,
     AdminModule,

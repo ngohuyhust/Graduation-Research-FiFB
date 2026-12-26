@@ -114,8 +114,8 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F04 · **Module:** `favorites/` · **Contract:** mục 4.6
 
-- [ ] **F05-C1** Chuyển repository và service thành hàm.
-- [ ] **F05-C2** Tạo 4 route.
+- [x] **F05-C1** Chuyển repository và service thành hàm.
+- [x] **F05-C2** Tạo 4 route.
 - [ ] **F05-T1** Đổi `favorites.http.test.ts`, `favorites.service.test.ts`.
 
 **Xong khi:** DELETE trả 204 không body. Người dùng chỉ thấy favorite của mình.

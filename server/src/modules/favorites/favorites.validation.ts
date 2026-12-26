@@ -2,5 +2,3 @@
 import { z } from "zod";
 
 export const favoriteSchema = z.object({ exerciseId: z.string().uuid() });
-
-export type FavoritePayload = z.infer<typeof favoriteSchema>;
