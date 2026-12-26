@@ -2,27 +2,28 @@ jest.mock("socket.io", () => ({
   Server: jest.fn().mockImplementation(() => ({ use: jest.fn(), on: jest.fn(), close: jest.fn() })),
 }));
 const { initializeSocket, closeSocket } = require("../src/socket");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { env } = require("../src/config/env");
 
-describe("Socket auth uses the injected users repository", () => {
-  let repository;
+describe("Socket auth uses the users repository", () => {
+  const repository = require("../src/modules/users/users.repository");
   let authenticate;
   let previousEnabled;
   const user = { id: "user-id", role: "trainer", status: "active", email_verified_at: "2026-01-01" };
   beforeEach(() => {
     previousEnabled = env.socketIoEnabled;
     env.socketIoEnabled = true;
-    repository = { findById: jest.fn().mockResolvedValue(user) };
-    const io = initializeSocket({}, repository, new (require("../src/modules/auth/jwt.service").JwtService)());
+    jest.spyOn(repository, "findById").mockResolvedValue(user);
+    const io = initializeSocket({});
     authenticate = io.use.mock.calls[0][0];
   });
   afterEach(async () => {
+    jest.restoreAllMocks();
     await closeSocket();
     env.socketIoEnabled = previousEnabled;
   });
 
-  test("JWT subject is looked up through the provided instance", async () => {
+  test("JWT subject is looked up through findById", async () => {
     const socket = { handshake: { auth: { token: signAccessToken(user) } } };
     const next = jest.fn();
     await authenticate(socket, next);

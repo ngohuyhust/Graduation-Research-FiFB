@@ -1,3 +1,4 @@
+import { db } from "../src/db/database";
 // Kiem thu tu dong cho exercises service.
 jest.mock("../src/db/pool", () => ({
   withTransaction: (callback) => callback({ query: jest.fn() }),
@@ -55,7 +56,7 @@ jest.mock("../src/modules/notifications/notifications.repository", () => {
 const repository = require("../src/modules/exercises/exercises.repository");
 const { ExercisesService } = require("../src/modules/exercises/exercises.service");
 const service = new ExercisesService(
-  new (require("../src/db/database.service").DatabaseService)(),
+  db,
   new (require("../src/modules/audit/audit.repository").AuditRepository)({}),
   new (require("../src/modules/notifications/notifications.repository").NotificationsRepository)({}),
   repository,

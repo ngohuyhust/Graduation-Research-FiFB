@@ -1,3 +1,6 @@
+jest.mock("../src/modules/users/users.repository");
+const users = require("../src/modules/users/users.repository");
+import { db } from "../src/db/database";
 jest.mock("../src/db/pool", () => ({ withTransaction: jest.fn() }));
 jest.mock("bcryptjs", () => ({ hash: jest.fn(), compare: jest.fn() }));
 jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository", () => {
@@ -16,7 +19,7 @@ const { AuthService } = require("../src/modules/auth/auth.service");
 const { withTransaction } = require("../src/db/pool");
 const { sendEmail } = require("../src/modules/emailDeliveries/emailDeliveries.repository");
 const { hashToken } = require("../src/utils/tokens");
-const { verifyAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { verifyAccessToken } from "../src/modules/auth/jwt.service";
 const bcrypt = require("bcryptjs");
 const user = {
   id: "user-id",
@@ -31,7 +34,6 @@ const meta = { ipAddress: "127.0.0.1", userAgent: "service-test" };
 describe("Nest auth service", () => {
   let service;
   let repository;
-  let users;
   let client;
   beforeEach(() => {
     jest.resetAllMocks();
@@ -53,20 +55,12 @@ describe("Nest auth service", () => {
         "markPasswordResetUsed",
       ].map((name) => [name, jest.fn()]),
     );
-    users = Object.fromEntries(
-      ["findByEmail", "findAuthById", "createUser", "touchLastLogin", "markVerified", "updatePassword"].map((name) => [
-        name,
-        jest.fn(),
-      ]),
-    );
     users.createUser.mockResolvedValue(user);
     users.markVerified.mockResolvedValue(user);
     service = new AuthService(
-      new (require("../src/db/database.service").DatabaseService)(),
-      new (require("../src/modules/auth/jwt.service").JwtService)(),
+      db,
       new (require("../src/modules/emailDeliveries/emailDeliveries.repository").EmailDeliveriesRepository)(),
       repository,
-      users,
     );
   });
 

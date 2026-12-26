@@ -52,7 +52,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 - [x] **P1-C5** Phục vụ `openapi.json` bằng `swagger-ui-express`, bỏ `common/openapi.ts` và `zod-to-json-schema`; thêm `openapi.json` vào Dockerfile.
 - [x] **P1-T1** Test `mountRoutes`: `/api/v1`, route v1 trả 404 ở `/api`, thứ tự middleware, lỗi async, route chưa chuyển vẫn tới Nest.
 - [x] **P1-T2** Test `requireAuth` và `requireRole` cho đủ 6 trường hợp 401/403 trong contract, và test cache.
-- [ ] **P1-T3** Đổi mock `UsersRepository`, `DatabaseService`, `JwtService` trong mọi test sang mock hàm. Đổi `users.repository.test.ts`, `socket-auth.test.ts`.
+- [x] **P1-T3** Đổi mock `UsersRepository`, `DatabaseService`, `JwtService` trong mọi test sang mock hàm. Đổi `users.repository.test.ts`, `socket-auth.test.ts`.
 
 **Xong khi:** `/api/health` chạy bằng Express, 71 route còn lại vẫn chạy bằng Nest, snapshot không đổi.
 

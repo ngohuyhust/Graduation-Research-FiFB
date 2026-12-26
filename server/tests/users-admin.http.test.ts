@@ -1,5 +1,10 @@
+import { mockClient, selectResult } from "./database.fixtures";
+import { db as database } from "../src/db/database";
 const request = require("supertest");
-jest.mock("../src/db/pool", () => ({ withTransaction: (callback) => callback({ query: jest.fn() }) }));
+jest.mock("../src/db/pool", () => ({
+  query: jest.fn(),
+  withTransaction: (callback) => callback({ query: jest.fn() }),
+}));
 jest.mock("../src/modules/audit/audit.repository", () => {
   const actual = jest.requireActual("../src/modules/audit/audit.repository");
   const createAudit = jest.fn();
@@ -41,12 +46,8 @@ jest.mock("../src/modules/emailDeliveries/emailDeliveries.service", () => {
   return { ...actual, EmailDeliveriesService, list };
 });
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const { UsersService } = require("../src/modules/users/users.service");
-const { UsersModule } = require("../src/modules/users/users.module");
-const { AuthModule } = require("../src/modules/auth/auth.module");
-const { AdminService } = require("../src/modules/admin/admin.service");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+const repository = require("../src/modules/users/users.repository");
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { createAudit } = require("../src/modules/audit/audit.repository");
 const { createNotification } = require("../src/modules/notifications/notifications.repository");
 const audit = require("../src/modules/audit/audit.service");
@@ -69,10 +70,8 @@ const token = () => `Bearer ${signAccessToken(actor)}`;
 
 describe("Nest users and admin HTTP contracts", () => {
   let app;
-  let repository;
   beforeAll(async () => {
     app = await createApp();
-    repository = app.locals.nest.get(UsersRepository);
   });
   afterAll(async () => {
     await app.locals.nest.close();
@@ -93,13 +92,6 @@ describe("Nest users and admin HTTP contracts", () => {
   });
   afterEach(() => {
     jest.restoreAllMocks();
-  });
-
-  test("users and auth resolve the same repository provider", () => {
-    expect(app.locals.nest.select(UsersModule).get(UsersRepository)).toBe(repository);
-    expect(app.locals.nest.select(AuthModule).get(UsersRepository)).toBe(repository);
-    expect(app.locals.nest.get(UsersService)).toBeInstanceOf(UsersService);
-    expect(app.locals.nest.get(AdminService)).toBeInstanceOf(AdminService);
   });
 
   test("me wins over :id, is available to members, and sanitizes profile", async () => {
@@ -146,7 +138,6 @@ describe("Nest users and admin HTTP contracts", () => {
   });
 
   test.each(["/api", "/api/v1"])("%s exposes the core template catalog only to admins", async (prefix) => {
-    const { DatabaseService } = require("../src/db/database.service");
     const { ruleVersion } = require("../src/modules/recommendations/recommendation.rules");
     const template = {
       id: "full-body-2",
@@ -158,7 +149,7 @@ describe("Nest users and admin HTTP contracts", () => {
       reviewedBy: null,
       updatedAt: "2026-11-19T00:00:00.000Z",
     };
-    const query = jest.spyOn(app.locals.nest.get(DatabaseService), "query").mockResolvedValue({ rows: [template] });
+    const query = jest.spyOn(database, "query").mockResolvedValue(selectResult([template]));
     const path = prefix + "/admin/recommendation-templates";
     await request(app).get(path).expect(401);
     for (const role of ["user", "trainer"]) {
@@ -172,11 +163,8 @@ describe("Nest users and admin HTTP contracts", () => {
   });
 
   test.each(["/api", "/api/v1"])("%s reviews templates atomically and keeps retries idempotent", async (prefix) => {
-    const { DatabaseService } = require("../src/db/database.service");
-    const db = { query: jest.fn() };
-    const transaction = jest
-      .spyOn(app.locals.nest.get(DatabaseService), "withTransaction")
-      .mockImplementation(async (run) => (run as (client: typeof db) => unknown)(db));
+    const db = mockClient();
+    const transaction = jest.spyOn(database, "withTransaction").mockImplementation(async (run) => run(db));
     const templateId = "full-body-2";
     const path = prefix + "/admin/recommendation-templates/" + templateId + "/review";
     const review = (body) => request(app).patch(path).set("Authorization", token()).send(body);

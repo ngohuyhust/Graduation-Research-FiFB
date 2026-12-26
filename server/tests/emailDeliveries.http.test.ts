@@ -2,9 +2,9 @@ jest.mock("@sendgrid/mail", () => ({ setApiKey: jest.fn(), send: jest.fn() }));
 const request = require("supertest");
 const sgMail = require("@sendgrid/mail");
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
+const users = require("../src/modules/users/users.repository");
 const { EmailDeliveriesRepository } = require("../src/modules/emailDeliveries/emailDeliveries.repository");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { env } = require("../src/config/env");
 const id = "d44b9038-7685-40c5-bb65-c075584c83ac";
 describe("Nest email deliveries with mocked provider", () => {
@@ -26,7 +26,7 @@ describe("Nest email deliveries with mocked provider", () => {
     config = { ...env.sendgrid };
     Object.assign(env.sendgrid, { apiKey: "SG.test", fromEmail: "sender@example.com", fromName: "FiFB" });
     actor = { id, role: "admin", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
     sgMail.send.mockResolvedValue([{ headers: { "x-message-id": "provider-1" } }]);
   });
   afterEach(() => {

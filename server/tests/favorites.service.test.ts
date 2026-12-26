@@ -1,3 +1,4 @@
+import { db } from "../src/db/database";
 // Kiem thu tu dong cho favorites service.
 jest.mock("../src/db/pool", () => ({
   withTransaction: (callback) => callback({ query: jest.fn() }),
@@ -17,11 +18,10 @@ jest.mock("../src/modules/exercises/exercises.repository", () => {
 const repository = { add: jest.fn(), remove: jest.fn(), list: jest.fn() };
 const exerciseRepository = require("../src/modules/exercises/exercises.repository");
 const { FavoritesService } = require("../src/modules/favorites/favorites.service");
-const { DatabaseService } = require("../src/db/database.service");
 const service = new FavoritesService(
   new (require("../src/modules/exercises/exercises.repository").ExercisesRepository)({}),
   repository,
-  new DatabaseService(),
+  db,
 );
 
 describe("favorites service", () => {

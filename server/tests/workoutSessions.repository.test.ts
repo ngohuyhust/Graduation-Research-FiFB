@@ -1,9 +1,10 @@
+import { mockClient } from "./database.fixtures";
+import { db } from "../src/db/database";
 import { WorkoutSessionsRepository } from "../src/modules/workoutSessions/workoutSessions.repository";
-import { DatabaseService } from "../src/db/database.service";
 
 describe("durable session repository", () => {
   const query = jest.fn();
-  const db = { withTransaction: (fn) => fn({ query }), query } as unknown as DatabaseService;
+  jest.spyOn(db, "withTransaction").mockImplementation((fn) => fn(mockClient(query)));
   const repo = new WorkoutSessionsRepository(db);
   beforeEach(() => query.mockReset());
   test("session replay returns the existing row without writing or re-reading a changed plan", async () => {

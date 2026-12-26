@@ -2,8 +2,8 @@ jest.mock("pg", () => ({ Pool: jest.fn().mockImplementation(() => ({ connect: je
 const request = require("supertest");
 const { createApp } = require("../src/app");
 const { pool } = require("../src/db/pool");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+const users = require("../src/modules/users/users.repository");
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
 
@@ -20,7 +20,7 @@ describe("Nest workout plans with real repository and transaction handling", () 
     owned = true;
     active = true;
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
     const query = jest.fn(async (sql, params) => {
       queries.push([sql, params]);
       if (/count\(\*\)/.test(sql)) return { rows: [{ total: 1 }] };

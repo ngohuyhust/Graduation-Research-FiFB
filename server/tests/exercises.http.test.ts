@@ -45,16 +45,7 @@ jest.mock("../src/modules/exercises/exercises.repository", () => {
     setReviewStatus,
   };
 });
-jest.mock("../src/modules/auth/jwt.service", () => {
-  const actual = jest.requireActual("../src/modules/auth/jwt.service");
-  const verifyAccessToken = jest.fn();
-  class JwtService extends actual.JwtService {
-    verifyAccessToken(...args) {
-      return verifyAccessToken(...args);
-    }
-  }
-  return { ...actual, JwtService, verifyAccessToken };
-});
+jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
 jest.mock("../src/modules/audit/audit.repository", () => {
   const actual = jest.requireActual("../src/modules/audit/audit.repository");
   const createAudit = jest.fn();
@@ -81,8 +72,7 @@ jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 const { createApp } = require("../src/app");
 const { ExercisesService } = require("../src/modules/exercises/exercises.service");
 const repository = require("../src/modules/exercises/exercises.repository");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const users = UsersRepository.prototype;
+const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
 const { createAudit } = require("../src/modules/audit/audit.repository");
 const { createNotification } = require("../src/modules/notifications/notifications.repository");

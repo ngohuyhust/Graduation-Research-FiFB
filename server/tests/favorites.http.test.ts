@@ -1,9 +1,10 @@
+import { mockClient } from "./database.fixtures";
+import { db } from "../src/db/database";
 const request = require("supertest");
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
+const users = require("../src/modules/users/users.repository");
 const { FavoritesRepository } = require("../src/modules/favorites/favorites.repository");
-const { DatabaseService } = require("../src/db/database.service");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { ExercisesRepository } = require("../src/modules/exercises/exercises.repository");
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const exerciseId = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
@@ -20,10 +21,8 @@ describe("Nest favorites", () => {
   });
   beforeEach(() => {
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
-    jest
-      .spyOn(app.locals.nest.get(DatabaseService), "withTransaction")
-      .mockImplementation((cb) => (cb as (client: { query: jest.Mock }) => Promise<unknown>)({ query: jest.fn() }));
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
+    jest.spyOn(db, "withTransaction").mockImplementation((cb) => cb(mockClient()));
     jest.spyOn(exerciseRepository, "ensureActive").mockResolvedValue(true);
     jest.spyOn(repository, "list").mockResolvedValue({ rows: [{ id: exerciseId }], total: 1 });
     jest.spyOn(repository, "add").mockResolvedValue({ user_id: userId, exercise_id: exerciseId });

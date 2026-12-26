@@ -18,24 +18,14 @@ jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository", () => {
   }
   return { ...actual, ExerciseTaxonomyRepository, list, create, change };
 });
-jest.mock("../src/modules/auth/jwt.service", () => {
-  const actual = jest.requireActual("../src/modules/auth/jwt.service");
-  const verifyAccessToken = jest.fn();
-  class JwtService extends actual.JwtService {
-    verifyAccessToken(...args) {
-      return verifyAccessToken(...args);
-    }
-  }
-  return { ...actual, JwtService, verifyAccessToken };
-});
+jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 
 const { createApp } = require("../src/app");
 const { ExerciseTaxonomyService } = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.service");
 const repository = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const users = UsersRepository.prototype;
+const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
 const { getRedisClient } = require("../src/redis/client");
 const { invalidateByPrefix } = require("../src/utils/cache");

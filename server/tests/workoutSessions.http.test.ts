@@ -1,9 +1,9 @@
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 const request = require("supertest");
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
+const users = require("../src/modules/users/users.repository");
 const { WorkoutSessionsRepository } = require("../src/modules/workoutSessions/workoutSessions.repository");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { getRedisClient } = require("../src/redis/client");
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
@@ -18,7 +18,7 @@ describe("Nest workout sessions", () => {
   });
   beforeEach(() => {
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
     redis = { get: jest.fn().mockResolvedValue(null), set: jest.fn(), del: jest.fn() };
     getRedisClient.mockResolvedValue(redis);
     for (const [name, result] of Object.entries({
