@@ -3,10 +3,10 @@ import { db } from "../src/db/database";
 const request = require("supertest");
 const { createApp } = require("../src/app");
 const users = require("../src/modules/users/users.repository");
-const { AuditRepository } = require("../src/modules/audit/audit.repository");
+import * as repository from "../src/modules/audit/audit.repository";
 import { signAccessToken } from "../src/modules/auth/jwt.service";
 const id = "d44b9038-7685-40c5-bb65-c075584c83ac";
-describe("Nest audit module behind admin endpoints", () => {
+describe("audit behind admin endpoints", () => {
   let app, actor, query;
   beforeAll(async () => {
     app = await createApp();
@@ -47,7 +47,7 @@ describe("Nest audit module behind admin endpoints", () => {
   });
   test("audit insertion preserves caller transaction and metadata", async () => {
     const client = { query: jest.fn() };
-    await app.locals.nest.get(AuditRepository).createAudit(client, {
+    await repository.createAudit(client, {
       actorId: id,
       action: "user.locked",
       entityType: "user",

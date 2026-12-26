@@ -1,25 +1,7 @@
 import { db } from "../src/db/database";
 jest.mock("pg", () => ({ Pool: jest.fn().mockImplementation(() => ({ connect: jest.fn() })) }));
-jest.mock("../src/modules/audit/audit.repository", () => {
-  const actual = jest.requireActual("../src/modules/audit/audit.repository");
-  const createAudit = jest.fn();
-  class AuditRepository extends actual.AuditRepository {
-    createAudit(...args) {
-      return createAudit(...args);
-    }
-  }
-  return { ...actual, AuditRepository, createAudit };
-});
-jest.mock("../src/modules/notifications/notifications.repository", () => {
-  const actual = jest.requireActual("../src/modules/notifications/notifications.repository");
-  const createNotification = jest.fn();
-  class NotificationsRepository extends actual.NotificationsRepository {
-    createNotification(...args) {
-      return createNotification(...args);
-    }
-  }
-  return { ...actual, NotificationsRepository, createNotification };
-});
+jest.mock("../src/modules/audit/audit.repository");
+jest.mock("../src/modules/notifications/notifications.repository");
 const { pool } = require("../src/db/pool");
 const { UsersService } = require("../src/modules/users/users.service");
 const { createAudit } = require("../src/modules/audit/audit.repository");
@@ -35,11 +17,7 @@ describe("user status transaction boundary", () => {
     jest
       .spyOn(require("../src/modules/users/users.repository"), "setStatus")
       .mockResolvedValue({ oldUser: { id: "member", status: "active" }, user: { id: "member", status: "locked" } });
-    service = new UsersService(
-      new (require("../src/modules/audit/audit.repository").AuditRepository)({}),
-      new (require("../src/modules/notifications/notifications.repository").NotificationsRepository)({}),
-      db,
-    );
+    service = new UsersService(db);
   });
 
   test("success commits only after audit and notification complete", async () => {

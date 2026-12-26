@@ -3,11 +3,11 @@ import { db } from "../src/db/database";
 const request = require("supertest");
 const { createApp } = require("../src/app");
 const users = require("../src/modules/users/users.repository");
-const { NotificationsRepository } = require("../src/modules/notifications/notifications.repository");
+import * as repository from "../src/modules/notifications/notifications.repository";
 import { signAccessToken } from "../src/modules/auth/jwt.service";
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
-describe("Nest notifications", () => {
+describe("Express notifications", () => {
   let app, actor, query;
   beforeAll(async () => {
     app = await createApp();
@@ -66,9 +66,7 @@ describe("Nest notifications", () => {
         .mockResolvedValueOnce({ rows: [{ id }] })
         .mockResolvedValueOnce({ rows: [{ total: 1 }] }),
     };
-    await app.locals.nest
-      .get(NotificationsRepository)
-      .createNotification(client, { recipientId: userId, type: "test", title: "Test" });
+    await repository.createNotification(client, { recipientId: userId, type: "test", title: "Test" });
     expect(client.query).toHaveBeenCalledTimes(2);
     expect(query).not.toHaveBeenCalled();
     expect(client.query.mock.calls[0][1]).toEqual([userId, null, "test", "Test", null, null, false, {}]);

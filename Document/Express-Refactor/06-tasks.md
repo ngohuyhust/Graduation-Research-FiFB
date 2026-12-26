@@ -82,8 +82,8 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F02-C2** Chuyển notifications repository và service.
 - [x] **F02-C3** Sửa nơi dùng còn ở Nest: exercises, recommendations, users, admin. Chúng import hàm thay cho tham số constructor.
 - [x] **F02-C4** Tạo route notifications, đặt `/read-all` trước `/:id/read`. Audit chưa có route riêng, xem F12.
-- [ ] **F02-T1** Đổi `audit.http.test.ts`, `notifications.http.test.ts`.
-- [ ] **F02-T2** Sửa phần khởi tạo trong các test đang truyền audit/notification giả: exercises, users transactions, users-admin.
+- [x] **F02-T1** Đổi `audit.http.test.ts`, `notifications.http.test.ts`.
+- [x] **F02-T2** Sửa phần khởi tạo trong các test đang truyền audit/notification giả: exercises, users transactions, users-admin.
 
 **Xong khi:** Ghi audit và notification vẫn dùng client của transaction gọi nó.
 
