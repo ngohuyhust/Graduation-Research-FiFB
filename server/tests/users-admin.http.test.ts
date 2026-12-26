@@ -8,16 +8,7 @@ jest.mock("../src/db/pool", () => ({
 jest.mock("../src/modules/audit/audit.repository");
 jest.mock("../src/modules/notifications/notifications.repository");
 jest.mock("../src/modules/audit/audit.service");
-jest.mock("../src/modules/emailDeliveries/emailDeliveries.service", () => {
-  const actual = jest.requireActual("../src/modules/emailDeliveries/emailDeliveries.service");
-  const list = jest.fn();
-  class EmailDeliveriesService extends actual.EmailDeliveriesService {
-    list(...args) {
-      return list(...args);
-    }
-  }
-  return { ...actual, EmailDeliveriesService, list };
-});
+jest.mock("../src/modules/emailDeliveries/emailDeliveries.service");
 const { createApp } = require("../src/app");
 const repository = require("../src/modules/users/users.repository");
 import { signAccessToken } from "../src/modules/auth/jwt.service";

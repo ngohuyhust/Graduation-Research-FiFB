@@ -1,15 +1,6 @@
 const request = require("supertest");
 
-jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository", () => {
-  const actual = jest.requireActual("../src/modules/emailDeliveries/emailDeliveries.repository");
-  const sendEmail = jest.fn();
-  class EmailDeliveriesRepository extends actual.EmailDeliveriesRepository {
-    sendEmail(...args) {
-      return sendEmail(...args);
-    }
-  }
-  return { ...actual, EmailDeliveriesRepository, sendEmail };
-});
+jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository");
 const { createApp } = require("../src/app");
 const { AuthService } = require("../src/modules/auth/auth.service");
 import { signAccessToken } from "../src/modules/auth/jwt.service";

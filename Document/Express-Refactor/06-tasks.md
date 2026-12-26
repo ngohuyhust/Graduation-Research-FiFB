@@ -93,7 +93,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 - [x] **F03-C1** Chuyển repository và service thành hàm; mảng lịch sử gửi thành biến cấp module.
 - [x] **F03-C2** Sửa `auth.service.ts` và `admin.service.ts` để import hàm.
-- [ ] **F03-T1** Đổi `emailDeliveries.http.test.ts` và mock email trong hai test auth. Nạp lại module để lịch sử không dính giữa các test.
+- [x] **F03-T1** Đổi `emailDeliveries.http.test.ts` và mock email trong hai test auth. Nạp lại module để lịch sử không dính giữa các test.
 
 **Xong khi:** Danh sách email vẫn theo thứ tự mới nhất trước. Không gửi email thật khi test.
 

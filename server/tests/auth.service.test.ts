@@ -3,16 +3,7 @@ const users = require("../src/modules/users/users.repository");
 import { db } from "../src/db/database";
 jest.mock("../src/db/pool", () => ({ withTransaction: jest.fn() }));
 jest.mock("bcryptjs", () => ({ hash: jest.fn(), compare: jest.fn() }));
-jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository", () => {
-  const actual = jest.requireActual("../src/modules/emailDeliveries/emailDeliveries.repository");
-  const sendEmail = jest.fn();
-  class EmailDeliveriesRepository extends actual.EmailDeliveriesRepository {
-    sendEmail(...args) {
-      return sendEmail(...args);
-    }
-  }
-  return { ...actual, EmailDeliveriesRepository, sendEmail };
-});
+jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository");
 jest.mock("../src/utils/logger", () => ({ logger: { warn: jest.fn() } }));
 
 const { AuthService } = require("../src/modules/auth/auth.service");
@@ -57,11 +48,7 @@ describe("Nest auth service", () => {
     );
     users.createUser.mockResolvedValue(user);
     users.markVerified.mockResolvedValue(user);
-    service = new AuthService(
-      db,
-      new (require("../src/modules/emailDeliveries/emailDeliveries.repository").EmailDeliveriesRepository)(),
-      repository,
-    );
+    service = new AuthService(db, repository);
   });
 
   test.each(["user", "trainer"])(
