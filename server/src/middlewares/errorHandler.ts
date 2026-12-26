@@ -10,7 +10,9 @@ export function errorHandler(error: unknown, req: Request, res: Response, _next?
   void _next;
   const requestId = req.requestId;
 
-  if (error instanceof ZodError) {
+  if (error instanceof URIError) {
+    error = new AppError(codes.VALIDATION_ERROR, error.message, 400);
+  } else if (error instanceof ZodError) {
     error = new AppError(codes.VALIDATION_ERROR, "Request validation failed", 400, error.flatten());
   }
 
