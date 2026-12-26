@@ -4,7 +4,6 @@ import { WorkoutSessionsModule } from "./modules/workoutSessions/workoutSessions
 import { WorkoutPlansModule } from "./modules/workoutPlans/workoutPlans.module";
 import { FavoritesModule } from "./modules/favorites/favorites.module";
 import { Module } from "@nestjs/common";
-import { ExercisesModule } from "./modules/exercises/exercises.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { UsersModule } from "./modules/users/users.module";
 import { AdminModule } from "./modules/admin/admin.module";
@@ -16,7 +15,6 @@ import { AdminModule } from "./modules/admin/admin.module";
     WorkoutSessionsModule,
     WorkoutPlansModule,
     FavoritesModule,
-    ExercisesModule,
     AuthModule,
     UsersModule,
     AdminModule,

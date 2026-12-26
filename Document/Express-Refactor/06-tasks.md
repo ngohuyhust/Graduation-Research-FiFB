@@ -101,10 +101,10 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F02 · **Module:** `exercises/` · **Contract:** mục 4.5
 
-- [ ] **F04-C1** Chuyển repository, giữ `exerciseLibrarySelect`, `camelExercise` và mọi câu SQL.
-- [ ] **F04-C2** Chuyển service cùng 3 transaction và việc xóa cache.
-- [ ] **F04-C3** Tạo 2 nhóm route `/exercises` và `/admin/exercises`; GET danh sách dùng cache 300 giây.
-- [ ] **F04-C4** Sửa favorites và workout plans để import hàm repository.
+- [x] **F04-C1** Chuyển repository, giữ `exerciseLibrarySelect`, `camelExercise` và mọi câu SQL.
+- [x] **F04-C2** Chuyển service cùng 3 transaction và việc xóa cache.
+- [x] **F04-C3** Tạo 2 nhóm route `/exercises` và `/admin/exercises`; GET danh sách dùng cache 300 giây.
+- [x] **F04-C4** Sửa favorites và workout plans để import hàm repository.
 - [ ] **F04-T1** Đổi 3 file `exercises.*.test.ts`.
 - [ ] **F04-T2** Khẳng định Trainer tạo bài thì ở trạng thái pending, còn khách và User không thấy bài chưa active.
 
