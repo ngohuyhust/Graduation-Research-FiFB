@@ -5,16 +5,15 @@ const { createApp } = require("../src/app");
 const users = require("../src/modules/users/users.repository");
 const { FavoritesRepository } = require("../src/modules/favorites/favorites.repository");
 import { signAccessToken } from "../src/modules/auth/jwt.service";
-const { ExercisesRepository } = require("../src/modules/exercises/exercises.repository");
+import * as exerciseRepository from "../src/modules/exercises/exercises.repository";
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const exerciseId = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
 
 describe("Nest favorites", () => {
-  let app, repository, actor, exerciseRepository;
+  let app, repository, actor;
   beforeAll(async () => {
     app = await createApp();
     repository = app.locals.nest.get(FavoritesRepository);
-    exerciseRepository = app.locals.nest.get(ExercisesRepository);
   });
   afterAll(async () => {
     await app.locals.nest.close();
@@ -74,7 +73,7 @@ describe("Nest favorites", () => {
       .set("Authorization", token(actor))
       .send({ exerciseId: "bad" })
       .expect(400);
-    exerciseRepository.ensureActive.mockResolvedValue(false);
+    jest.mocked(exerciseRepository.ensureActive).mockResolvedValue(false);
     await request(app).post("/api/favorites").set("Authorization", token(actor)).send({ exerciseId }).expect(400);
     await request(app).get("/api/favorites?limit=101").set("Authorization", token(actor)).expect(400);
     await request(app).delete("/api/favorites/bad").set("Authorization", token(actor)).expect(400);

@@ -1,50 +1,7 @@
 const request = require("supertest");
 
 jest.mock("../src/db/pool", () => ({ withTransaction: (callback) => callback({ query: jest.fn() }) }));
-jest.mock("../src/modules/exercises/exercises.repository", () => {
-  const actual = jest.requireActual("../src/modules/exercises/exercises.repository");
-  const list = jest.fn(),
-    findActiveById = jest.fn(),
-    create = jest.fn(),
-    replaceMappings = jest.fn(),
-    findById = jest.fn(),
-    update = jest.fn(),
-    setReviewStatus = jest.fn();
-  class ExercisesRepository extends actual.ExercisesRepository {
-    list(...args) {
-      return list(...args);
-    }
-    findActiveById(...args) {
-      return findActiveById(...args);
-    }
-    create(...args) {
-      return create(...args);
-    }
-    replaceMappings(...args) {
-      return replaceMappings(...args);
-    }
-    findById(...args) {
-      return findById(...args);
-    }
-    update(...args) {
-      return update(...args);
-    }
-    setReviewStatus(...args) {
-      return setReviewStatus(...args);
-    }
-  }
-  return {
-    ...actual,
-    ExercisesRepository,
-    list,
-    findActiveById,
-    create,
-    replaceMappings,
-    findById,
-    update,
-    setReviewStatus,
-  };
-});
+jest.mock("../src/modules/exercises/exercises.repository");
 jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
 jest.mock("../src/modules/audit/audit.repository");
 jest.mock("../src/modules/notifications/notifications.repository");
@@ -52,7 +9,6 @@ jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 
 const { createApp } = require("../src/app");
-const { ExercisesService } = require("../src/modules/exercises/exercises.service");
 const repository = require("../src/modules/exercises/exercises.repository");
 const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
@@ -73,7 +29,7 @@ function login(role = "admin", overrides = {}) {
   });
 }
 
-describe("Nest exercise HTTP contract", () => {
+describe("Express exercise HTTP contract", () => {
   let app;
   beforeAll(async () => {
     app = await createApp();
@@ -88,8 +44,7 @@ describe("Nest exercise HTTP contract", () => {
     repository.list.mockResolvedValue({ rows: [{ id, name: "Push up" }], total: 1 });
   });
 
-  test("module resolves service and public list preserves filters and pagination", async () => {
-    expect(app.locals.nest.get(ExercisesService)).toBeInstanceOf(ExercisesService);
+  test("public list preserves filters and pagination", async () => {
     const response = await request(app).get("/api/exercises?keyword=%20Push%20&page=2&limit=5").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ keyword: "Push", page: 2, limit: 5 }, false);
     expect(response.body).toEqual({

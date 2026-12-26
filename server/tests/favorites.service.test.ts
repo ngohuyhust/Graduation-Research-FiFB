@@ -4,25 +4,12 @@ jest.mock("../src/db/pool", () => ({
   withTransaction: (callback) => callback({ query: jest.fn() }),
 }));
 
-jest.mock("../src/modules/exercises/exercises.repository", () => {
-  const actual = jest.requireActual("../src/modules/exercises/exercises.repository");
-  const ensureActive = jest.fn();
-  class ExercisesRepository extends actual.ExercisesRepository {
-    ensureActive(...args) {
-      return ensureActive(...args);
-    }
-  }
-  return { ...actual, ExercisesRepository, ensureActive };
-});
+jest.mock("../src/modules/exercises/exercises.repository");
 
 const repository = { add: jest.fn(), remove: jest.fn(), list: jest.fn() };
 const exerciseRepository = require("../src/modules/exercises/exercises.repository");
 const { FavoritesService } = require("../src/modules/favorites/favorites.service");
-const service = new FavoritesService(
-  new (require("../src/modules/exercises/exercises.repository").ExercisesRepository)({}),
-  repository,
-  db,
-);
+const service = new FavoritesService(repository, db);
 
 describe("favorites service", () => {
   test("add favorite is idempotent when repository returns existing favorite", async () => {

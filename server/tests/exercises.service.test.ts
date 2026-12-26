@@ -1,43 +1,16 @@
-import { db } from "../src/db/database";
 // Kiem thu tu dong cho exercises service.
 jest.mock("../src/db/pool", () => ({
   withTransaction: (callback) => callback({ query: jest.fn() }),
 }));
 
-jest.mock("../src/modules/exercises/exercises.repository", () => {
-  const actual = jest.requireActual("../src/modules/exercises/exercises.repository");
-  const create = jest.fn(),
-    replaceMappings = jest.fn(),
-    findById = jest.fn(),
-    update = jest.fn(),
-    setReviewStatus = jest.fn();
-  class ExercisesRepository extends actual.ExercisesRepository {
-    create(...args) {
-      return create(...args);
-    }
-    replaceMappings(...args) {
-      return replaceMappings(...args);
-    }
-    findById(...args) {
-      return findById(...args);
-    }
-    update(...args) {
-      return update(...args);
-    }
-    setReviewStatus(...args) {
-      return setReviewStatus(...args);
-    }
-  }
-  return { ...actual, ExercisesRepository, create, replaceMappings, findById, update, setReviewStatus };
-});
+jest.mock("../src/modules/exercises/exercises.repository");
 
 jest.mock("../src/modules/audit/audit.repository");
 
 jest.mock("../src/modules/notifications/notifications.repository");
 
 const repository = require("../src/modules/exercises/exercises.repository");
-const { ExercisesService } = require("../src/modules/exercises/exercises.service");
-const service = new ExercisesService(db, repository);
+const service = require("../src/modules/exercises/exercises.service");
 
 describe("exercises service", () => {
   test("trainer submissions are created through the trainer_submission source", async () => {
