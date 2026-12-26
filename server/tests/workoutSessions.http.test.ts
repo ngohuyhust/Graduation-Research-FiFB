@@ -4,7 +4,7 @@ const { createApp } = require("../src/app");
 const users = require("../src/modules/users/users.repository");
 const { WorkoutSessionsRepository } = require("../src/modules/workoutSessions/workoutSessions.repository");
 import { db } from "../src/db/database";
-import { selectResult } from "./database.fixtures";
+import { mockClient, selectResult } from "./database.fixtures";
 import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { getRedisClient } = require("../src/redis/client");
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
@@ -45,6 +45,18 @@ describe("Nest workout sessions", () => {
   });
   afterEach(() => jest.restoreAllMocks());
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
+  test.each(["/api", "/api/v1"])("%s reports a missing active plan during session creation", async (prefix) => {
+    repo.create.mockRestore();
+    const query = jest.fn().mockResolvedValue(selectResult([]));
+    jest.spyOn(db, "withTransaction").mockImplementation((run) => run(mockClient(query)));
+    const response = await request(app)
+      .post(prefix + "/workout-sessions")
+      .set("Authorization", auth(actor))
+      .send({ title: "Day 2", workoutPlanId: id, clientOperationId: "c49a779c-11ec-4ee0-bffb-ab18e53fdadd" })
+      .expect(404);
+    expect(response.body.error).toEqual({ code: "NOT_FOUND", message: "Active workout plan not found", details: null });
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining("FROM workout_plans"), [id, userId]);
+  });
   test.each(["/api", "/api/v1"])("%s restores saved sets and the original exercise snapshot", async (prefix) => {
     repo.detail.mockRestore();
     const exerciseId = "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb";

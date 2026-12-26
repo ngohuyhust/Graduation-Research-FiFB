@@ -132,6 +132,8 @@ Chỉ ném `AppError(code, message, status, details?)`. Bảng đổi, giữ ngu
 
 `BadRequestException` hiện trả mã `VALIDATION_ERROR`, nên không đổi thành `BAD_REQUEST`.
 
+Với F08 và F09, khi chuyển `NotFoundException(m)` sang `AppError`, giữ HTTP 404 và mã `NOT_FOUND`. Trả thông báo nghiệp vụ `m` thay vì `Route not found: ...` như filter Nest trước đây.
+
 ## 7. Import và mock
 
 ```ts

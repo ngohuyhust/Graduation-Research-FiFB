@@ -153,7 +153,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F08-T1** **Trước khi đổi:** thêm test GET chi tiết session thành công.
 - [ ] **F08-C1** Chuyển repository. Giữ nguyên thứ tự khóa và kiểm tra gửi trùng ở mục 4 của [tài liệu dữ liệu](04-data-and-transactions.md).
 - [ ] **F08-C2** Chuyển service, giữ `streaks` và việc xóa cache `stats:`.
-- [ ] **F08-C3** Đổi 6 chỗ ném exception Nest sang `AppError`.
+- [x] **F08-C3** Đổi 6 chỗ ném exception Nest sang `AppError`.
 - [ ] **F08-C4** Tạo 10 route; `/stats` và `/progression/:exerciseId` đứng trước `/:id`.
 - [ ] **F08-T2** Đổi 3 file `workoutSessions.*.test.ts`.
 - [ ] **F08-T3** Chạy integration kịch bản snapshot, gửi lại, xóa và hoàn thành.

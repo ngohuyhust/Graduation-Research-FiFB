@@ -1,4 +1,6 @@
-import { Injectable, BadRequestException, ConflictException, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
+import { AppError } from "../../utils/errors/AppError";
+import codes = require("../../utils/errors/errorCodes");
 import { DatabaseService } from "../../db/database.service";
 import type { CreateSession, UpdateSession, ExerciseLog } from "./workoutSessions.validation";
 type Pagination = { page: number; limit: number };
@@ -32,7 +34,7 @@ export class WorkoutSessionsRepository {
         );
         if (existing.rows[0]) {
           if (!existing.rows[0].same_request)
-            throw new ConflictException("Operation ID was already used for a different session");
+            throw new AppError(codes.CONFLICT, "Operation ID was already used for a different session", 409);
           return existing.rows[0];
         }
       }
@@ -42,7 +44,7 @@ export class WorkoutSessionsRepository {
           "SELECT id FROM workout_plans WHERE id = $1 AND owner_id = $2 AND status = 'active' FOR SHARE",
           [payload.workoutPlanId, userId],
         );
-        if (!plan.rows[0]) throw new NotFoundException("Active workout plan not found");
+        if (!plan.rows[0]) throw new AppError(codes.NOT_FOUND, "Active workout plan not found", 404);
         snapshot = (
           await db.query(
             `SELECT i.*, e.name AS exercise_name, e.status AS exercise_status
@@ -52,7 +54,8 @@ export class WorkoutSessionsRepository {
             [payload.workoutPlanId, payload.dayNumber ?? null],
           )
         ).rows;
-        if (payload.dayNumber && !snapshot.length) throw new BadRequestException("Workout day has no exercises");
+        if (payload.dayNumber && !snapshot.length)
+          throw new AppError(codes.VALIDATION_ERROR, "Workout day has no exercises", 400);
       }
       const result = await db.query(
         `INSERT INTO workout_sessions
@@ -169,7 +172,8 @@ export class WorkoutSessionsRepository {
           )
         ).rows[0];
         if (old) {
-          if (!old.same_request) throw new ConflictException("Operation ID was already used for a different set");
+          if (!old.same_request)
+            throw new AppError(codes.CONFLICT, "Operation ID was already used for a different set", 409);
           return old;
         }
       }
@@ -179,11 +183,11 @@ export class WorkoutSessionsRepository {
         slots.some((slot) => slot.replaced_exercise_ids?.includes(payload.exerciseId)) &&
         !slots.some((slot) => slot.exercise_id === payload.exerciseId)
       )
-        throw new ConflictException("This exercise was replaced. Review the pending set.");
+        throw new AppError(codes.CONFLICT, "This exercise was replaced. Review the pending set.", 409);
       const active = await db.query("SELECT id FROM exercises WHERE id = $1 AND status = 'active'", [
         payload.exerciseId,
       ]);
-      if (!active.rows[0]) throw new BadRequestException("Exercise must be active");
+      if (!active.rows[0]) throw new AppError(codes.VALIDATION_ERROR, "Exercise must be active", 400);
       const result = await db.query(
         `INSERT INTO session_exercise_logs
         (session_id, exercise_id, set_number, actual_reps, actual_weight_kg, duration_seconds, note, client_operation_id, creation_request)

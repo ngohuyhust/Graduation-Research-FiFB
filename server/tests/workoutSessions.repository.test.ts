@@ -22,7 +22,8 @@ describe("durable session repository", () => {
   test("reuse with a different session payload conflicts", async () => {
     query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ same_request: false }] });
     await expect(repo.create("owner", { title: "Other", clientOperationId: "operation" })).rejects.toMatchObject({
-      status: 409,
+      statusCode: 409,
+      code: "CONFLICT",
     });
   });
   test("creation snapshots only the selected owned plan day", async () => {
