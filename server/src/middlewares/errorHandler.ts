@@ -1,13 +1,18 @@
+import { ZodError } from "zod";
 import type { ErrorRequestHandler, Request, Response } from "express";
 // Chuan hoa response loi va log loi ngoai du kien.
 import { AppError } from "../utils/errors/AppError";
-const codes = require("../utils/errors/errorCodes");
-const { env } = require("../config/env");
-const { logger } = require("../utils/logger");
+import codes = require("../utils/errors/errorCodes");
+import { env } from "../config/env";
+import { logger } from "../utils/logger";
 
 export function errorHandler(error: unknown, req: Request, res: Response, _next?: Parameters<ErrorRequestHandler>[3]) {
   void _next;
   const requestId = req.requestId;
+
+  if (error instanceof ZodError) {
+    error = new AppError(codes.VALIDATION_ERROR, "Request validation failed", 400, error.flatten());
+  }
 
   if (error instanceof AppError) {
     return res.status(error.statusCode).json({
