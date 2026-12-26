@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
 import { HttpModule } from "../../common/http.module";
-import { UsersModule } from "../users/users.module";
 import { AdminController } from "./admin.controller";
 import { AdminService } from "./admin.service";
 
 @Module({
-  imports: [HttpModule, UsersModule],
+  imports: [HttpModule],
   controllers: [AdminController],
   providers: [AdminService],
   exports: [AdminService],

@@ -12,6 +12,7 @@ import {
   adaptiveSessionRoutes,
 } from "./modules/recommendations/recommendations.routes";
 import { trainingProfilesRoutes } from "./modules/trainingProfiles/trainingProfiles.routes";
+import { usersRoutes } from "./modules/users/users.routes";
 import { workoutPlansRoutes } from "./modules/workoutPlans/workoutPlans.routes";
 import { workoutSessionsRoutes } from "./modules/workoutSessions/workoutSessions.routes";
 import { sendSuccess } from "./utils/responses";
@@ -25,6 +26,7 @@ shared.use("/exercises", exercisesRoutes);
 shared.use("/admin/exercises", adminExercisesRoutes);
 shared.use("/favorites", favoritesRoutes);
 shared.use("/notifications", notificationsRoutes);
+shared.use("/users", usersRoutes);
 shared.use("/workout-plans", workoutPlansRoutes);
 shared.use("/workout-sessions", workoutSessionsRoutes);
 shared.use("/admin/recommendation-templates", adminRecommendationTemplatesRoutes);

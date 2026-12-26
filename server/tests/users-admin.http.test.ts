@@ -32,7 +32,7 @@ const user = {
 let actor;
 const token = () => `Bearer ${signAccessToken(actor)}`;
 
-describe("Nest users and admin HTTP contracts", () => {
+describe("Users and admin HTTP contracts", () => {
   let app;
   beforeAll(async () => {
     app = await createApp();
@@ -77,6 +77,7 @@ describe("Nest users and admin HTTP contracts", () => {
       .set("Authorization", token())
       .send({ id, fullName: " New Name ", role: "admin", status: "disabled", password_hash: "hacked" })
       .expect(200);
+    expect(response.body.data.user.password_hash).toBeUndefined();
     expect(repository.updateProfile).toHaveBeenCalledWith(actorId, { fullName: "New Name" });
     expect(response.body).toMatchObject({
       data: { user: { fullName: "New Name", role: "trainer" } },
@@ -171,6 +172,7 @@ describe("Nest users and admin HTTP contracts", () => {
 
   test("admin can fetch user detail; missing users and profile updates return 404", async () => {
     const found = await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(200);
+    expect(found.body.data.user.password_hash).toBeUndefined();
     expect(found.body.data.user.id).toBe(id);
     repository.findById.mockImplementation(async (requestedId) => (requestedId === actorId ? actor : null));
     await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(404);
@@ -211,6 +213,25 @@ describe("Nest users and admin HTTP contracts", () => {
       expect(response.body.data.user.password_hash).toBeUndefined();
     },
   );
+
+  test("locking a member blocks the next request with the same access token", async () => {
+    let member = user;
+    repository.findById.mockImplementation(async (requestedId) => (requestedId === actorId ? actor : member));
+    repository.setStatus.mockImplementation(async (_client, _id, status) => {
+      const oldUser = member;
+      member = { ...member, status };
+      return { oldUser, user: member };
+    });
+    const bearer = `Bearer ${signAccessToken(member)}`;
+    await request(app).get("/api/v1/users/me").set("Authorization", bearer).expect(200);
+    await request(app)
+      .patch(`/api/v1/users/${id}/status`)
+      .set("Authorization", token())
+      .send({ status: "locked" })
+      .expect(200);
+    const response = await request(app).get("/api/v1/users/me").set("Authorization", bearer).expect(403);
+    expect(response.body.error.message).toBe("Account is not active");
+  });
 
   test("status change for missing user has no audit or notification", async () => {
     repository.setStatus.mockResolvedValue({ oldUser: null, user: null });

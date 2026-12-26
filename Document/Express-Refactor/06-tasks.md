@@ -193,11 +193,11 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F02 · **Module:** `users/` · **Contract:** mục 4.3
 
-- [ ] **F11-C1** Chuyển `users.service.ts`; repository đã chuyển ở P1.
-- [ ] **F11-C2** Tạo 5 route, `/me` đứng trước `/:id`.
-- [ ] **F11-C3** Sửa `admin.service.ts` để import hàm.
-- [ ] **F11-T1** Đổi `users.transactions.test.ts` và phần users trong `users-admin.http.test.ts`.
-- [ ] **F11-T2** Khẳng định response không bao giờ có `password_hash`.
+- [x] **F11-C1** Chuyển `users.service.ts`; repository đã chuyển ở P1.
+- [x] **F11-C2** Tạo 5 route, `/me` đứng trước `/:id`.
+- [x] **F11-C3** Sửa `admin.service.ts` để import hàm.
+- [x] **F11-T1** Đổi `users.transactions.test.ts` và phần users trong `users-admin.http.test.ts`.
+- [x] **F11-T2** Khẳng định response không bao giờ có `password_hash`.
 
 **Xong khi:** Khóa tài khoản có hiệu lực ở request kế tiếp dù token cũ còn hạn.
 

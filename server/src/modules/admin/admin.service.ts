@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { UsersService } from "../users/users.service";
+import * as usersService from "../users/users.service";
 import type { UsersQuery, UserStatus } from "../users/users.validation";
 import type { Actor } from "../../common/auth.guard";
 import type { AuditQuery, DeliveryQuery } from "./admin.validation";
@@ -10,14 +10,12 @@ type RequestMeta = { ipAddress?: string; userAgent?: string };
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly users: UsersService) {}
-
   listUsers(query: UsersQuery) {
-    return this.users.listUsers(query);
+    return usersService.listUsers(query);
   }
 
   updateUserStatus(actor: Actor, id: string, status: UserStatus, meta: RequestMeta) {
-    return this.users.updateUserStatus(actor, id, status, meta);
+    return usersService.updateUserStatus(actor, id, status, meta);
   }
 
   listAuditLogs(query: AuditQuery) {
