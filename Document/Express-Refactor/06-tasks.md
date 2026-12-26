@@ -39,7 +39,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 - [x] **P0-T1** Thêm test cho P0-C1: `ConflictException` trả 409, `CONFLICT` và giữ nguyên message.
 - [x] **P0-T2** Viết contract test cho 72 route qua `/api/v1` theo [05-testing-strategy.md](05-testing-strategy.md), ghi snapshot, commit.
 - [x] **P0-T3** Xuất `/api/openapi.json` của bản Nest thành file `server/openapi.json`.
-- [ ] **P0-T4** Bật Docker, chạy 14 kịch bản integration để có mốc trước khi sửa.
+- [x] **P0-T4** Bật Docker, chạy 14 kịch bản integration để có mốc trước khi sửa.
 
 **Xong khi:** contract test chạy hai lần liên tiếp đều khớp; integration pass trên bản Nest.
 
@@ -128,7 +128,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F06-C2** Tạo nhóm route **v1** với `Cache-Control: no-store`.
 - [x] **F06-C3** Sửa `recommendations.service.ts` để import hàm.
 - [x] **F06-T1** Đổi `trainingProfiles.http.test.ts`.
-- [ ] **F06-T2** Chạy integration kịch bản lưu training profile.
+- [x] **F06-T2** Chạy integration kịch bản lưu training profile.
 
 **Xong khi:** `/api/users/me/training-profile` trả 404, bản `/api/v1` hoạt động.
 
@@ -142,7 +142,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F07-C3** Tạo 6 route, `/today` đứng trước `/:id`.
 - [x] **F07-C4** Sửa `recommendations.service.ts` để import hàm.
 - [x] **F07-T2** Đổi `workoutPlans.http.test.ts`.
-- [ ] **F07-T3** Chạy integration kịch bản lịch tập, rollback và quyền sở hữu.
+- [x] **F07-T3** Chạy integration kịch bản lịch tập, rollback và quyền sở hữu.
 
 **Xong khi:** Sửa plan không hợp lệ thì rollback toàn bộ items và lịch.
 
@@ -156,7 +156,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F08-C3** Đổi 6 chỗ ném exception Nest sang `AppError`.
 - [x] **F08-C4** Tạo 10 route; `/stats` và `/progression/:exerciseId` đứng trước `/:id`.
 - [x] **F08-T2** Đổi 3 file `workoutSessions.*.test.ts`.
-- [ ] **F08-T3** Chạy integration kịch bản snapshot, gửi lại, xóa và hoàn thành.
+- [x] **F08-T3** Chạy integration kịch bản snapshot, gửi lại, xóa và hoàn thành.
 
 **Xong khi:** Mở lại buổi tập thấy đủ set đã lưu; gửi lại cùng `clientOperationId` không tạo set trùng.
 
@@ -171,7 +171,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F09-C4** Tạo 3 nhóm route: recommendations (v1), điều chỉnh buổi tập (v1), admin templates (cả hai).
 - [x] **F09-C5** Thêm validator ID giữ nguyên thông báo "Validation failed (uuid is expected)" cho 7 route.
 - [x] **F09-T2** Đổi phần test template trong `users-admin.http.test.ts`. `recommendation.rules.test.ts` phải pass mà không sửa.
-- [ ] **F09-T3** Chạy integration 4 kịch bản recommendation, gồm danh mục, ba lịch tập, thay bài và so với baseline.
+- [x] **F09-T3** Chạy integration 4 kịch bản recommendation, gồm danh mục, ba lịch tập, thay bài và so với baseline.
 
 **Xong khi:** Accept hai lần chỉ có một plan. Kết quả luật không thay đổi.
 
@@ -184,7 +184,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F10-C3** Tạo nhóm `/auth` (cả hai) và `/auth/mobile` (v1). Gắn `authRateLimiter` cho đúng 6 route.
 - [x] **F10-T1** Đổi `auth.http`, `auth.service`, `auth.repository` test.
 - [x] **F10-T2** Kiểm tra `/auth/mobile/*`: refresh token nằm trong body, không đặt cookie, token cũ bị từ chối sau khi xoay vòng. Kiểm tra cookie của Flutter Web ở `/api/v1/auth` và bộ đếm rate limit.
-- [ ] **F10-T3** Chạy integration kịch bản xoay vòng, thu hồi và TTL của session.
+- [x] **F10-T3** Chạy integration kịch bản xoay vòng, thu hồi và TTL của session.
 - [ ] **F10-T4** Thử trên iPhone thật phần "Kết nối và phiên đăng nhập" trong [05-testing-strategy.md](05-testing-strategy.md).
 
 **Xong khi:** Refresh token cũ không dùng lại được. Phiên tạo từ bản Nest vẫn dùng được.
@@ -232,16 +232,25 @@ grep -rnE "@nestjs|rxjs|reflect-metadata" server/src server/tests server/scripts
 
 ## P4. Nghiệm thu và tài liệu
 
-- [ ] **P4-T1** Chạy đủ 14 kịch bản integration và Flyway `validate`.
-- [ ] **P4-T2** Build Docker image, chạy thử và gọi health.
+Ngày 26/12/2026, `pre-express` (`6161487`) và Express (`0510e08`) đều đạt 14/14 integration test. Mỗi bản dùng riêng PostgreSQL 17, Redis 7 và `node_modules`. Flyway 13.10.0 đã migrate và validate đủ V1–V8 trên cả hai database. Với Redis hoạt động, image `fifb-p4:0510e08` trả 200 tại cả hai đường dẫn health và thoát với mã 0 khi chạy `docker stop`.
+
+- [x] **P4-T1** Chạy đủ 14 kịch bản integration và Flyway `validate`.
+- [x] **P4-T2** Build Docker image, chạy thử và gọi health.
 - [ ] **P4-T3** Mở draft PR để chạy CI, gồm E2E Flutter.
 - [ ] **P4-T4** Chạy toàn bộ bảng kiểm trên iPhone thật theo mục 6 của [05-testing-strategy.md](05-testing-strategy.md).
-- [ ] **P4-C1** Soát bảng transaction và các route `public`.
-- [ ] **P4-C2** Cập nhật `README.md`, `AGENTS.md` (gồm bỏ yêu cầu kiểm tra web client cũ), `API.md`, plan phát triển, spec recommendation và FiFB-Guide.
-- [ ] **P4-C3** Sửa report GR2: GR1 dùng Express, có giai đoạn dùng NestJS, sau đó quay lại Express + TypeScript và lý do. Thống nhất nền tảng chính là iOS; report hiện ghi Android.
-- [ ] **P4-C4** Mở task riêng cho các điểm "sửa sau" trong mục 5 của [03-api-contract.md](03-api-contract.md).
+- [x] **P4-C1** Reviewer đã kiểm tra 27/27 chỗ dùng `withTransaction` trên PostgreSQL thật. Chỉ lệnh đọc user trong `findSessionByHash` khi refresh chạy ngoài transaction, giống bản Nest. Cả 16 route public đều khớp contract.
+- [x] **P4-C2** Cập nhật `README.md`, `AGENTS.md` (gồm bỏ yêu cầu kiểm tra web client cũ), `API.md`, plan phát triển, spec recommendation và FiFB-Guide.
+- **P4-C3 — Bỏ.** Không sửa report GR2. Người dùng sẽ viết báo cáo mới từ đầu.
+- [x] **P4-C4** Đã tạo [bốn task sau khi merge](#sau-khi-merge) cho các điểm "sửa sau" trong mục 5 của [03-api-contract.md](03-api-contract.md).
 
 **Xong khi:** đạt toàn bộ điều kiện merge trong [07-release-and-rollback.md](07-release-and-rollback.md).
+
+## Sau khi merge
+
+- [ ] **FIX-01** Trả HTTP 400 cho JSON sai cú pháp. Hiện server trả 500.
+- [ ] **FIX-02** Chỉ phát thông báo qua Socket.IO sau khi transaction commit thành công. Nếu rollback, không phát thông báo.
+- [ ] **FIX-03** Khi hai yêu cầu refresh đồng thời dùng cùng một token, chỉ cho phép một yêu cầu thành công.
+- [ ] **FIX-04** Khi đã cấu hình `REDIS_URL` nhưng không kết nối được Redis lúc khởi động, bảo đảm `/api/health` không bị treo và `SIGTERM` vẫn tắt được server.
 
 ## P5. Bỏ prefix `/api` cũ
 

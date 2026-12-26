@@ -58,7 +58,7 @@ Require explicit confirmation of scope. Missing eligibility information prompts 
 | Decision | Owner | Constraint |
 |---|---|---|
 | Which programs and substitutions are available | Content reviewers | Only published, versioned records |
-| Which options fit this user | NestJS retrieval service | Explicit eligibility rules in PostgreSQL and application code |
+| Which options fit this user | TypeScript retrieval service | Explicit eligibility rules in PostgreSQL and application code |
 | Which feasible alternative best reflects preferences | LLM | Select only from supplied options and provide reasons |
 | What the actual plan contains | Server plan builder | Apply permitted changes to the immutable reference version |
 | Whether a proposal can be shown or saved | Independent validator | Recompute all enforceable constraints |
@@ -199,7 +199,7 @@ On invalid output allow at most one repair with structured errors and the same c
 
 ## 6. API, preview and persistence
 
-Preserve the existing authenticated recommendation routes, response envelopes and ownership checks. Verify both Flutter `/api/v1` and React `/api` routing before changing a shared controller. Route names below are relative to the existing API prefix.
+Preserve the existing authenticated recommendation routes, response envelopes and ownership checks. Verify Flutter `/api/v1` routes and preserve the prefix and role checks in the Express routers. Recommendation and adaptive session routes remain v1 only. Route names below are relative to the existing API prefix.
 
 | Operation | Behavior |
 |---|---|
@@ -241,7 +241,7 @@ If a release must be disabled, serve only validated unchanged references or repo
 | Dismiss followed by accept | No plan created |
 | Provider unavailable | Valid unchanged reference or explicit failure |
 
-Release requires all deterministic contract and integrity tests to pass, no known hard-constraint violations in displayed test proposals, traceable published sources for every program and change, and documented independent review of representative outputs. Exercise the existing NestJS typecheck and relevant Jest suites, Flutter analysis and tests, and Flyway migrate and validate in an isolated database for schema changes.
+Release requires all deterministic contract and integrity tests to pass, no known hard-constraint violations in displayed test proposals, traceable published sources for every program and change, and documented independent review of representative outputs. Exercise the server TypeScript typecheck and relevant Jest suites, Flutter analysis and tests, and Flyway migrate and validate in an isolated database for schema changes.
 
 Compare unchanged retrieval, deterministic adaptation and LLM adaptation on the same profile matrix. Include sparse equipment, missing history, exclusions, unsupported profiles and repeated runs. Report raw and post-validation violation rates separately, coverage, false refusals, program fidelity, preference satisfaction, source accuracy, repair rate, latency and cost. Use an independent professional rubric for exercise quality. Set evaluation thresholds before running the comparison.
 

@@ -7,8 +7,9 @@ Base URL for Flutter: `/api/v1`. Legacy `/api` remains available for React durin
 Swagger UI: `/api/docs`. Machine-readable OpenAPI: `/api/openapi.json`.
 Tables with relative paths support both prefixes unless marked **v1 only**. Native auth, training profiles, recommendations and adaptive session routes use only `/api/v1`. The OpenAPI document lists the v1 paths.
 Both prefixes share validation, access control, envelopes and authentication rate limits.
-Unknown versions return 404. OpenAPI request schemas come from runtime Zod validators;
-endpoint-specific response data schemas remain untyped.
+Express 4 mounts shared and v1-only routes in [routes.ts](../server/src/routes.ts). Unknown versions return 404.
+Zod validates requests at runtime. Swagger UI serves the static [OpenAPI document](../server/openapi.json).
+Update it when changing the contract. Endpoint-specific response data schemas remain untyped.
 
 The backend is the authority for authentication, authorization, validation, business rules, notifications, audit logs, and database writes. Flutter and React both call the backend. Protected APIs derive identity from the access token and never trust frontend-sent `user_id`.
 

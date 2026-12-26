@@ -1,6 +1,6 @@
 # FiFB · Hiểu dự án và đưa ứng dụng lên iPhone
 
-Bản đọc mã nguồn ngày 30/11/2026, tại commit `4a182e2`. Hướng triển khai trong tài liệu là dùng **Flutter hiện có làm ứng dụng iOS**, giữ NestJS làm API và PostgreSQL làm nơi lưu dữ liệu. Repo đã có Xcode workspace, scheme Runner, màn hình và nghiệp vụ viết bằng Dart. Bạn có thể bắt đầu bằng việc chạy một buổi tập trên Simulator, sau đó kiểm tra khả năng khôi phục dữ liệu trên iPhone thật. TestFlight là mốc tiếp theo nếu bạn cần gửi bản cài cho giảng viên hoặc người thử.
+FiFB dùng **Flutter cho iOS**, Express 4 và TypeScript cho API, PostgreSQL cho dữ liệu lâu dài. Repo đã có Xcode workspace, scheme Runner, màn hình và nghiệp vụ viết bằng Dart. Bạn có thể bắt đầu bằng việc chạy một buổi tập trên Simulator, sau đó kiểm tra khả năng khôi phục dữ liệu trên iPhone thật. TestFlight là mốc tiếp theo nếu bạn cần gửi bản cài cho giảng viên hoặc người thử.
 
 | Bạn đang muốn làm gì? | Bắt đầu từ đâu |
 | --- | --- |
@@ -18,7 +18,7 @@ Một người mới tập cần biết hôm nay tập gì, chọn bài phù h�
 | --- | --- |
 | User | Flutter có onboarding, hồ sơ, thư viện và bài yêu thích, lịch tập, gợi ý, ghi set, nghỉ, tạm dừng, lịch sử và mở lại buổi tập. |
 | Admin | Flutter đã phân quyền và có khu điều hướng riêng. Các màn nghiệp vụ như duyệt bài, quản lý tài khoản, chứng chỉ, nhật ký và email chủ yếu nằm ở React. |
-| Trainer | Web có hồ sơ huấn luyện viên, yêu cầu kết nối, chứng chỉ, đánh giá và chat. Luồng đăng nhập Flutter hướng Trainer về web. |
+| Trainer | Vai trò vẫn tồn tại. Server đã ngừng phục vụ hồ sơ trainer, kết nối, chứng chỉ, đánh giá và chat. |
 
 Khi lên iOS, phần mang sang là các màn và luồng **đã có ở Flutter**. Phần việc riêng của Apple tập trung ở Runner, kết nối API, lưu trữ Keychain, vòng đời ứng dụng, ký và phân phối. Nếu bạn muốn giao diện viết hoàn toàn bằng SwiftUI, đó là một dự án client mới, cần triển khai lại các luồng trên.
 
@@ -27,8 +27,8 @@ Khi lên iOS, phần mang sang là các màn và luồng **đã có ở Flutter*
 | Vị trí | Vai trò | Nên mở gì trước |
 | --- | --- | --- |
 | `mobile/` | App Flutter cho iOS, Android và web. `main.dart` chọn API và kho token, `app.dart` điều hướng theo trạng thái đăng nhập, shell chọn màn theo vai trò. | [Khởi động Flutter](../../mobile/lib/main.dart) · [Router](../../mobile/lib/app.dart) · [Shell](../../mobile/lib/shell/app_shell.dart) |
-| `server/` | NestJS trên Express, kiểm tra JWT/quyền, xác thực đầu vào Zod, xử lý nghiệp vụ, SQL và giao tiếp thời gian thực. | [Khởi động server](../../server/src/server.ts) · [Cấu hình HTTP và version](../../server/src/app.ts) · [Các module](../../server/src/modules) |
-| `client/` | Web React + Vite. Các route cho biết nhanh chức năng thực có ở User, Trainer, Admin. | [Bảng route React](../../client/src/routes/AppRoutes.jsx) · [Lớp API](../../client/src/api) |
+| `server/` | Express 4 và TypeScript, kiểm tra JWT/quyền, xác thực đầu vào Zod, xử lý nghiệp vụ, SQL và giao tiếp thời gian thực. | [Khởi động server](../../server/src/server.ts) · [Cấu hình HTTP và version](../../server/src/app.ts) · [Các module](../../server/src/modules) |
+| `client/` | Web React + Vite cũ. Một số trang không còn API hỗ trợ. | [Bảng route React](../../client/src/routes/AppRoutes.jsx) |
 | `server/flyway/` | Lịch sử schema và dữ liệu nền dùng khi dựng môi trường. | [SQL theo phiên bản](../../server/flyway/sql) |
 | `server/scripts/` | Import dữ liệu ExerciseDB và các công cụ chất lượng dữ liệu. Danh mục lõi cho gợi ý đã được đưa vào V8. | [Các script](../../server/scripts) |
 | Hạ tầng | Compose chạy Flyway, API, Redis và web. Render blueprint mô tả deploy API từ main. GitHub Actions định nghĩa các kiểm tra. | [Compose](../../docker-compose.yml) · [Render](../../render.yaml) · [CI](../../.github/workflows/ci.yml) |
@@ -36,11 +36,11 @@ Khi lên iOS, phần mang sang là các màn và luồng **đã có ở Flutter*
 
 ```mermaid
 flowchart LR
-    IOS[Flutter trên iPhone] -->|REST /api/v1| API[NestJS]
+    IOS[Flutter trên iPhone] -->|REST /api/v1| API[Express]
     IOS --> KC[Keychain trên iPhone]
     WEB[React trên trình duyệt] -->|REST /api| API
-    WEB <-->|Socket.IO chat và thông báo| RT[Socket server]
-    RT --> SVC[Service nghiệp vụ]
+    RT[Socket server] -->|Socket.IO thông báo| WEB
+    SVC[Service nghiệp vụ] --> RT
     API --> SVC
     SVC --> PG[(PostgreSQL)]
     SVC --> RD[(Redis hoặc Upstash)]
@@ -57,10 +57,10 @@ PostgreSQL giữ người dùng, bài tập, lịch, buổi tập và các set �
 | Exercises, exerciseTaxonomy, favorites | Tìm kiếm có phân trang, lọc theo dụng cụ/nhóm cơ/bộ phận, xem hướng dẫn và lưu bài yêu thích. |
 | WorkoutPlans, workoutSessions | Tách lịch dự kiến khỏi buổi thực tế. Có API bắt đầu buổi, đọc lại, thêm/sửa/xóa log, thống kê và tiến độ từng bài. |
 | Recommendations | Tạo bản gợi ý, chấp nhận/bỏ qua, đổi bài, ghi feedback và gợi ý mức tập cho buổi đang mở. |
-| Trainers, connections, certificates, reviews, chat, notifications | Các nghiệp vụ kết nối người tập với trainer, nhắn tin và thông báo trên web. |
+| Notifications | Đọc và đánh dấu thông báo qua API. Socket.IO phát sự kiện thông báo cho web. |
 | Admin, audit, emailDeliveries | Quản trị tài khoản/nội dung, theo dõi hoạt động và lịch sử gửi thư. Lịch sử gửi thư hiện được giữ trong tiến trình. |
 
-Khi sửa API dùng chung, kiểm tra cả React ở `/api` và Flutter ở `/api/v1`. Controller dùng phiên bản mặc định có thể phục vụ cả hai, còn một số controller mới khai báo riêng version 1. Giữ tên field và cấu trúc phản hồi, ví dụ `{ "success": true, "data": ..., "message": "OK" }`. Xem endpoint và validator thực tế qua Swagger ở `http://localhost:4000/api/docs`; đối chiếu dữ liệu trả về với controller và test khi cần viết màn mới. [Cấu hình API](../../server/src/app.ts) · [Test backend](../../server/tests)
+Flutter gọi `/api/v1`. Trong [routes.ts](../../server/src/routes.ts), `shared` phục vụ cả `/api` và `/api/v1`, còn `v1Only` chỉ phục vụ `/api/v1`. Mỗi route kiểm tra quyền trước khi gọi Zod và service. Giữ tên trường và cấu trúc `{ "success": true, "data": ..., "message": "OK" }`. Swagger UI tại `/api/docs` đọc [OpenAPI tĩnh](../../server/openapi.json). Đối chiếu với [contract test](../../server/tests/contract) khi sửa API.
 
 ## 3. Ba luồng nên đọc kỹ trước khi sửa app
 
@@ -72,12 +72,12 @@ Trên iPhone, hãy thử cả tình huống mở app khi mất mạng và mở l
 
 ### Từ hồ sơ đến gợi ý lịch tập
 
-Ví dụ một người mới chỉ có tạ đơn, ưu tiên một nhóm cơ và đã đánh dấu một bài là không thích. Backend loại các bài thiếu dụng cụ, bị loại theo sở thích hoặc vượt trình độ. Trong các bài hợp lệ, luật chấm điểm theo mục tiêu, nhóm cơ ưu tiên, phản hồi và lịch tập gần đây. Bộ sinh lịch ghép ứng viên vào từng kiểu vận động của mẫu chương trình, xét thời lượng. Người dùng xem lý do trước khi chấp nhận lưu kế hoạch. Với bản demo, hãy thay đổi bộ dụng cụ và so sánh danh sách ứng viên hoặc lý do thiếu bài. [Luật xếp hạng và sinh lịch](../../server/src/modules/recommendations/recommendation.rules.ts) · [Controller](../../server/src/modules/recommendations/recommendations.controller.ts) · [Màn gợi ý](../../mobile/lib/workouts/recommendation_page.dart)
+Ví dụ một người mới chỉ có tạ đơn, ưu tiên một nhóm cơ và đã đánh dấu một bài là không thích. Backend loại các bài thiếu dụng cụ, bị loại theo sở thích hoặc vượt trình độ. Trong các bài hợp lệ, luật chấm điểm theo mục tiêu, nhóm cơ ưu tiên, phản hồi và lịch tập gần đây. Bộ sinh lịch ghép ứng viên vào từng kiểu vận động của mẫu chương trình, xét thời lượng. Người dùng xem lý do trước khi chấp nhận lưu kế hoạch. Với bản demo, hãy thay đổi bộ dụng cụ và so sánh danh sách ứng viên hoặc lý do thiếu bài. [Luật xếp hạng và sinh lịch](../../server/src/modules/recommendations/recommendation.rules.ts) · [Route](../../server/src/modules/recommendations/recommendations.routes.ts) · [Màn gợi ý](../../mobile/lib/workouts/recommendation_page.dart)
 
 ### Từ lịch tập đến một set đã lưu
 
 1. **Plan** mô tả các bài, thứ tự, mục tiêu và lịch tuần. Home dùng lịch của plan đang hoạt động để hiển thị Today Workout. Tạo plan và chọn đúng ngày hiện tại để dễ bắt đầu demo. [Màn hình kế hoạch](../../mobile/lib/workouts/workout_pages.dart)
-2. **Session** là lần thực hiện cụ thể. Khi bắt đầu, server lưu một bản chụp kế hoạch để sau này mở lại đúng nội dung của buổi. **Log** là kết quả từng set. Các số liệu thực tế nằm ở `session_exercise_logs`. [API buổi tập](../../server/src/modules/workoutSessions/workoutSessions.controller.ts) · [Migration V5](../../server/flyway/sql/V5__durable_workout_sessions.sql)
+2. **Session** là lần thực hiện cụ thể. Khi bắt đầu, server lưu một bản chụp kế hoạch để sau này mở lại đúng nội dung của buổi. **Log** là kết quả từng set. Các số liệu thực tế nằm ở `session_exercise_logs`. [API buổi tập](../../server/src/modules/workoutSessions/workoutSessions.routes.ts) · [Migration V5](../../server/flyway/sql/V5__durable_workout_sessions.sql)
 3. Khi đang nhập, form lưu bản nháp. Khi bấm lưu, app ghi yêu cầu xuống thiết bị trước khi gửi. Nếu mất phản hồi, app dùng lại cùng mã yêu cầu khi thử lại, nhờ đó server có thể nhận ra set đã lưu. Khi mở lại buổi, app lấy log đã xác nhận và xử lý hàng đợi theo thứ tự. [Kho dữ liệu session](../../mobile/lib/workouts/session_repository.dart) · [Giao diện ghi set](../../mobile/lib/workouts/live_workout_page.dart)
 4. Một buổi đã có cache có thể nhận **nhiều set mới khi offline**. Mở buổi mới cần server. Sửa/xóa, đổi trạng thái nghỉ hoặc kết thúc phải chờ hàng đợi rỗng. Bản nháp gắn với tài khoản, buổi và bài. App hiện chưa hợp nhất chỉnh sửa đồng thời từ nhiều thiết bị. [Test live workout](../../mobile/test/live_workout_test.dart)
 
@@ -142,7 +142,7 @@ npm ci
 npm run dev
 ```
 
-Kết quả mong đợi là Flyway báo V1–V8 thành công trên database demo, rồi API lắng nghe ở cổng 4000. Mở terminal khác và chạy `curl -fsS http://localhost:4000/api/v1/health`, kiểm tra `data.status` bằng `ok`. Health chỉ kiểm tra tuyến HTTP. Để xác nhận app đọc được database, tiếp tục vào Explore và mở chi tiết một bài trong danh mục. Nếu muốn chạy thêm web React, vào `client/`, chạy `npm ci`, rồi `npm run dev`. [Health controller](../../server/src/common/health.controller.ts) · [Cấu hình môi trường](../../server/.env.example) · [Compose](../../docker-compose.yml)
+Kết quả mong đợi là Flyway báo V1–V8 thành công trên database demo, rồi API lắng nghe ở cổng 4000. Mở terminal khác và chạy `curl -fsS http://localhost:4000/api/v1/health`, kiểm tra `data.status` bằng `ok`. Health chỉ kiểm tra tuyến HTTP. Để xác nhận app đọc được database, tiếp tục vào Explore và mở chi tiết một bài trong danh mục. Nếu muốn chạy thêm web React, vào `client/`, chạy `npm ci`, rồi `npm run dev`. [Route health](../../server/src/routes.ts) · [Cấu hình môi trường](../../server/.env.example) · [Compose](../../docker-compose.yml)
 
 ## 5. Chuẩn bị bộ công cụ iOS
 
@@ -261,6 +261,6 @@ Nếu mục tiêu là phát hành công khai, dành riêng một mốc cho ảnh
 | 3 · Độ tin cậy khi tập | Phần đầu README mobile nói một thay đổi chờ gửi. Phần cuối tài liệu, repository và test đã hỗ trợ hàng đợi nhiều set mới. | Trên iPhone, mở lại buổi thấy đủ set, gửi lại không nhân đôi và trạng thái Pending biến mất sau đồng bộ. |
 | 4 · Phân phối | Bundle ID, Team, API dùng cho release và tài khoản App Store Connect cần được xác nhận cho nhóm của bạn. | Một người thử cài từ TestFlight trên iPhone của họ và hoàn tất luồng User mà không cần kết nối với Mac của bạn. |
 
-Khi sửa **Dart**, chạy `flutter analyze` và `flutter test` trong `mobile/`. Khi sửa **NestJS**, chạy `npm run typecheck` cùng bộ Jest liên quan trong `server/`. Khi sửa **schema**, thêm migration mới và chạy Flyway migrate/validate trên DB cô lập. Nếu đổi logic lưu buổi, chạy cả test repository lẫn bài thử mất mạng trên iPhone ở mục 7. [CI hiện có](../../.github/workflows/ci.yml) · [Test Flutter](../../mobile/test) · [Hướng dẫn integration PostgreSQL/Redis](../../README.md)
+Khi sửa **Dart**, chạy `flutter analyze` và `flutter test` trong `mobile/`. Khi sửa **Express**, chạy `npm run typecheck` cùng bộ Jest liên quan trong `server/`. Khi sửa **schema**, thêm migration mới và chạy Flyway migrate/validate trên DB cô lập. Nếu đổi logic lưu buổi, chạy cả test repository lẫn bài thử mất mạng trên iPhone ở mục 7. [CI hiện có](../../.github/workflows/ci.yml) · [Test Flutter](../../mobile/test) · [Hướng dẫn integration PostgreSQL/Redis](../../README.md)
 
 **Phạm vi xác minh của bản review.** Đã đối chiếu mã nguồn, cấu hình Runner, migration, định nghĩa CI và các kịch bản test. `plutil -lint` đọc thành công Info.plist, Runner.entitlements và project.pbxproj. Chưa chạy Flutter/Jest, migrate database, biên dịch iOS, ký hay upload TestFlight trong lần review này. Kết quả trên thiết bị và trạng thái deployment thực tế cần được xác nhận theo các mốc ở trên.

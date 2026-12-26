@@ -57,4 +57,4 @@ Cách ghép này đã được chạy thử, trước khi xóa các module trên
 - [ ] E2E Flutter pass trên CI.
 - [ ] Đạt bảng kiểm trên iPhone thật ở mục 6 của [05-testing-strategy.md](05-testing-strategy.md). CI không có job iOS nên bước này phải làm tay.
 - [ ] `flyway/sql` không có thay đổi nào thuộc đợt refactor.
-- [ ] README, `AGENTS.md`, plan, FiFB-Guide và report GR2 đã cập nhật.
+- [ ] README, `AGENTS.md`, plan và FiFB-Guide đã cập nhật.

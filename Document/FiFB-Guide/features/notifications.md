@@ -1,18 +1,18 @@
 # Thông báo trong ứng dụng và số chưa đọc
 
-Khi Trainer duyệt yêu cầu của Lan, backend phải lưu kết quả để Lan xem được kể cả khi lúc đó cô chưa mở web.
+Khi Admin duyệt bài tập, backend phải lưu kết quả để Lan xem được kể cả khi lúc đó cô chưa mở web.
 
 ## Lần theo mã khi đánh dấu tất cả đã đọc
 
-[NotificationsPage.jsx · markAllRead](../../../client/src/pages/user/NotificationsPage.jsx#L17) → [notificationApi.js · markAllRead](../../../client/src/api/notificationApi.js#L7) → [NotificationsController.markAllRead](../../../server/src/modules/notifications/notifications.controller.ts#L22) → [NotificationsService.markAllRead](../../../server/src/modules/notifications/notifications.service.ts#L19) → [NotificationsRepository.markAllRead](../../../server/src/modules/notifications/notifications.repository.ts#L74)
+[NotificationsPage.jsx · markAllRead](../../../client/src/pages/user/NotificationsPage.jsx#L17) → [notificationApi.js · markAllRead](../../../client/src/api/notificationApi.js#L7) → [PATCH /notifications/read-all](../../../server/src/modules/notifications/notifications.routes.ts) → [NotificationsService.markAllRead](../../../server/src/modules/notifications/notifications.service.ts#L14) → [NotificationsRepository.markAllRead](../../../server/src/modules/notifications/notifications.repository.ts#L68)
 
-Nút trên web gọi markAllRead không truyền mã người dùng. Backend dùng req.auth.userId, nên phạm vi cập nhật do phiên xác thực quyết định. Repository giới hạn cả recipient_id và read_at IS NULL, sau đó phát notification:count bằng 0 tới phòng riêng. Controller dùng HTTP 204. React tải lại danh sách, còn listener socket có thể cập nhật huy hiệu độc lập.
+Nút trên web gọi markAllRead không truyền mã người dùng. Backend dùng req.auth.userId, nên phạm vi cập nhật do phiên xác thực quyết định. Repository giới hạn cả recipient_id và read_at IS NULL, sau đó phát notification:count bằng 0 tới phòng riêng. Route dùng HTTP 204. React tải lại danh sách, còn listener socket có thể cập nhật huy hiệu độc lập.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant UI as NotificationsPage
-    participant P0 as NotificationsController
+    participant P0 as NotificationsRoutes
     participant P1 as NotificationsService
     participant P2 as NotificationsRepository
     participant Store as PostgreSQL
@@ -39,7 +39,7 @@ React có trang Notifications và xử lý socket. Flutter hiện chưa có hộ
 
 ## Ví dụ để tự đối chiếu
 
-Sau khi Trainer duyệt lời mời, mở trang Notifications của người gửi, đánh dấu đã đọc rồi tải lại. Thông báo vẫn có trong danh sách, số chưa đọc giảm.
+Sau khi Admin duyệt bài tập, mở trang Notifications của người gửi, đánh dấu đã đọc rồi tải lại. Thông báo vẫn có trong danh sách, số chưa đọc giảm.
 
 ## Tìm trong mã nguồn
 
@@ -49,51 +49,33 @@ Các đường dẫn dưới đây viết sau tiền tố API. Các tuyến dùn
 - `PATCH /notifications/read-all`
 - `PATCH /notifications/:id/read`
 
-[NotificationsPage.jsx](../../../client/src/pages/user/NotificationsPage.jsx) · [SocketContext.jsx](../../../client/src/contexts/SocketContext.jsx) · [notifications.repository.ts](../../../server/src/modules/notifications/notifications.repository.ts) · [notifications.controller.ts](../../../server/src/modules/notifications/notifications.controller.ts) · [notifications.service.ts](../../../server/src/modules/notifications/notifications.service.ts)
+[NotificationsPage.jsx](../../../client/src/pages/user/NotificationsPage.jsx) · [SocketContext.jsx](../../../client/src/contexts/SocketContext.jsx) · [notifications.repository.ts](../../../server/src/modules/notifications/notifications.repository.ts) · [notifications.routes.ts](../../../server/src/modules/notifications/notifications.routes.ts) · [notifications.service.ts](../../../server/src/modules/notifications/notifications.service.ts)
 
 ## Đọc từng file và hàm
 
-Tên hàm dẫn tới dòng khai báo. Các liên kết trong mô tả dẫn sang phần được gọi; những nhánh có điều kiện được giải thích ở từng bước.
-
-### [notifications.module.ts](../../../server/src/modules/notifications/notifications.module.ts)
-
-**NotificationsModule**. Dùng module `HttpModule`, `DatabaseModule`. Nhận request qua `NotificationsController`. Nest khởi tạo `NotificationsService`, `NotificationsRepository`. Cho module khác dùng `NotificationsService`, `NotificationsRepository`.
-
-### [notifications.controller.ts](../../../server/src/modules/notifications/notifications.controller.ts)
-
-**NotificationsController** · `@Controller("notifications")` `@UseGuards(AuthGuard)`
-
-- [NotificationsController.constructor(service)](../../../server/src/modules/notifications/notifications.controller.ts#L12) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `service`.
-
-- [NotificationsController.list(req, query)](../../../server/src/modules/notifications/notifications.controller.ts#L14) — Nest ánh xạ `@Get("")` tới phương thức này. Dữ liệu đi qua `notificationQuerySchema`. Dùng ID trong phiên làm chủ thao tác. Đặt kết quả trong phản hồi thành công của API. Gọi [NotificationsService.listMine](../../../server/src/modules/notifications/notifications.service.ts#L10).
-
-- [NotificationsController.markAllRead(req)](../../../server/src/modules/notifications/notifications.controller.ts#L22) — Nest ánh xạ `@Patch("read-all")` tới phương thức này. Dùng ID trong phiên làm chủ thao tác. Trả HTTP 204 với phần thân rỗng. Gọi [NotificationsService.markAllRead](../../../server/src/modules/notifications/notifications.service.ts#L19).
-
-- [NotificationsController.markRead(req, { id })](../../../server/src/modules/notifications/notifications.controller.ts#L28) — Nest ánh xạ `@Patch(":id/read")` tới phương thức này. Dữ liệu đi qua `uuidParamSchema`. Dùng ID trong phiên làm chủ thao tác. Đặt kết quả trong phản hồi thành công của API. Gọi [NotificationsService.markRead](../../../server/src/modules/notifications/notifications.service.ts#L15).
+Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express](../../../server/src/modules/notifications/notifications.routes.ts) để biết quyền, schema và hàm được gọi. Các tên service và repository bên dưới chỉ module xuất hàm.
 
 ### [notifications.service.ts](../../../server/src/modules/notifications/notifications.service.ts)
 
-- [NotificationsService.constructor(repository)](../../../server/src/modules/notifications/notifications.service.ts#L8) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `repository`.
 
-- [NotificationsService.listMine(userId, query)](../../../server/src/modules/notifications/notifications.service.ts#L10) — Đổi các dòng và tổng số của repository thành trang thông báo. Gọi [NotificationsRepository.listMine](../../../server/src/modules/notifications/notifications.repository.ts#L48). Được gọi từ [NotificationsController.list](../../../server/src/modules/notifications/notifications.controller.ts#L14).
+- [NotificationsService.listMine(userId, query)](../../../server/src/modules/notifications/notifications.service.ts#L5) — Đổi các dòng và tổng số của repository thành trang thông báo. Gọi [NotificationsRepository.listMine](../../../server/src/modules/notifications/notifications.repository.ts#L42). Được gọi từ [GET /notifications](../../../server/src/modules/notifications/notifications.routes.ts).
 
-- [NotificationsService.markRead(userId, id)](../../../server/src/modules/notifications/notifications.service.ts#L15) — Đóng gói kết quả cập nhật vào thuộc tính notification. Gọi [NotificationsRepository.markRead](../../../server/src/modules/notifications/notifications.repository.ts#L61). Được gọi từ [NotificationsController.markRead](../../../server/src/modules/notifications/notifications.controller.ts#L28).
+- [NotificationsService.markRead(userId, id)](../../../server/src/modules/notifications/notifications.service.ts#L10) — Đóng gói kết quả cập nhật vào thuộc tính notification. Gọi [NotificationsRepository.markRead](../../../server/src/modules/notifications/notifications.repository.ts#L55). Được gọi từ [PATCH /notifications/:id/read](../../../server/src/modules/notifications/notifications.routes.ts).
 
-- [NotificationsService.markAllRead(userId)](../../../server/src/modules/notifications/notifications.service.ts#L19) — Chờ repository ghi trạng thái đã đọc cho cả danh sách. Gọi [NotificationsRepository.markAllRead](../../../server/src/modules/notifications/notifications.repository.ts#L74). Được gọi từ [NotificationsController.markAllRead](../../../server/src/modules/notifications/notifications.controller.ts#L22).
+- [NotificationsService.markAllRead(userId)](../../../server/src/modules/notifications/notifications.service.ts#L14) — Chờ repository ghi trạng thái đã đọc cho cả danh sách. Gọi [NotificationsRepository.markAllRead](../../../server/src/modules/notifications/notifications.repository.ts#L68). Được gọi từ [PATCH /notifications/read-all](../../../server/src/modules/notifications/notifications.routes.ts).
 
 ### [notifications.repository.ts](../../../server/src/modules/notifications/notifications.repository.ts)
 
-- [NotificationPayload](../../../server/src/modules/notifications/notifications.repository.ts#L5) — Khai báo trong file: `export interface NotificationPayload { recipientId: string; actorId?: string | null; type: string; title: string; content?: string | null; actionUrl?: string; isImportant?: boolean; metadata?: Record<string, unknown>; }`.
+- [NotificationPayload](../../../server/src/modules/notifications/notifications.repository.ts#L4) — Khai báo trong file: `export interface NotificationPayload { recipientId: string; actorId?: string | null; type: string; title: string; content?: string | null; actionUrl?: string; isImportant?: boolean; metadata?: Record<string, unknown>; }`.
 
-- [NotificationsRepository.constructor(db)](../../../server/src/modules/notifications/notifications.repository.ts#L19) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `db`.
 
-- [NotificationsRepository.createNotification(client, payload)](../../../server/src/modules/notifications/notifications.repository.ts#L21) — INSERT bằng client được truyền vào hoặc DB mặc định. Phát notification:new, đếm lại số chưa đọc rồi phát notification:count. Sự kiện có thể được phát khi giao dịch của bên gọi còn đang mở. Được gọi từ [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L71), [TrainerCertificatesService.review](../../../server/src/modules/trainerCertificates/trainerCertificates.service.ts#L42), [TrainerConnectionsService.sendRequest](../../../server/src/modules/trainerConnections/trainerConnections.service.ts#L18), [TrainerConnectionsService.decide](../../../server/src/modules/trainerConnections/trainerConnections.service.ts#L47), [UsersService.updateUserStatus](../../../server/src/modules/users/users.service.ts#L49).
+- [NotificationsRepository.createNotification(client, payload)](../../../server/src/modules/notifications/notifications.repository.ts#L15) — INSERT bằng client được truyền vào hoặc DB mặc định. Phát notification:new, đếm lại số chưa đọc rồi phát notification:count. Sự kiện có thể được phát khi giao dịch của bên gọi còn đang mở. Được gọi từ [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L61), [UsersService.updateUserStatus](../../../server/src/modules/users/users.service.ts#L39).
 
-- [NotificationsRepository.listMine(userId, { page, limit })](../../../server/src/modules/notifications/notifications.repository.ts#L48) — Đếm và lấy thông báo theo recipient_id, sắp xếp mới nhất trước. Được gọi từ [NotificationsService.listMine](../../../server/src/modules/notifications/notifications.service.ts#L10).
+- [NotificationsRepository.listMine(userId, { page, limit })](../../../server/src/modules/notifications/notifications.repository.ts#L42) — Đếm và lấy thông báo theo recipient_id, sắp xếp mới nhất trước. Được gọi từ [NotificationsService.listMine](../../../server/src/modules/notifications/notifications.service.ts#L5).
 
-- [NotificationsRepository.markRead(userId, id)](../../../server/src/modules/notifications/notifications.repository.ts#L61) — Điền read_at nếu còn trống, giới hạn đúng người nhận. Đếm và phát lại số chưa đọc, trả dòng cập nhật hoặc null. Được gọi từ [NotificationsService.markRead](../../../server/src/modules/notifications/notifications.service.ts#L15).
+- [NotificationsRepository.markRead(userId, id)](../../../server/src/modules/notifications/notifications.repository.ts#L55) — Điền read_at nếu còn trống, giới hạn đúng người nhận. Đếm và phát lại số chưa đọc, trả dòng cập nhật hoặc null. Được gọi từ [NotificationsService.markRead](../../../server/src/modules/notifications/notifications.service.ts#L10).
 
-- [NotificationsRepository.markAllRead(userId)](../../../server/src/modules/notifications/notifications.repository.ts#L74) — Đánh dấu toàn bộ dòng chưa đọc của người nhận rồi phát số đếm bằng 0. Được gọi từ [NotificationsService.markAllRead](../../../server/src/modules/notifications/notifications.service.ts#L19).
+- [NotificationsRepository.markAllRead(userId)](../../../server/src/modules/notifications/notifications.repository.ts#L68) — Đánh dấu toàn bộ dòng chưa đọc của người nhận rồi phát số đếm bằng 0. Được gọi từ [NotificationsService.markAllRead](../../../server/src/modules/notifications/notifications.service.ts#L14).
 
 ### [notifications.validation.ts](../../../server/src/modules/notifications/notifications.validation.ts)
 
