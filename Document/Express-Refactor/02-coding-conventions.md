@@ -92,8 +92,8 @@ favoritesRoutes.delete("/:id", requireAuth, requireRole("user", "trainer"), asyn
 
 - Mỗi route ghi rõ middleware quyền của nó. Không dùng `router.use(requireAuth)`.
 - Thứ tự: limiter auth → `requireAuth` → `requireRole` → cache → handler.
-- Trong handler, `parse` theo thứ tự params → query → body, trước khi gọi service. Dùng biến do `parse` trả về, không đọc lại `req.body`.
-- Khi contract test hoặc kiểm thử trực tiếp trên Nest cho thấy thứ tự khác, giữ thứ tự của Nest để trả cùng lỗi khi nhiều đầu vào cùng sai. Kiểm tra body trước params cho `PATCH /exercise-taxonomy/:kind/:id`, `PATCH /exercises/:id` và `PATCH /admin/exercises/:id/review`.
+- Trong handler, `parse` theo thứ tự body → query → params, trước khi gọi service. Dùng biến do `parse` trả về, không đọc lại `req.body`.
+- Khi contract test hoặc kiểm thử trực tiếp trên Nest cho thấy thứ tự khác, giữ thứ tự của Nest để trả cùng lỗi khi nhiều đầu vào cùng sai.
 - Mọi handler async đều bọc bằng `asyncHandler`.
 - Đặt path cố định trước path có tham số: `/stats`, `/today`, `/me` đứng trước `/:id`.
 - Handler không chứa `if` nghiệp vụ.

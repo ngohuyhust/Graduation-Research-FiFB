@@ -69,7 +69,7 @@ sequenceDiagram
   R->>R: 1. rate limit auth (nếu có)
   R->>R: 2. kiểm tra quyền
   R->>R: 3. đọc cache (nếu có)
-  R->>R: 4. handler parse params, query, body
+  R->>R: 4. handler parse body → query → params
   R->>S: gọi service
   S->>D: Đọc/ghi dữ liệu
   D-->>S: Kết quả
