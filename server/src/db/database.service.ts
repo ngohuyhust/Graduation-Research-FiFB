@@ -1,18 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import type { PoolClient, QueryResult, QueryResultRow } from "pg";
-import * as pool from "./pool";
+import { db, type QueryExecutor } from "./database";
 
-export interface QueryExecutor {
-  query<Row extends QueryResultRow>(text: string, params?: unknown[]): Promise<QueryResult<Row>>;
-}
+export type { QueryExecutor } from "./database";
 
 @Injectable()
 export class DatabaseService implements QueryExecutor {
   query<Row extends QueryResultRow>(text: string, params: unknown[] = []): Promise<QueryResult<Row>> {
-    return pool.query(text, params);
+    return db.query(text, params);
   }
 
   withTransaction<T>(callback: (client: PoolClient) => Promise<T>): Promise<T> {
-    return pool.withTransaction(callback);
+    return db.withTransaction(callback);
   }
 }

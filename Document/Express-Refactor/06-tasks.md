@@ -44,7 +44,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 
 ## P1. Khung Express
 
-- [ ] **P1-C1** Tạo `db/database.ts`. `DatabaseService` tạm gọi lại object `db`, để mock một chỗ có tác dụng cho cả hai phía.
+- [x] **P1-C1** Tạo `db/database.ts`. `DatabaseService` tạm gọi lại object `db`, để mock một chỗ có tác dụng cho cả hai phía.
 - [ ] **P1-C2** Chuyển `jwt.service.ts` và `users.repository.ts` thành hàm. Sửa `AuthGuard`, auth, users và socket để dùng hàm.
 - [ ] **P1-C3** Tạo `middlewares/auth.ts`, `middlewares/asyncHandler.ts`, `middlewares/responseCache.ts`; khai báo `req.auth`, `req.user` trong `types/express.d.ts`; cho `errorHandler` đổi `ZodError` thành 400.
 - [ ] **P1-C4** Tạo `routes.ts` với hai router `shared` và `v1Only`, gắn `mountRoutes` trước Nest trong `app.ts`. Chuyển route health.
