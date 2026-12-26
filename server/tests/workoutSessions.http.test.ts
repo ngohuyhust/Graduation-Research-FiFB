@@ -2,18 +2,17 @@ jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 const request = require("supertest");
 const { createApp } = require("../src/app");
 const users = require("../src/modules/users/users.repository");
-const { WorkoutSessionsRepository } = require("../src/modules/workoutSessions/workoutSessions.repository");
+const repo = require("../src/modules/workoutSessions/workoutSessions.repository");
 import { db } from "../src/db/database";
 import { mockClient, selectResult } from "./database.fixtures";
 import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { getRedisClient } = require("../src/redis/client");
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
-describe("Nest workout sessions", () => {
-  let app, repo, actor, redis;
+describe("Express workout sessions", () => {
+  let app, actor, redis;
   beforeAll(async () => {
     app = await createApp();
-    repo = app.locals.nest.get(WorkoutSessionsRepository);
   });
   afterAll(async () => {
     await app.locals.nest.close();

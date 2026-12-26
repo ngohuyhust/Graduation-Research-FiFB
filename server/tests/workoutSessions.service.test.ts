@@ -4,13 +4,10 @@ jest.mock("../src/redis/client", () => ({
   getRedisClient: jest.fn().mockResolvedValue(null),
 }));
 
-const repository = Object.fromEntries(
-  ["findOwnedPlan", "create", "list", "detail", "update", "ensureActiveExercise", "addLog", "stats", "progression"].map(
-    (name) => [name, jest.fn()],
-  ),
-);
-const { WorkoutSessionsService, streaks } = require("../src/modules/workoutSessions/workoutSessions.service");
-const service = new WorkoutSessionsService(repository);
+jest.mock("../src/modules/workoutSessions/workoutSessions.repository");
+const repository = require("../src/modules/workoutSessions/workoutSessions.repository");
+const service = require("../src/modules/workoutSessions/workoutSessions.service");
+const { streaks } = service;
 
 describe("workout sessions service", () => {
   beforeEach(() => jest.clearAllMocks());

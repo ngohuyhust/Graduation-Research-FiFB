@@ -45,6 +45,5 @@ export type UpdateSession = z.infer<typeof updateSessionSchema>;
 export type ExerciseLog = z.infer<typeof exerciseLogSchema>;
 
 export const exerciseParam = z.object({ exerciseId: z.string().uuid() });
-export type ExerciseParam = z.infer<typeof exerciseParam>;
 
 export const logParam = z.object({ id: z.string().uuid(), logId: z.string().uuid() });
