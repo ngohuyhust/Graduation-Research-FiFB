@@ -124,9 +124,9 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** P1 · **Module:** `trainingProfiles/` · **Contract:** mục 4.3
 
-- [ ] **F06-C1** Chuyển service; tham số mặc định đặt tên `client`, `save` gọi `get(userId, client)` bằng client của transaction. Đổi 1 chỗ ném `BadRequestException`.
-- [ ] **F06-C2** Tạo nhóm route **v1** với `Cache-Control: no-store`.
-- [ ] **F06-C3** Sửa `recommendations.service.ts` để import hàm.
+- [x] **F06-C1** Chuyển service; tham số mặc định đặt tên `client`, `save` gọi `get(userId, client)` bằng client của transaction. Đổi 1 chỗ ném `BadRequestException`.
+- [x] **F06-C2** Tạo nhóm route **v1** với `Cache-Control: no-store`.
+- [x] **F06-C3** Sửa `recommendations.service.ts` để import hàm.
 - [ ] **F06-T1** Đổi `trainingProfiles.http.test.ts`.
 - [ ] **F06-T2** Chạy integration kịch bản lưu training profile.
 

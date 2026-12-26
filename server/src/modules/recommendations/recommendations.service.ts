@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { DatabaseService, type QueryExecutor } from "../../db/database.service";
 import * as auditRepository from "../audit/audit.repository";
 import type { RequestMeta } from "../auth/auth.types";
-import { TrainingProfilesService } from "../trainingProfiles/trainingProfiles.service";
+import * as trainingProfilesService from "../trainingProfiles/trainingProfiles.service";
 import { WorkoutPlansService } from "../workoutPlans/workoutPlans.service";
 import { generatePlan, ruleVersion, type Candidate, type Profile, type Template } from "./recommendation.rules";
 
@@ -11,7 +11,6 @@ import { generatePlan, ruleVersion, type Candidate, type Profile, type Template 
 export class RecommendationsService {
   constructor(
     readonly db: DatabaseService,
-    private profiles: TrainingProfilesService,
     private plans: WorkoutPlansService,
   ) {}
 
@@ -54,7 +53,7 @@ export class RecommendationsService {
   async inputs(db: QueryExecutor, user: string) {
     // Profile saves lock the same owner before replacing taxonomy and preference rows.
     await db.query("SELECT id FROM app_users WHERE id=$1 FOR SHARE", [user]);
-    const profile = (await this.profiles.get(user, db)) as Profile | null;
+    const profile = (await trainingProfilesService.get(user, db)) as Profile | null;
     const candidates = (
       await db.query<Candidate>(
         `

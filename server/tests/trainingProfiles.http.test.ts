@@ -2,7 +2,7 @@ import request from "supertest";
 import { createApp } from "../src/app";
 import * as usersRepository from "../src/modules/users/users.repository";
 import type { UserRow } from "../src/modules/users/users.types";
-import { TrainingProfilesService } from "../src/modules/trainingProfiles/trainingProfiles.service";
+import * as trainingProfilesService from "../src/modules/trainingProfiles/trainingProfiles.service";
 import * as jwtService from "../src/modules/auth/jwt.service";
 import { trainingProfileSchema } from "../src/modules/trainingProfiles/trainingProfiles.validation";
 
@@ -34,8 +34,8 @@ describe("private training profiles", () => {
           email_verified_at: new Date(),
         }) as UserRow,
     );
-    jest.spyOn(app.locals.nest.get(TrainingProfilesService), "get").mockResolvedValue(null);
-    save = jest.spyOn(app.locals.nest.get(TrainingProfilesService), "save").mockResolvedValue(profile);
+    jest.spyOn(trainingProfilesService, "get").mockResolvedValue(null);
+    save = jest.spyOn(trainingProfilesService, "save").mockResolvedValue(profile);
   });
   afterAll(async () => {
     jest.restoreAllMocks();

@@ -5,6 +5,7 @@ import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxon
 import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exercises.routes";
 import { favoritesRoutes } from "./modules/favorites/favorites.routes";
 import { notificationsRoutes } from "./modules/notifications/notifications.routes";
+import { trainingProfilesRoutes } from "./modules/trainingProfiles/trainingProfiles.routes";
 import { sendSuccess } from "./utils/responses";
 
 const shared = Router();
@@ -16,6 +17,8 @@ shared.use("/admin/exercises", adminExercisesRoutes);
 shared.use("/favorites", favoritesRoutes);
 shared.use("/notifications", notificationsRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
+
+v1Only.use("/users/me/training-profile", trainingProfilesRoutes);
 
 export function mountRoutes(app: Express) {
   app.get("/api/openapi.json", (_req, res) => res.json(openapi));
