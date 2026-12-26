@@ -74,6 +74,15 @@ describe("Express exercise HTTP contract", () => {
     expect(repository.list).not.toHaveBeenCalled();
   });
 
+  test("malformed percent encoding preserves the 400 response from Nest", async () => {
+    const response = await request(app).get("/api/v1/exercises/%E0").expect(400);
+    expect(response.body.error).toEqual({
+      code: "VALIDATION_ERROR",
+      message: "Failed to decode param '%E0'",
+      details: null,
+    });
+  });
+
   test("detail returns exercise or standard 404", async () => {
     repository.findActiveById.mockResolvedValueOnce({ id }).mockResolvedValueOnce(null);
     const found = await request(app).get(`/api/exercises/${id}`).expect(200);
