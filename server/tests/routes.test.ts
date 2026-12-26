@@ -66,7 +66,7 @@ describe("Express before Nest", () => {
     });
   });
 
-  test("unmigrated admin routes still reach Nest", async () => {
+  test("admin routes require authentication", async () => {
     const response = await request(app).get("/api/v1/admin/users").expect(401);
     expect(response.body.error.message).toBe("Missing bearer token");
   });

@@ -79,8 +79,10 @@ describe("email deliveries with mocked provider", () => {
   });
   test("delivery logs remain admin-only and pagination is validated", async () => {
     await request(app).get("/api/admin/email-deliveries").expect(401);
-    actor.role = "user";
-    await request(app).get("/api/admin/email-deliveries").set("Authorization", auth(actor)).expect(403);
+    for (const role of ["user", "trainer"]) {
+      actor.role = role;
+      await request(app).get("/api/admin/email-deliveries").set("Authorization", auth(actor)).expect(403);
+    }
     actor.role = "admin";
     await request(app).get("/api/admin/email-deliveries?page=0").set("Authorization", auth(actor)).expect(400);
   });

@@ -205,9 +205,9 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F02, F03, F11 · **Module:** `admin/` · **Contract:** mục 4.11
 
-- [ ] **F12-C1** Tạo `admin.routes.ts` gồm 4 route: users (2), audit, email. Gọi thẳng service của từng module.
-- [ ] **F12-C2** Xóa `admin.service.ts` vì chỉ chuyển tiếp lời gọi.
-- [ ] **F12-T1** Đổi `users-admin.http.test.ts`, phần admin trong audit và email test. Xóa kiểm tra DI của Nest.
+- [x] **F12-C1** Tạo `admin.routes.ts` gồm 4 route: users (2), audit, email. Gọi thẳng service của từng module.
+- [x] **F12-C2** Xóa `admin.service.ts` vì chỉ chuyển tiếp lời gọi.
+- [x] **F12-T1** Đổi `users-admin.http.test.ts`, phần admin trong audit và email test. Xóa kiểm tra DI của Nest.
 
 **Xong khi:** Mọi route `/admin` từ chối User và Trainer. Không còn controller Nest nào.
 

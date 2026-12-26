@@ -308,6 +308,16 @@ describe("Users and admin HTTP contracts", () => {
     expect(repository.setStatus).not.toHaveBeenCalled();
   });
 
+  test("admin status update validates the body before the user ID", async () => {
+    const response = await request(app)
+      .patch("/api/v1/admin/users/bad-id/status")
+      .set("Authorization", token())
+      .send({ status: "deleted" })
+      .expect(400);
+    expect(Object.keys(response.body.error.details.fieldErrors)).toEqual(["status"]);
+    expect(repository.setStatus).not.toHaveBeenCalled();
+  });
+
   test("admin audit and delivery listings retain filters and envelope", async () => {
     audit.listAuditLogs.mockResolvedValue({ items: [{ id: "audit-id" }] });
     email.list.mockResolvedValue({ items: [{ id: "delivery-id" }] });

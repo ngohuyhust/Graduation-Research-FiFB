@@ -1,6 +1,7 @@
 import { Router, type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 import openapi from "../openapi.json";
+import { adminRoutes } from "./modules/admin/admin.routes";
 import { authRoutes, mobileAuthRoutes } from "./modules/auth/auth.routes";
 import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxonomy.routes";
 import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exercises.routes";
@@ -20,6 +21,7 @@ import { sendSuccess } from "./utils/responses";
 const shared = Router();
 export const v1Only = Router();
 
+shared.use("/admin", adminRoutes);
 shared.use("/auth", authRoutes);
 shared.use("/exercise-taxonomy", exerciseTaxonomyRoutes);
 shared.use("/exercises", exercisesRoutes);
