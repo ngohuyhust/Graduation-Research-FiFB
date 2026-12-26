@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { DatabaseService } from "../../db/database.service";
-import { UsersRepository } from "./users.repository";
+import * as usersRepository from "./users.repository";
 import { publicUser } from "./users.presenter";
 import type { UserRow } from "./users.types";
 import type { UpdateProfile, UsersQuery, UserStatus } from "./users.validation";
@@ -16,7 +16,6 @@ export class UsersService {
   constructor(
     private readonly auditRepository: AuditRepository,
     private readonly notificationRepository: NotificationsRepository,
-    private readonly repository: UsersRepository,
     private readonly database: DatabaseService,
   ) {}
 
@@ -25,13 +24,13 @@ export class UsersService {
   }
 
   async updateOwnProfile(userId: string, payload: UpdateProfile) {
-    const user = await this.repository.updateProfile(userId, payload);
+    const user = await usersRepository.updateProfile(userId, payload);
     if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
     return { user: publicUser(user) };
   }
 
   async listUsers(query: UsersQuery) {
-    const result = await this.repository.listUsers(query);
+    const result = await usersRepository.listUsers(query);
     return paginate({
       items: result.rows.map(publicUser),
       page: query.page,
@@ -41,7 +40,7 @@ export class UsersService {
   }
 
   async getUserById(id: string) {
-    const user = await this.repository.findById(id);
+    const user = await usersRepository.findById(id);
     if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
     return { user: publicUser(user) };
   }
@@ -53,7 +52,7 @@ export class UsersService {
     requestMeta: { ipAddress?: string; userAgent?: string } = {},
   ) {
     const user = await this.database.withTransaction(async (client) => {
-      const updated = await this.repository.setStatus(client, targetUserId, status);
+      const updated = await usersRepository.setStatus(client, targetUserId, status);
       if (!updated.user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
       await this.auditRepository.createAudit(client, {
         actorId: actor.userId,

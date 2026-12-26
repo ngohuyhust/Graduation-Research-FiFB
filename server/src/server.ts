@@ -1,7 +1,5 @@
-import { JwtService } from "./modules/auth/jwt.service";
 // Chay HTTP server va khoi dong ket noi thoi gian thuc.
 import { createApp } from "./app";
-import { UsersRepository } from "./modules/users/users.repository";
 import { env } from "./config/env";
 import { closePool } from "./db/pool";
 import { closeRedis } from "./redis/client";
@@ -11,7 +9,7 @@ import { logger } from "./utils/logger";
 async function bootstrap() {
   const app = await createApp();
   const server = app.locals.nest.getHttpServer();
-  initializeSocket(server, app.locals.nest.get(UsersRepository), app.locals.nest.get(JwtService));
+  initializeSocket(server);
   server.listen(env.port, () => {
     logger.info("FiFB backend listening", { port: env.port });
   });

@@ -1,8 +1,8 @@
-import { JwtService } from "../modules/auth/jwt.service";
+import * as jwtService from "../modules/auth/jwt.service";
 import { CanActivate, ExecutionContext, Injectable, SetMetadata } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
-import { UsersRepository } from "../modules/users/users.repository";
+import * as usersRepository from "../modules/users/users.repository";
 import type { UserRow } from "../modules/users/users.types";
 const { AppError } = require("../utils/errors/AppError");
 const codes = require("../utils/errors/errorCodes");
@@ -23,11 +23,7 @@ export const Roles = (...roles: string[]) => SetMetadata(ROLES_KEY, roles);
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(
-    private readonly jwt: JwtService,
-    private readonly reflector: Reflector,
-    private readonly users: UsersRepository,
-  ) {}
+  constructor(private readonly reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
@@ -37,8 +33,8 @@ export class AuthGuard implements CanActivate {
       if (scheme !== "Bearer" || !token) {
         throw new AppError(codes.UNAUTHENTICATED, "Missing bearer token", 401);
       }
-      const payload = this.jwt.verifyAccessToken(token);
-      const user = await this.users.findById(payload.sub);
+      const payload = jwtService.verifyAccessToken(token);
+      const user = await usersRepository.findById(payload.sub);
       if (!user) throw new AppError(codes.UNAUTHENTICATED, "Invalid token subject", 401);
       request.auth = { userId: user.id, role: user.role, status: user.status };
       request.user = user;

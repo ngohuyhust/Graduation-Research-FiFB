@@ -1,7 +1,8 @@
 import request from "supertest";
 import { createApp } from "../../src/app";
-import { JwtService } from "../../src/modules/auth/jwt.service";
-import { UsersRepository } from "../../src/modules/users/users.repository";
+import * as jwtService from "../../src/modules/auth/jwt.service";
+import * as usersRepository from "../../src/modules/users/users.repository";
+import type { UserRow } from "../../src/modules/users/users.types";
 import { ExerciseTaxonomyService } from "../../src/modules/exerciseTaxonomy/exerciseTaxonomy.service";
 import { TrainingProfilesService } from "../../src/modules/trainingProfiles/trainingProfiles.service";
 import { WorkoutSessionsService } from "../../src/modules/workoutSessions/workoutSessions.service";
@@ -46,9 +47,8 @@ export function checkRoutes(cases: typeof routes) {
             status: state === "locked" ? "locked" : "active",
             email_verified_at: state === "unverified" ? null : "2026-01-01",
           };
-          const nest = app.locals.nest;
-          jest.spyOn(nest.get(UsersRepository), "findById").mockResolvedValue(user);
-          call.set("Authorization", "Bearer " + nest.get(JwtService).signAccessToken(user));
+          jest.spyOn(usersRepository, "findById").mockResolvedValue(user as UserRow);
+          call.set("Authorization", "Bearer " + jwtService.signAccessToken(user));
         }
         const { status, body } = await call.expect(expected);
         delete body.requestId;

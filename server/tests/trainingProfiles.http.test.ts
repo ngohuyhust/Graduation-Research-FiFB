@@ -1,8 +1,9 @@
 import request from "supertest";
 import { createApp } from "../src/app";
-import { UsersRepository } from "../src/modules/users/users.repository";
+import * as usersRepository from "../src/modules/users/users.repository";
+import type { UserRow } from "../src/modules/users/users.types";
 import { TrainingProfilesService } from "../src/modules/trainingProfiles/trainingProfiles.service";
-import { JwtService } from "../src/modules/auth/jwt.service";
+import * as jwtService from "../src/modules/auth/jwt.service";
 import { trainingProfileSchema } from "../src/modules/trainingProfiles/trainingProfiles.validation";
 
 const profile = {
@@ -21,15 +22,18 @@ describe("private training profiles", () => {
   let app: Awaited<ReturnType<typeof createApp>>;
   let role = "user";
   let save: jest.SpyInstance;
-  const token = new JwtService().signAccessToken({ id, role: "user", status: "active" });
+  const token = jwtService.signAccessToken({ id, role: "user", status: "active" });
   beforeAll(async () => {
     app = await createApp();
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => ({
-      id,
-      role,
-      status: "active",
-      email_verified_at: new Date(),
-    }));
+    jest.spyOn(usersRepository, "findById").mockImplementation(
+      async () =>
+        ({
+          id,
+          role,
+          status: "active",
+          email_verified_at: new Date(),
+        }) as UserRow,
+    );
     jest.spyOn(app.locals.nest.get(TrainingProfilesService), "get").mockResolvedValue(null);
     save = jest.spyOn(app.locals.nest.get(TrainingProfilesService), "save").mockResolvedValue(profile);
   });

@@ -7,12 +7,10 @@ import { MobileAuthController } from "./mobile-auth.controller";
 import { AuthService } from "./auth.service";
 import { AuthRepository } from "./auth.repository";
 import { DatabaseModule } from "../../db/database.module";
-import { AuthTokensModule } from "./auth-tokens.module";
-import { UsersPersistenceModule } from "../users/users-persistence.module";
 const { authRateLimiter } = require("../../middlewares/rateLimiters");
 
 @Module({
-  imports: [DatabaseModule, AuthTokensModule, EmailDeliveriesModule, HttpModule, UsersPersistenceModule],
+  imports: [DatabaseModule, EmailDeliveriesModule, HttpModule],
   controllers: [AuthController, MobileAuthController],
   providers: [AuthService, AuthRepository],
   exports: [AuthService, AuthRepository],

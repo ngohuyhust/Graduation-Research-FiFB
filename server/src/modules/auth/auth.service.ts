@@ -1,4 +1,4 @@
-import { UsersRepository } from "../users/users.repository";
+import * as usersRepository from "../users/users.repository";
 import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import { AuthRepository } from "./auth.repository";
@@ -13,7 +13,7 @@ const { AppError } = require("../../utils/errors/AppError");
 const codes = require("../../utils/errors/errorCodes");
 const { logger } = require("../../utils/logger");
 const { createOpaqueToken, hashToken, addDays, addHours, addMinutes } = require("../../utils/tokens");
-import { JwtService } from "./jwt.service";
+import * as jwtService from "./jwt.service";
 import { EmailDeliveriesRepository } from "../emailDeliveries/emailDeliveries.repository";
 
 function sanitizeEmail(email: string) {
@@ -59,10 +59,8 @@ async function hashPassword(password: string) {
 export class AuthService {
   constructor(
     private readonly db: DatabaseService,
-    private readonly jwt: JwtService,
     private readonly emailDeliveries: EmailDeliveriesRepository,
     private readonly authRepository: AuthRepository,
-    private readonly userRepository: UsersRepository,
   ) {}
 
   private async createTokenPair(client: PoolClient, user: TokenUser, reqMeta: RequestMeta) {
@@ -77,7 +75,7 @@ export class AuthService {
       userAgent: reqMeta.userAgent,
     });
     return {
-      accessToken: this.jwt.signAccessToken(user),
+      accessToken: jwtService.signAccessToken(user),
       refreshToken,
       expiresAt,
     };
@@ -86,10 +84,10 @@ export class AuthService {
   async register(payload: RegisterPayload) {
     const result = await this.db.withTransaction(async (client: PoolClient) => {
       const email = sanitizeEmail(payload.email);
-      const existing = await this.userRepository.findByEmail(email, client);
+      const existing = await usersRepository.findByEmail(email, client);
       if (existing) throw new AppError(codes.CONFLICT, "Email is already registered", 409);
 
-      const user = await this.userRepository.createUser(client, {
+      const user = await usersRepository.createUser(client, {
         ...payload,
         email,
         passwordHash: await hashPassword(payload.password),
@@ -127,7 +125,7 @@ export class AuthService {
     const email = sanitizeEmail(payload.email);
 
     try {
-      const user = await this.userRepository.findByEmail(email);
+      const user = await usersRepository.findByEmail(email);
       if (!user) {
         logLoginDebug("user_not_found", loginDebugContext(email));
         throw new AppError(codes.UNAUTHENTICATED, "Invalid email or password", 401);
@@ -149,7 +147,7 @@ export class AuthService {
         throw new AppError(codes.FORBIDDEN, "Email verification required", 403);
       }
 
-      await this.userRepository.touchLastLogin(user.id);
+      await usersRepository.touchLastLogin(user.id);
       return this.db.withTransaction(async (client: PoolClient) => this.createTokenPair(client, user, reqMeta));
     } catch (error) {
       if (!(error instanceof AppError)) {
@@ -185,13 +183,13 @@ export class AuthService {
       const record = await this.authRepository.findVerificationToken(client, hashEmailOtp(email, otp));
       if (!record) throw new AppError(codes.BAD_REQUEST, "Invalid or expired verification code", 400);
       await this.authRepository.markVerificationUsed(client, record.id);
-      const user = await this.userRepository.markVerified(client, record.user_id);
+      const user = await usersRepository.markVerified(client, record.user_id);
       return { user };
     });
   }
 
   async requestPasswordReset(email: string) {
-    const user = await this.userRepository.findByEmail(sanitizeEmail(email));
+    const user = await usersRepository.findByEmail(sanitizeEmail(email));
     if (!user) return;
     const resetEmail = await this.db.withTransaction(async (client: PoolClient) => {
       const token = createOpaqueToken();
@@ -217,7 +215,7 @@ export class AuthService {
     return this.db.withTransaction(async (client: PoolClient) => {
       const record = await this.authRepository.findPasswordResetToken(client, hashToken(token));
       if (!record) throw new AppError(codes.BAD_REQUEST, "Invalid or expired reset token", 400);
-      await this.userRepository.updatePassword(client, record.user_id, await hashPassword(newPassword));
+      await usersRepository.updatePassword(client, record.user_id, await hashPassword(newPassword));
       await this.authRepository.markPasswordResetUsed(client, record.id);
       await this.authRepository.revokeUserSessions(client, record.user_id);
     });
@@ -225,10 +223,10 @@ export class AuthService {
 
   async changePassword(userId: string, currentPassword: string, newPassword: string) {
     return this.db.withTransaction(async (client: PoolClient) => {
-      const user = await this.userRepository.findAuthById(userId, client);
+      const user = await usersRepository.findAuthById(userId, client);
       const ok = user && (await bcrypt.compare(currentPassword, user.password_hash));
       if (!ok) throw new AppError(codes.UNAUTHENTICATED, "Current password is incorrect", 401);
-      await this.userRepository.updatePassword(client, userId, await hashPassword(newPassword));
+      await usersRepository.updatePassword(client, userId, await hashPassword(newPassword));
       await this.authRepository.revokeUserSessions(client, userId);
     });
   }
