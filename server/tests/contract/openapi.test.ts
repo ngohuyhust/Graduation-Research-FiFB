@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import request from "supertest";
 import { createApp } from "../../src/app";
@@ -28,8 +28,7 @@ test("OpenAPI matches the 72 routes and the Nest baseline", async () => {
   expect(routes.filter((route) => route[4])).toHaveLength(13);
   expect(actual.sort()).toEqual(expected.sort());
 
-  // P0-T3 exports the document. Pin the full Nest response before that file exists.
   expect(createHash("sha256").update(JSON.stringify(body)).digest("hex")).toMatchSnapshot();
   const file = join(__dirname, "../../openapi.json");
-  if (existsSync(file)) expect(body).toEqual(JSON.parse(readFileSync(file, "utf8")));
+  expect(body).toEqual(JSON.parse(readFileSync(file, "utf8")));
 });

@@ -37,7 +37,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 - [x] **P0-C1** Sửa `api-exception.filter.ts` trên bản Nest: 409 trả mã `CONFLICT`.
 - [x] **P0-T1** Thêm test cho P0-C1: `ConflictException` trả 409, `CONFLICT` và giữ nguyên message.
 - [x] **P0-T2** Viết contract test cho 72 route qua `/api/v1` theo [05-testing-strategy.md](05-testing-strategy.md), ghi snapshot, commit.
-- [ ] **P0-T3** Xuất `/api/openapi.json` của bản Nest thành file `server/openapi.json`.
+- [x] **P0-T3** Xuất `/api/openapi.json` của bản Nest thành file `server/openapi.json`.
 - [ ] **P0-T4** Bật Docker, chạy 14 kịch bản integration để có mốc trước khi sửa.
 
 **Xong khi:** contract test chạy hai lần liên tiếp đều khớp; integration pass trên bản Nest.
