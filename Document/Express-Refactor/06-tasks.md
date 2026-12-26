@@ -27,6 +27,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 | F09 | Toàn bộ luồng tập luyện của User đã chuyển, trừ auth và hồ sơ tài khoản | Có, nhưng chưa nên merge |
 | F12 | Mọi route đã ở Express | Có, nhưng chưa nên merge |
 | P4 | Đủ điều kiện merge | Hoàn thành |
+| P5 | Chỉ còn `/api/v1`, làm sau khi đã merge | Hoàn thành |
 
 ---
 
@@ -241,3 +242,15 @@ grep -rnE "@nestjs|rxjs|reflect-metadata" server/src server/tests server/scripts
 - [ ] **P4-C4** Mở task riêng cho các điểm "sửa sau" trong mục 5 của [03-api-contract.md](03-api-contract.md).
 
 **Xong khi:** đạt toàn bộ điều kiện merge trong [07-release-and-rollback.md](07-release-and-rollback.md).
+
+## P5. Bỏ prefix `/api` cũ
+
+**Chỉ bắt đầu khi** bản Express đã merge và chạy ổn định. Không gộp vào đợt refactor, vì P0 đến P4 phải giữ nguyên API. Làm trên nhánh riêng, theo đúng thứ tự dưới đây.
+
+- [ ] **P5-T1** Đổi các lời gọi `/api/...` trong test sang `/api/v1/...`. Test phải pass khi server vẫn còn cả hai prefix.
+- [ ] **P5-C1** Đổi `healthCheckPath` trong `render.yaml` sang `/api/v1/health`, deploy và xác nhận Render báo healthy.
+- [ ] **P5-C2** Gộp `shared` và `v1Only` trong `routes.ts` thành một router, chỉ gắn vào `/api/v1`. Giữ `/api/docs` và `/api/openapi.json`.
+- [ ] **P5-T2** Test đường dẫn `/api/...` cũ trả 404 và `/api/v1` vẫn đủ 72 route. Sửa phần contract test về prefix `/api`.
+- [ ] **P5-C3** Cập nhật `README.md`, `API.md` và [03-api-contract.md](03-api-contract.md).
+
+**Xong khi:** app trên iPhone vẫn đăng nhập và ghi set được, Render healthy, và không còn route nghiệp vụ nào ở `/api`. Web client cũ sẽ ngừng hoạt động hoàn toàn từ bước này.
