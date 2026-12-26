@@ -70,7 +70,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F01-C1** Chuyển repository thành hàm `list`, `change`, `create`; giữ map tên bảng cố định.
 - [x] **F01-C2** Chuyển service; giữ cách đổi lỗi PostgreSQL `23503`, `23505` thành 409 và việc xóa cache.
 - [x] **F01-C3** Tạo `exerciseTaxonomy.routes.ts` với 8 route, 3 route GET dùng cache 900 giây. Xóa controller và module Nest.
-- [ ] **F01-T2** Đổi `exerciseTaxonomy.http.test.ts` sang mock hàm. Kiểm tra HIT, MISS và trường hợp không có Redis.
+- [x] **F01-T2** Đổi `exerciseTaxonomy.http.test.ts` sang mock hàm. Kiểm tra HIT, MISS và trường hợp không có Redis.
 
 **Xong khi:** Feature đầu tiên chạy hoàn toàn bằng Express, dùng làm mẫu cho các feature sau.
 

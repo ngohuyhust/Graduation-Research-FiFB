@@ -1,29 +1,11 @@
 const request = require("supertest");
 
-jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository", () => {
-  const actual = jest.requireActual("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
-  const list = jest.fn(),
-    create = jest.fn(),
-    change = jest.fn();
-  class ExerciseTaxonomyRepository extends actual.ExerciseTaxonomyRepository {
-    change(...args) {
-      return change(...args);
-    }
-    list(...args) {
-      return list(...args);
-    }
-    create(...args) {
-      return create(...args);
-    }
-  }
-  return { ...actual, ExerciseTaxonomyRepository, list, create, change };
-});
+jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
 jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 
 const { createApp } = require("../src/app");
-const { ExerciseTaxonomyService } = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.service");
 const repository = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
 const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
@@ -43,7 +25,7 @@ function login(role = "admin", overrides = {}) {
   });
 }
 
-describe("Nest exercise taxonomy HTTP contract", () => {
+describe("Express exercise taxonomy HTTP contract", () => {
   let app;
   beforeAll(async () => {
     app = await createApp();
@@ -59,9 +41,9 @@ describe("Nest exercise taxonomy HTTP contract", () => {
     repository.create.mockResolvedValue({ id: "item-id", name: "Chest" });
   });
 
-  test.each(kinds)("public %s list uses Nest service and preserves response", async (kind) => {
-    expect(app.locals.nest.get(ExerciseTaxonomyService)).toBeInstanceOf(ExerciseTaxonomyService);
+  test.each(kinds)("public %s list preserves response without Redis", async (kind) => {
     const response = await request(app).get(`/api/exercise-taxonomy/${kind}`).expect(200);
+    expect(response.headers["x-cache"]).toBeUndefined();
     expect(repository.list).toHaveBeenCalledWith(kind);
     expect(response.body).toEqual({
       success: true,
