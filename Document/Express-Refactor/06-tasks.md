@@ -48,7 +48,7 @@ Sơ đồ bỏ bớt vài mũi tên cho dễ đọc; cột "Phụ thuộc" ở t
 - [x] **P1-C1** Tạo `db/database.ts`. `DatabaseService` tạm gọi lại object `db`, để mock một chỗ có tác dụng cho cả hai phía.
 - [x] **P1-C2** Chuyển `jwt.service.ts` và `users.repository.ts` thành hàm. Sửa `AuthGuard`, auth, users và socket để dùng hàm.
 - [x] **P1-C3** Tạo `middlewares/auth.ts`, `middlewares/asyncHandler.ts`, `middlewares/responseCache.ts`; khai báo `req.auth`, `req.user` trong `types/express.d.ts`; cho `errorHandler` đổi `ZodError` thành 400.
-- [ ] **P1-C4** Tạo `routes.ts` với hai router `shared` và `v1Only`, gắn `mountRoutes` trước Nest trong `app.ts`. Chuyển route health.
+- [x] **P1-C4** Tạo `routes.ts` với hai router `shared` và `v1Only`, gắn `mountRoutes` trước Nest trong `app.ts`. Chuyển route health.
 - [ ] **P1-C5** Phục vụ `openapi.json` bằng `swagger-ui-express`, bỏ `common/openapi.ts` và `zod-to-json-schema`; thêm `openapi.json` vào Dockerfile.
 - [ ] **P1-T1** Test `mountRoutes`: `/api/v1`, route v1 trả 404 ở `/api`, thứ tự middleware, lỗi async, route chưa chuyển vẫn tới Nest.
 - [ ] **P1-T2** Test `requireAuth` và `requireRole` cho đủ 6 trường hợp 401/403 trong contract, và test cache.

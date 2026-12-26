@@ -1,8 +1,8 @@
-// Nest owns all API routes; Express supplies the HTTP adapter and shared middleware.
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { VERSION_NEUTRAL, VersioningType } from "@nestjs/common";
 import { setupOpenApi } from "./common/openapi";
+import { mountRoutes } from "./routes";
 import { ExpressAdapter } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 import { ApiExceptionFilter } from "./common/api-exception.filter";
@@ -44,6 +44,7 @@ export async function createApp() {
     }),
   );
   app.use("/api", apiRateLimiter);
+  mountRoutes(app);
   app.use(errorHandler);
   const nest = await NestFactory.create(AppModule, new ExpressAdapter(app), {
     bodyParser: false,
