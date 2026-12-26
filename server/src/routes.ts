@@ -1,6 +1,7 @@
 import { Router, type Express } from "express";
 import swaggerUi from "swagger-ui-express";
 import openapi from "../openapi.json";
+import { authRoutes, mobileAuthRoutes } from "./modules/auth/auth.routes";
 import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxonomy.routes";
 import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exercises.routes";
 import { favoritesRoutes } from "./modules/favorites/favorites.routes";
@@ -18,6 +19,7 @@ import { sendSuccess } from "./utils/responses";
 const shared = Router();
 export const v1Only = Router();
 
+shared.use("/auth", authRoutes);
 shared.use("/exercise-taxonomy", exerciseTaxonomyRoutes);
 shared.use("/exercises", exercisesRoutes);
 shared.use("/admin/exercises", adminExercisesRoutes);
@@ -28,6 +30,7 @@ shared.use("/workout-sessions", workoutSessionsRoutes);
 shared.use("/admin/recommendation-templates", adminRecommendationTemplatesRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
+v1Only.use("/auth/mobile", mobileAuthRoutes);
 v1Only.use("/recommendations", recommendationsRoutes);
 v1Only.use("/workout-sessions", adaptiveSessionRoutes);
 v1Only.use("/users/me/training-profile", trainingProfilesRoutes);

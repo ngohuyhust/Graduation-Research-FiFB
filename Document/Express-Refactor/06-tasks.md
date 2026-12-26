@@ -179,11 +179,11 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F03 · **Module:** `auth/` · **Contract:** mục 4.2
 
-- [ ] **F10-C1** Chuyển `auth.repository.ts`; 4 `Map` thành biến cấp module.
-- [ ] **F10-C2** Chuyển `auth.service.ts`, giữ thứ tự lệnh PostgreSQL và Redis.
-- [ ] **F10-C3** Tạo nhóm `/auth` (cả hai) và `/auth/mobile` (v1). Gắn `authRateLimiter` cho đúng 6 route.
-- [ ] **F10-T1** Đổi `auth.http`, `auth.service`, `auth.repository` test.
-- [ ] **F10-T2** Kiểm tra `/auth/mobile/*`: refresh token nằm trong body, không đặt cookie, token cũ bị từ chối sau khi xoay vòng. Kiểm tra cookie của Flutter Web ở `/api/v1/auth` và bộ đếm rate limit.
+- [x] **F10-C1** Chuyển `auth.repository.ts`; 4 `Map` thành biến cấp module.
+- [x] **F10-C2** Chuyển `auth.service.ts`, giữ thứ tự lệnh PostgreSQL và Redis.
+- [x] **F10-C3** Tạo nhóm `/auth` (cả hai) và `/auth/mobile` (v1). Gắn `authRateLimiter` cho đúng 6 route.
+- [x] **F10-T1** Đổi `auth.http`, `auth.service`, `auth.repository` test.
+- [x] **F10-T2** Kiểm tra `/auth/mobile/*`: refresh token nằm trong body, không đặt cookie, token cũ bị từ chối sau khi xoay vòng. Kiểm tra cookie của Flutter Web ở `/api/v1/auth` và bộ đếm rate limit.
 - [ ] **F10-T3** Chạy integration kịch bản xoay vòng, thu hồi và TTL của session.
 - [ ] **F10-T4** Thử trên iPhone thật phần "Kết nối và phiên đăng nhập" trong [05-testing-strategy.md](05-testing-strategy.md).
 

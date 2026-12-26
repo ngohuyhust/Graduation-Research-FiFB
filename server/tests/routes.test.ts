@@ -66,8 +66,8 @@ describe("Express before Nest", () => {
     });
   });
 
-  test("unmigrated auth routes still reach Nest", async () => {
-    const response = await request(app).get("/api/v1/auth/me").expect(401);
+  test("unmigrated users routes still reach Nest", async () => {
+    const response = await request(app).get("/api/v1/users/me").expect(401);
     expect(response.body.error.message).toBe("Missing bearer token");
   });
 });

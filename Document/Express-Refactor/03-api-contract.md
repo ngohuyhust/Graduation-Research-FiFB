@@ -516,3 +516,4 @@ Handshake gửi access token trong `auth.token`. Server kiểm tra token, trạn
 | JSON sai cú pháp trả 500 thay vì 400 | Giữ nguyên, sửa sau |
 | Socket `notification:*` được phát trước khi transaction commit | Giữ nguyên, sửa sau |
 | Accept và dismiss recommendation trả 201 thay vì 200 | Giữ nguyên |
+| Hai yêu cầu refresh đồng thời dùng cùng một token có thể cùng thành công vì việc đọc và thu hồi token là hai thao tác riêng trên bản Nest | Giữ nguyên trong đợt refactor, sửa sau |

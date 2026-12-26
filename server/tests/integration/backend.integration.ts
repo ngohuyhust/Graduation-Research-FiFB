@@ -13,7 +13,7 @@ import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../../src/app";
 import { pool, closePool, withTransaction } from "../../src/db/pool";
 import { closeRedis, getRedisClient } from "../../src/redis/client";
-import { AuthRepository } from "../../src/modules/auth/auth.repository";
+import * as repository from "../../src/modules/auth/auth.repository";
 import { db } from "../../src/db/database";
 import * as jwtService from "../../src/modules/auth/jwt.service";
 import { hash as hashPassword } from "bcryptjs";
@@ -53,7 +53,7 @@ describe("migrated PostgreSQL and Redis backend", () => {
   afterAll(async () => {
     try {
       if (nest) {
-        await nest.get(AuthRepository).revokeUserSessions(db, userId);
+        await repository.revokeUserSessions(db, userId);
         await (await getRedisClient())!.del(`stats:${userId}`);
         await nest.close();
       }
@@ -316,7 +316,6 @@ describe("migrated PostgreSQL and Redis backend", () => {
   });
 
   test("Redis auth sessions have a TTL, join real users, and can be revoked", async () => {
-    const repository = nest.get(AuthRepository);
     await repository.createSession(db, { userId, refreshTokenHash: hash, expiresAt: new Date(Date.now() + 60000) });
     const redis = (await getRedisClient())!;
     expect(Number(await redis.sendCommand(["TTL", `session:${hash}`]))).toBeGreaterThan(0);
