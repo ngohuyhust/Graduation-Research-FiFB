@@ -11,11 +11,8 @@ const exerciseId = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
 
 describe("Express favorites", () => {
   let app, actor;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };

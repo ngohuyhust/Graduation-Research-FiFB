@@ -24,11 +24,8 @@ const registration = { email: user.email, password: "password123", phone: "09000
 
 describe("Auth HTTP contract", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");

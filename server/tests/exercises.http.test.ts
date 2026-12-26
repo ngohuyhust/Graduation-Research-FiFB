@@ -31,11 +31,8 @@ function login(role = "admin", overrides = {}) {
 
 describe("Express exercise HTTP contract", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");
@@ -74,7 +71,7 @@ describe("Express exercise HTTP contract", () => {
     expect(repository.list).not.toHaveBeenCalled();
   });
 
-  test("malformed percent encoding preserves the 400 response from Nest", async () => {
+  test("malformed percent encoding preserves the 400 response", async () => {
     const response = await request(app).get("/api/v1/exercises/%E0").expect(400);
     expect(response.body.error).toEqual({
       code: "VALIDATION_ERROR",
@@ -172,7 +169,7 @@ describe("Express exercise HTTP contract", () => {
     expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
   });
 
-  test("admin list/review/deactivate routes use the Nest service", async () => {
+  test("admin list/review/deactivate routes use the exercises service", async () => {
     login();
     await request(app).get("/api/admin/exercises?status=pending").set("Authorization", "Bearer token").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ status: "pending", page: 1, limit: 20 }, true);

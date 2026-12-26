@@ -5,12 +5,9 @@ import request from "supertest";
 import { createApp } from "../../src/app";
 import { routes } from "./routes";
 
-let app: Awaited<ReturnType<typeof createApp>>;
-beforeAll(async () => {
-  app = await createApp();
-});
-afterAll(async () => {
-  await app.locals.nest.close();
+let app: ReturnType<typeof createApp>;
+beforeAll(() => {
+  app = createApp();
 });
 
 test("legacy health", async () => {

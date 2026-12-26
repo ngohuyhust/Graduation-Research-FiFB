@@ -215,14 +215,14 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 ## P3. Gỡ Nest
 
-- [ ] **P3-C1** Viết lại phần cuối `app.ts`: route → docs → 404 → `errorHandler`. Bỏ `NestFactory`.
-- [ ] **P3-C2** Viết lại `server.ts`, giữ thứ tự tắt HTTP → socket → Redis → PostgreSQL.
-- [ ] **P3-C3** Xóa `utils/validators/validate.ts` nếu không còn nơi dùng.
-- [ ] **P3-C4** Xóa `app.module.ts`, `database.service.ts`, các module còn lại và file Nest trong `common/`.
-- [ ] **P3-C5** Gỡ `@nestjs/*`, `rxjs`, `reflect-metadata`, mục `overrides` của swagger; tắt `experimentalDecorators` và `emitDecoratorMetadata` ở cả hai tsconfig.
-- [ ] **P3-T1** Bỏ `app.locals.nest` trong mọi test và trong `backend.integration.ts`; đổi tên các `describe` còn chữ Nest.
-- [ ] **P3-T2** Test 404 cho path lạ, sai method và `/api/v2`; JSON sai cú pháp vẫn cho kết quả như baseline.
-- [ ] **P3-T3** Chạy `npm ci` từ đầu rồi build, để chắc không còn phụ thuộc ngầm vào package Nest.
+- [x] **P3-C1** Viết lại phần cuối `app.ts`: route → docs → 404 → `errorHandler`. Bỏ `NestFactory`.
+- [x] **P3-C2** Viết lại `server.ts`, giữ thứ tự tắt HTTP → socket → Redis → PostgreSQL.
+- [x] **P3-C3** Xóa `utils/validators/validate.ts` nếu không còn nơi dùng.
+- [x] **P3-C4** Xóa `app.module.ts`, `database.service.ts`, các module còn lại và file Nest trong `common/`.
+- [x] **P3-C5** Gỡ `@nestjs/*`, `rxjs`, `reflect-metadata`, mục `overrides` của swagger; tắt `experimentalDecorators` và `emitDecoratorMetadata` ở cả hai tsconfig.
+- [x] **P3-T1** Bỏ `app.locals.nest` trong mọi test và trong `backend.integration.ts`; đổi tên các `describe` còn chữ Nest.
+- [x] **P3-T2** Test 404 cho path lạ, sai method và `/api/v2`; JSON sai cú pháp vẫn cho kết quả như baseline.
+- [x] **P3-T3** Chạy `npm ci` từ đầu rồi build, để chắc không còn phụ thuộc ngầm vào package Nest.
 
 **Xong khi:** lệnh sau không trả về dòng nào, và snapshot vẫn không đổi.
 

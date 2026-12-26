@@ -9,21 +9,20 @@ describe("email deliveries with mocked provider", () => {
     html: "<p>Code</p>",
     templateKey: "email_verification",
   };
-  beforeEach(async () => {
+  beforeEach(() => {
     jest.resetModules();
     sgMail = require("@sendgrid/mail");
     env = require("../src/config/env").env;
     signAccessToken = require("../src/modules/auth/jwt.service").signAccessToken;
     const users = require("../src/modules/users/users.repository");
     repository = require("../src/modules/emailDeliveries/emailDeliveries.repository");
-    app = await require("../src/app").createApp();
+    app = require("../src/app").createApp();
     Object.assign(env.sendgrid, { apiKey: "SG.test", fromEmail: "sender@example.com", fromName: "FiFB" });
     actor = { id, role: "admin", status: "active", email_verified_at: "2026-01-01" };
     jest.spyOn(users, "findById").mockImplementation(async () => actor);
     sgMail.send.mockResolvedValue([{ headers: { "x-message-id": "provider-1" } }]);
   });
-  afterEach(async () => {
-    await app.locals.nest.close();
+  afterEach(() => {
     jest.restoreAllMocks();
     jest.clearAllMocks();
   });

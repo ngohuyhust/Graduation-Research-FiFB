@@ -19,12 +19,12 @@ const profile = {
 };
 const id = "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb";
 describe("private training profiles", () => {
-  let app: Awaited<ReturnType<typeof createApp>>;
+  let app: ReturnType<typeof createApp>;
   let role = "user";
   let save: jest.SpyInstance;
   const token = jwtService.signAccessToken({ id, role: "user", status: "active" });
-  beforeAll(async () => {
-    app = await createApp();
+  beforeAll(() => {
+    app = createApp();
     jest.spyOn(usersRepository, "findById").mockImplementation(
       async () =>
         ({
@@ -37,9 +37,8 @@ describe("private training profiles", () => {
     jest.spyOn(trainingProfilesService, "get").mockResolvedValue(null);
     save = jest.spyOn(trainingProfilesService, "save").mockResolvedValue(profile);
   });
-  afterAll(async () => {
+  afterAll(() => {
     jest.restoreAllMocks();
-    await app.locals.nest.close();
   });
   beforeEach(() => {
     role = "user";

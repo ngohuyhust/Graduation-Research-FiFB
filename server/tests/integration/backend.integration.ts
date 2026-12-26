@@ -9,7 +9,6 @@ import {
 import { randomUUID } from "crypto";
 import request from "supertest";
 import type { Express } from "express";
-import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../../src/app";
 import { pool, closePool, withTransaction } from "../../src/db/pool";
 import { closeRedis, getRedisClient } from "../../src/redis/client";
@@ -24,7 +23,6 @@ describe("migrated PostgreSQL and Redis backend", () => {
   const exerciseId = randomUUID();
   const hash = randomUUID();
   let app: Express;
-  let nest: INestApplication;
   let token: string;
   let otherToken: string;
 
@@ -44,18 +42,16 @@ describe("migrated PostgreSQL and Redis backend", () => {
       ],
     );
     await pool.query("INSERT INTO exercises (id, name) VALUES ($1, 'Integration exercise')", [exerciseId]);
-    app = await createApp();
-    nest = app.locals.nest;
+    app = createApp();
     token = jwtService.signAccessToken({ id: userId, role: "user", status: "active" });
     otherToken = jwtService.signAccessToken({ id: otherId, role: "user", status: "active" });
   });
 
   afterAll(async () => {
     try {
-      if (nest) {
+      if (typeof app !== "undefined") {
         await repository.revokeUserSessions(db, userId);
         await (await getRedisClient())!.del(`stats:${userId}`);
-        await nest.close();
       }
       await pool.query("DELETE FROM workout_sessions WHERE user_id IN ($1, $2)", [userId, otherId]);
       await pool.query(

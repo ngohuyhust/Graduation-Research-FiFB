@@ -40,6 +40,8 @@ v1Only.use("/workout-sessions", adaptiveSessionRoutes);
 v1Only.use("/users/me/training-profile", trainingProfilesRoutes);
 
 export function mountRoutes(app: Express) {
+  app.use("/api", shared);
+  app.use("/api/v1", shared, v1Only);
   app.get("/api/openapi.json", (_req, res) => res.json(openapi));
   // Resolve relative Swagger assets the same way with or without a trailing slash.
   const docs = swaggerUi
@@ -47,6 +49,4 @@ export function mountRoutes(app: Express) {
     .replace("<head>", '<head><base href="/api/docs/">');
   app.get(["/api/docs", "/api/docs/index.html"], (_req, res) => res.send(docs));
   app.use("/api/docs", swaggerUi.serve);
-  app.use("/api", shared);
-  app.use("/api/v1", shared, v1Only);
 }

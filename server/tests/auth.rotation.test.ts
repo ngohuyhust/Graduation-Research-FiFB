@@ -21,13 +21,10 @@ const user = {
 
 describe("refresh token rotation with in-memory sessions", () => {
   let app;
-  beforeAll(async () => {
+  beforeAll(() => {
     users.findByEmail.mockResolvedValue({ ...user, password_hash: hashSync(credentials.password, 4) });
     db.query.mockResolvedValue({ rows: [user] });
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+    app = createApp();
   });
 
   test("native clients rotate the body token without cookies and cannot reuse it", async () => {

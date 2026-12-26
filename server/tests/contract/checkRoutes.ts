@@ -11,10 +11,10 @@ import * as recommendationsService from "../../src/modules/recommendations/recom
 import { routes } from "./routes";
 
 export function checkRoutes(cases: typeof routes) {
-  let app: Awaited<ReturnType<typeof createApp>>;
+  let app: ReturnType<typeof createApp>;
   const roles = ["user", "trainer", "admin"];
-  beforeAll(async () => {
-    app = await createApp();
+  beforeAll(() => {
+    app = createApp();
     jest.spyOn(exerciseTaxonomyService, "list").mockResolvedValue({ items: [] });
     jest.spyOn(trainingProfilesService, "get").mockResolvedValue(null);
     jest.spyOn(workoutSessionsService, "stats").mockResolvedValue({ totalSessions: 0 });
@@ -22,9 +22,8 @@ export function checkRoutes(cases: typeof routes) {
     jest.spyOn(recommendationsService, "preview").mockImplementation(jest.fn().mockResolvedValue({ runId: "fixture" }));
     jest.spyOn(recommendationsService, "listTemplates").mockImplementation(jest.fn().mockResolvedValue({ items: [] }));
   });
-  afterAll(async () => {
+  afterAll(() => {
     jest.restoreAllMocks();
-    await app.locals.nest.close();
   });
 
   for (const [method, path, access, expectedStatus, v1Only] of cases) {

@@ -517,3 +517,4 @@ Handshake gửi access token trong `auth.token`. Server kiểm tra token, trạn
 | Socket `notification:*` được phát trước khi transaction commit | Giữ nguyên, sửa sau |
 | Accept và dismiss recommendation trả 201 thay vì 200 | Giữ nguyên |
 | Hai yêu cầu refresh đồng thời dùng cùng một token có thể cùng thành công vì việc đọc và thu hồi token là hai thao tác riêng trên bản Nest | Giữ nguyên trong đợt refactor, sửa sau |
+| Khi có cấu hình `REDIS_URL` nhưng không kết nối được Redis ngay từ lúc khởi động, `/api/health` bị treo và `SIGTERM` không tắt được server. Bản Nest cũng gặp lỗi này. | Giữ nguyên, sửa sau |

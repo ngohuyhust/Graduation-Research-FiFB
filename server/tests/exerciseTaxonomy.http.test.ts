@@ -27,11 +27,8 @@ function login(role = "admin", overrides = {}) {
 
 describe("Express exercise taxonomy HTTP contract", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");

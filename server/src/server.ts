@@ -1,4 +1,5 @@
 // Chay HTTP server va khoi dong ket noi thoi gian thuc.
+import { createServer } from "node:http";
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { closePool } from "./db/pool";
@@ -7,8 +8,7 @@ import { initializeSocket, closeSocket } from "./socket";
 import { logger } from "./utils/logger";
 
 async function bootstrap() {
-  const app = await createApp();
-  const server = app.locals.nest.getHttpServer();
+  const server = createServer(createApp());
   initializeSocket(server);
   server.listen(env.port, () => {
     logger.info("FiFB backend listening", { port: env.port });
@@ -20,7 +20,6 @@ async function bootstrap() {
     closing = true;
     server.close(async () => {
       await closeSocket();
-      await app.locals.nest.close();
       await closeRedis();
       await closePool();
       process.exit(0);

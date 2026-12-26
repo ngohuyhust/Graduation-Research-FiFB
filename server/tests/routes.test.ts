@@ -6,7 +6,7 @@ import { mountRoutes, v1Only } from "../src/routes";
 import { asyncHandler } from "../src/middlewares/asyncHandler";
 import { AppError } from "../src/utils/errors/AppError";
 
-test.each(["/api", "/api/v1"])("Express serves %s/health without Nest", async (prefix) => {
+test.each(["/api", "/api/v1"])("Express serves %s/health", async (prefix) => {
   const app = express();
   mountRoutes(app);
   await request(app)
@@ -25,9 +25,9 @@ test("Swagger serves the UI and its assets without a redirect", async () => {
     .expect(200, /api\/v1\/health/);
 });
 
-describe("Express before Nest", () => {
-  let app: Awaited<ReturnType<typeof createApp>>;
-  beforeAll(async () => {
+describe("Express routing", () => {
+  let app: ReturnType<typeof createApp>;
+  beforeAll(() => {
     v1Only.post(
       "/probe",
       asyncHandler(async (req, res) => {
@@ -36,10 +36,7 @@ describe("Express before Nest", () => {
         res.json({ value, requestId: req.requestId });
       }),
     );
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+    app = createApp();
   });
 
   test("only v1 gets the route, after request ID and JSON parsing", async () => {

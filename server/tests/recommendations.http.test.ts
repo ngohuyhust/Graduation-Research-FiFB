@@ -15,17 +15,14 @@ const session = "/api/v1/workout-sessions/" + id;
 const path = session + "/exercises/" + exercise;
 const actor = { id: user, role: "user", status: "active", email_verified_at: "2026-01-01" };
 const auth = () => ({ Authorization: "Bearer " + signAccessToken(actor) });
-let app: Awaited<ReturnType<typeof createApp>>;
-beforeAll(async () => {
-  app = await createApp();
+let app: ReturnType<typeof createApp>;
+beforeAll(() => {
+  app = createApp();
 });
 beforeEach(() => {
   jest.spyOn(users, "findById").mockResolvedValue(actor as UserRow);
 });
 afterEach(() => jest.restoreAllMocks());
-afterAll(async () => {
-  await app.locals.nest.close();
-});
 const ok = (data: unknown) => ({ success: true, data, message: "OK" });
 
 test("preview plan", async () => {

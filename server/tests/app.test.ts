@@ -4,11 +4,8 @@ const { createApp } = require("../src/app");
 
 describe("app", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   test.each(["/api", "/api/v1"])("GET %s/health returns OK envelope", async (prefix) => {
     const response = await request(app).get(`${prefix}/health`).expect(200);
@@ -25,6 +22,37 @@ describe("app", () => {
   test("preserves a caller-provided request ID", async () => {
     const response = await request(app).get("/api/health").set("X-Request-Id", "trace-123").expect(200);
     expect(response.headers["x-request-id"]).toBe("trace-123");
+  });
+
+  test.each([
+    ["get", "/"],
+    ["get", "/nope"],
+    ["get", "/api"],
+    ["get", "/api/v2/health"],
+    ["post", "/api/v1/health"],
+    ["get", "/api/v1/nope?q=a%20b&limit=2"],
+  ])("%s %s preserves the complete 404 envelope", async (method, path) => {
+    const response = await request(app)[method](path).set("X-Request-Id", "missing-route").expect(404);
+    expect(response.headers["x-request-id"]).toBe("missing-route");
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "NOT_FOUND", message: `Route not found: ${method.toUpperCase()} ${path}`, details: null },
+      requestId: "missing-route",
+    });
+  });
+
+  test("malformed JSON retains the server error envelope", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .set("Content-Type", "application/json")
+      .set("X-Request-Id", "invalid-json")
+      .send("{")
+      .expect(500);
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "SERVER_ERROR", message: expect.any(String), details: null },
+      requestId: "invalid-json",
+    });
   });
 
   test("unknown route uses standard error envelope", async () => {

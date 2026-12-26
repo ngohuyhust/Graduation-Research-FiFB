@@ -34,11 +34,8 @@ const token = () => `Bearer ${signAccessToken(actor)}`;
 
 describe("Users and admin HTTP contracts", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.clearAllMocks();
@@ -341,7 +338,7 @@ describe("Users and admin HTTP contracts", () => {
     expect(deliveries.body.data.items).toEqual([{ id: "delivery-id" }]);
   });
 
-  test("legacy Express authentication uses the Nest repository before route validation", async () => {
+  test("authentication looks up the user before route validation", async () => {
     actor.role = "user";
     // The favorites POST schema requires an exerciseId, so no database write occurs.
     await request(app).post("/api/favorites").expect(401);
