@@ -66,7 +66,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** P1 · **Module:** `exerciseTaxonomy/` · **Contract:** mục 4.4
 
-- [ ] **F01-T1** **Trước khi đổi:** thêm test DELETE thành công trên bản Nest.
+- [x] **F01-T1** **Trước khi đổi:** thêm test DELETE thành công trên bản Nest.
 - [ ] **F01-C1** Chuyển repository thành hàm `list`, `change`, `create`; giữ map tên bảng cố định.
 - [ ] **F01-C2** Chuyển service; giữ cách đổi lỗi PostgreSQL `23503`, `23505` thành 409 và việc xóa cache.
 - [ ] **F01-C3** Tạo `exerciseTaxonomy.routes.ts` với 8 route, 3 route GET dùng cache 900 giây. Xóa controller và module Nest.

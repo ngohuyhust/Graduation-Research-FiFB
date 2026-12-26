@@ -86,6 +86,20 @@ describe("Nest exercise taxonomy HTTP contract", () => {
     });
   });
 
+  test.each(["/api", "/api/v1"])("%s admin can remove an item and invalidate both caches", async (prefix) => {
+    login();
+    const item = { id: "110e8400-e29b-41d4-a716-446655440000", name: "Band" };
+    repository.change.mockResolvedValueOnce(item);
+    const response = await request(app)
+      .delete(prefix + "/exercise-taxonomy/equipments/" + item.id)
+      .set("Authorization", "Bearer token")
+      .expect(200);
+    expect(repository.change).toHaveBeenCalledWith("equipments", item.id, undefined);
+    expect(response.body).toEqual({ success: true, data: { item }, message: "Taxonomy item removed" });
+    expect(invalidateByPrefix).toHaveBeenCalledWith("taxonomy:");
+    expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
+  });
+
   test.each(["/api", "/api/v1"])(
     "%s protects taxonomy changes and returns conflicts without invalidating caches",
     async (prefix) => {
