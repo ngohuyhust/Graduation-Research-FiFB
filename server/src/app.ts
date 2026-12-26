@@ -1,7 +1,6 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { VERSION_NEUTRAL, VersioningType } from "@nestjs/common";
-import { setupOpenApi } from "./common/openapi";
 import { mountRoutes } from "./routes";
 import { ExpressAdapter } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
@@ -54,7 +53,6 @@ export async function createApp() {
   nest.setGlobalPrefix("api");
   nest.enableVersioning({ type: VersioningType.URI, defaultVersion: [VERSION_NEUTRAL, "1"] });
   nest.useGlobalFilters(new ApiExceptionFilter());
-  setupOpenApi(nest);
   await nest.init();
   app.locals.nest = nest;
   return app;

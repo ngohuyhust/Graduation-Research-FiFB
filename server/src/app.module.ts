@@ -1,5 +1,4 @@
 import { RecommendationsModule } from "./modules/recommendations/recommendations.module";
-import { HealthController } from "./common/health.controller";
 import { TrainingProfilesModule } from "./modules/trainingProfiles/trainingProfiles.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { WorkoutSessionsModule } from "./modules/workoutSessions/workoutSessions.module";
@@ -13,7 +12,6 @@ import { UsersModule } from "./modules/users/users.module";
 import { AdminModule } from "./modules/admin/admin.module";
 
 @Module({
-  controllers: [HealthController],
   imports: [
     TrainingProfilesModule,
     RecommendationsModule,

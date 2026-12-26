@@ -1,4 +1,6 @@
 import { Router, type Express } from "express";
+import swaggerUi from "swagger-ui-express";
+import openapi from "../openapi.json";
 import { sendSuccess } from "./utils/responses";
 
 const shared = Router();
@@ -7,6 +9,13 @@ export const v1Only = Router();
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
 export function mountRoutes(app: Express) {
+  app.get("/api/openapi.json", (_req, res) => res.json(openapi));
+  // Resolve relative Swagger assets the same way with or without a trailing slash.
+  const docs = swaggerUi
+    .generateHTML(openapi, { swaggerOptions: { persistAuthorization: false } })
+    .replace("<head>", '<head><base href="/api/docs/">');
+  app.get(["/api/docs", "/api/docs/index.html"], (_req, res) => res.send(docs));
+  app.use("/api/docs", swaggerUi.serve);
   app.use("/api", shared);
   app.use("/api/v1", shared, v1Only);
 }
