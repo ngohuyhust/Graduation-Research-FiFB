@@ -1,59 +1,57 @@
-import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { db, type QueryExecutor } from "../../db/database";
+import { AppError } from "../../utils/errors/AppError";
+import codes = require("../../utils/errors/errorCodes");
 import { isDeepStrictEqual } from "node:util";
-import { DatabaseService, type QueryExecutor } from "../../db/database.service";
 import * as auditRepository from "../audit/audit.repository";
 import type { RequestMeta } from "../auth/auth.types";
 import * as trainingProfilesService from "../trainingProfiles/trainingProfiles.service";
 import * as workoutPlansService from "../workoutPlans/workoutPlans.service";
 import { generatePlan, ruleVersion, type Candidate, type Profile, type Template } from "./recommendation.rules";
 
-@Injectable()
-export class RecommendationsService {
-  constructor(readonly db: DatabaseService) {}
-
-  async listTemplates() {
-    const { rows: items } = await this.db.query(
-      `SELECT id, title, days_per_week AS "daysPerWeek", schedule, slots, approved,
+export async function listTemplates() {
+  const { rows: items } = await db.query(
+    `SELECT id, title, days_per_week AS "daysPerWeek", schedule, slots, approved,
               reviewed_by AS "reviewedBy", updated_at AS "updatedAt"
        FROM recommendation_templates ORDER BY days_per_week`,
-    );
-    return { ruleVersion, items };
-  }
+  );
+  return { ruleVersion, items };
+}
 
-  async reviewTemplate(id: string, approved: boolean, actorId: string, meta: RequestMeta) {
-    return this.db.withTransaction(async (db) => {
-      const columns = 'id, approved, reviewed_by AS "reviewedBy", updated_at AS "updatedAt"';
-      const previous = (await db.query(`SELECT ${columns} FROM recommendation_templates WHERE id=$1 FOR UPDATE`, [id]))
-        .rows[0];
-      if (!previous) throw new NotFoundException("Recommendation template not found");
-      if (previous.approved === approved && previous.reviewedBy !== null) return { template: previous };
-      const template = (
-        await db.query(
-          `UPDATE recommendation_templates SET approved=$2, reviewed_by=$3, updated_at=now()
+export async function reviewTemplate(id: string, approved: boolean, actorId: string, meta: RequestMeta) {
+  return db.withTransaction(async (client) => {
+    const columns = 'id, approved, reviewed_by AS "reviewedBy", updated_at AS "updatedAt"';
+    const previous = (
+      await client.query(`SELECT ${columns} FROM recommendation_templates WHERE id=$1 FOR UPDATE`, [id])
+    ).rows[0];
+    if (!previous) throw new AppError(codes.NOT_FOUND, "Recommendation template not found", 404);
+    if (previous.approved === approved && previous.reviewedBy !== null) return { template: previous };
+    const template = (
+      await client.query(
+        `UPDATE recommendation_templates SET approved=$2, reviewed_by=$3, updated_at=now()
          WHERE id=$1 RETURNING ${columns}`,
-          [id, approved, actorId],
-        )
-      ).rows[0];
-      await auditRepository.createAudit(db, {
-        actorId,
-        action: "recommendation_template.review",
-        entityType: "recommendation_template",
-        entityId: id,
-        oldValues: previous,
-        newValues: template,
-        ...meta,
-      });
-      return { template };
+        [id, approved, actorId],
+      )
+    ).rows[0];
+    await auditRepository.createAudit(client, {
+      actorId,
+      action: "recommendation_template.review",
+      entityType: "recommendation_template",
+      entityId: id,
+      oldValues: previous,
+      newValues: template,
+      ...meta,
     });
-  }
+    return { template };
+  });
+}
 
-  async inputs(db: QueryExecutor, user: string) {
-    // Profile saves lock the same owner before replacing taxonomy and preference rows.
-    await db.query("SELECT id FROM app_users WHERE id=$1 FOR SHARE", [user]);
-    const profile = (await trainingProfilesService.get(user, db)) as Profile | null;
-    const candidates = (
-      await db.query<Candidate>(
-        `
+export async function inputs(client: QueryExecutor, user: string) {
+  // Profile saves lock the same owner before replacing taxonomy and preference rows.
+  await client.query("SELECT id FROM app_users WHERE id=$1 FOR SHARE", [user]);
+  const profile = (await trainingProfilesService.get(user, client)) as Profile | null;
+  const candidates = (
+    await client.query<Candidate>(
+      `
       SELECT e.id,e.name,c.movement_pattern AS pattern,c.difficulty,c.exercise_type AS type,
         c.beginner_friendly AS "beginnerFriendly",c.estimated_minutes AS minutes,c.replacement_group AS "group",
         EXISTS(SELECT FROM exercise_equipments WHERE exercise_id=e.id) AS "equipmentKnown",
@@ -67,87 +65,89 @@ export class RecommendationsService {
       FROM recommendation_exercises c JOIN exercises e ON e.id=c.exercise_id
       LEFT JOIN user_exercise_preferences p ON p.exercise_id=e.id AND p.user_id=$1
       WHERE c.review_status='approved' AND e.status='active' ORDER BY e.id FOR SHARE OF c,e`,
-        [user],
+      [user],
+    )
+  ).rows;
+  return { profile, candidates };
+}
+
+async function program(client: QueryExecutor, user: string) {
+  const { profile, candidates } = await inputs(client, user);
+  const template =
+    (
+      await client.query<Template>(
+        "SELECT id,title,schedule,slots FROM recommendation_templates WHERE approved AND days_per_week=$1 FOR SHARE",
+        [profile?.daysPerWeek],
       )
-    ).rows;
-    return { profile, candidates };
-  }
+    ).rows[0] ?? null;
+  const result =
+    profile && template
+      ? generatePlan(profile, template, candidates)
+      : {
+          problem: !profile
+            ? "Complete your training profile first."
+            : [2, 3, 4].includes(profile.daysPerWeek)
+              ? "No approved template is available for this training schedule."
+              : "Choose 2, 3 or 4 training days per week.",
+        };
+  return { input: { profile, candidates, template }, result };
+}
 
-  private async program(db: QueryExecutor, user: string) {
-    const { profile, candidates } = await this.inputs(db, user);
-    const template =
-      (
-        await db.query<Template>(
-          "SELECT id,title,schedule,slots FROM recommendation_templates WHERE approved AND days_per_week=$1 FOR SHARE",
-          [profile?.daysPerWeek],
-        )
-      ).rows[0] ?? null;
-    const result =
-      profile && template
-        ? generatePlan(profile, template, candidates)
-        : {
-            problem: !profile
-              ? "Complete your training profile first."
-              : [2, 3, 4].includes(profile.daysPerWeek)
-                ? "No approved template is available for this training schedule."
-                : "Choose 2, 3 or 4 training days per week.",
-          };
-    return { input: { profile, candidates, template }, result };
-  }
+export async function saveRun(client: QueryExecutor, user: string, kind: string, input: unknown, result: unknown) {
+  return (
+    await client.query<{ id: string }>(
+      "INSERT INTO recommendation_runs(user_id,kind,rule_version,input,result) VALUES($1,$2,$3,$4,$5) RETURNING id",
+      [user, kind, ruleVersion, JSON.stringify(input), JSON.stringify(result)],
+    )
+  ).rows[0].id;
+}
 
-  async saveRun(db: QueryExecutor, user: string, kind: string, input: unknown, result: unknown) {
-    return (
-      await db.query<{ id: string }>(
-        "INSERT INTO recommendation_runs(user_id,kind,rule_version,input,result) VALUES($1,$2,$3,$4,$5) RETURNING id",
-        [user, kind, ruleVersion, JSON.stringify(input), JSON.stringify(result)],
-      )
-    ).rows[0].id;
-  }
+export async function getRun(client: QueryExecutor, user: string, id: string, kind?: string) {
+  const row = (
+    await client.query(
+      "SELECT * FROM recommendation_runs WHERE user_id=$1 AND id=$2 AND ($3::text IS NULL OR kind=$3) FOR UPDATE",
+      [user, id, kind ?? null],
+    )
+  ).rows[0];
+  if (!row) throw new AppError(codes.NOT_FOUND, "Recommendation not found", 404);
+  return row;
+}
 
-  async run(db: QueryExecutor, user: string, id: string, kind?: string) {
-    const row = (
-      await db.query(
-        "SELECT * FROM recommendation_runs WHERE user_id=$1 AND id=$2 AND ($3::text IS NULL OR kind=$3) FOR UPDATE",
-        [user, id, kind ?? null],
-      )
-    ).rows[0];
-    if (!row) throw new NotFoundException("Recommendation not found");
-    return row;
-  }
+export async function preview(user: string) {
+  return db.withTransaction(async (client) => {
+    const { input, result } = await program(client, user);
+    const runId = await saveRun(client, user, "plan", input, result);
+    return { runId, ...result };
+  });
+}
 
-  async preview(user: string) {
-    return this.db.withTransaction(async (db) => {
-      const { input, result } = await this.program(db, user);
-      const runId = await this.saveRun(db, user, "plan", input, result);
-      return { runId, ...result };
-    });
-  }
+export async function dismiss(user: string, id: string) {
+  return db.withTransaction(async (client) => {
+    const run = await getRun(client, user, id);
+    if (run.decision === "accepted") throw new AppError(codes.CONFLICT, "Recommendation already accepted", 409);
+    await client.query("UPDATE recommendation_runs SET decision='dismissed' WHERE id=$1", [id]);
+    return { decision: "dismissed" };
+  });
+}
 
-  async dismiss(user: string, id: string) {
-    return this.db.withTransaction(async (db) => {
-      const run = await this.run(db, user, id);
-      if (run.decision === "accepted") throw new ConflictException("Recommendation already accepted");
-      await db.query("UPDATE recommendation_runs SET decision='dismissed' WHERE id=$1", [id]);
-      return { decision: "dismissed" };
-    });
-  }
-
-  async accept(user: string, id: string) {
-    return this.db.withTransaction(async (db) => {
-      const run = await this.run(db, user, id, "plan");
-      if (run.decision === "accepted") return { planId: run.saved_plan_id };
-      const { result } = await this.program(db, user);
-      if (
-        run.decision !== "pending" ||
-        run.rule_version !== ruleVersion ||
-        !("plan" in result) ||
-        !result.plan ||
-        !isDeepStrictEqual(result.plan, run.result.plan)
-      )
-        throw new ConflictException("Refresh your recommendation before saving.");
-      const plan = await workoutPlansService.createInTransaction(db, user, result.plan);
-      await db.query("UPDATE recommendation_runs SET decision='accepted',saved_plan_id=$2 WHERE id=$1", [id, plan!.id]);
-      return { planId: plan!.id };
-    });
-  }
+export async function accept(user: string, id: string) {
+  return db.withTransaction(async (client) => {
+    const run = await getRun(client, user, id, "plan");
+    if (run.decision === "accepted") return { planId: run.saved_plan_id };
+    const { result } = await program(client, user);
+    if (
+      run.decision !== "pending" ||
+      run.rule_version !== ruleVersion ||
+      !("plan" in result) ||
+      !result.plan ||
+      !isDeepStrictEqual(result.plan, run.result.plan)
+    )
+      throw new AppError(codes.CONFLICT, "Refresh your recommendation before saving.", 409);
+    const plan = await workoutPlansService.createInTransaction(client, user, result.plan);
+    await client.query("UPDATE recommendation_runs SET decision='accepted',saved_plan_id=$2 WHERE id=$1", [
+      id,
+      plan!.id,
+    ]);
+    return { planId: plan!.id };
+  });
 }

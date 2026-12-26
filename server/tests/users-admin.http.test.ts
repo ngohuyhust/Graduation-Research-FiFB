@@ -143,7 +143,8 @@ describe("Nest users and admin HTTP contracts", () => {
     expect(transaction).not.toHaveBeenCalled();
 
     db.query.mockResolvedValueOnce({ rows: [] });
-    await review({ approved: false }).expect(404);
+    const missing = await review({ approved: false }).expect(404);
+    expect(missing.body.error).toMatchObject({ code: "NOT_FOUND", message: "Recommendation template not found" });
     expect(createAudit).not.toHaveBeenCalled();
     let previous = { id: templateId, approved: true, reviewedBy: null as string | null, updatedAt: "2026-11-19" };
     for (const approved of [true, false]) {

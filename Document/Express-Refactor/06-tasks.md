@@ -164,13 +164,13 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 
 **Phụ thuộc:** F02, F06, F07, F08 · **Module:** `recommendations/` · **Contract:** mục 4.9
 
-- [ ] **F09-T1** **Trước khi đổi:** thêm `recommendations.http.test.ts` cho 8 route chưa có test thành công.
-- [ ] **F09-C1** Chuyển `recommendations.service.ts`. Không sửa `recommendation.rules.ts`.
-- [ ] **F09-C2** Chuyển `adaptive-session.service.ts`, thay `this.rec.*` bằng import module.
-- [ ] **F09-C3** Đổi 11 chỗ ném exception Nest sang `AppError`.
-- [ ] **F09-C4** Tạo 3 nhóm route: recommendations (v1), điều chỉnh buổi tập (v1), admin templates (cả hai).
-- [ ] **F09-C5** Thêm validator ID giữ nguyên thông báo "Validation failed (uuid is expected)" cho 7 route.
-- [ ] **F09-T2** Đổi phần test template trong `users-admin.http.test.ts`. `recommendation.rules.test.ts` phải pass mà không sửa.
+- [x] **F09-T1** **Trước khi đổi:** thêm `recommendations.http.test.ts` cho 8 route chưa có test thành công.
+- [x] **F09-C1** Chuyển `recommendations.service.ts`. Không sửa `recommendation.rules.ts`.
+- [x] **F09-C2** Chuyển `adaptive-session.service.ts`, thay `this.rec.*` bằng import module.
+- [x] **F09-C3** Đổi 11 chỗ ném exception Nest sang `AppError`.
+- [x] **F09-C4** Tạo 3 nhóm route: recommendations (v1), điều chỉnh buổi tập (v1), admin templates (cả hai).
+- [x] **F09-C5** Thêm validator ID giữ nguyên thông báo "Validation failed (uuid is expected)" cho 7 route.
+- [x] **F09-T2** Đổi phần test template trong `users-admin.http.test.ts`. `recommendation.rules.test.ts` phải pass mà không sửa.
 - [ ] **F09-T3** Chạy integration 4 kịch bản recommendation, gồm danh mục, ba lịch tập, thay bài và so với baseline.
 
 **Xong khi:** Accept hai lần chỉ có một plan. Kết quả luật không thay đổi.

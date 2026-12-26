@@ -7,7 +7,7 @@ import * as exerciseTaxonomyService from "../../src/modules/exerciseTaxonomy/exe
 import * as trainingProfilesService from "../../src/modules/trainingProfiles/trainingProfiles.service";
 import * as workoutSessionsService from "../../src/modules/workoutSessions/workoutSessions.service";
 import * as notificationsService from "../../src/modules/notifications/notifications.service";
-import { RecommendationsService } from "../../src/modules/recommendations/recommendations.service";
+import * as recommendationsService from "../../src/modules/recommendations/recommendations.service";
 import { routes } from "./routes";
 
 export function checkRoutes(cases: typeof routes) {
@@ -15,13 +15,12 @@ export function checkRoutes(cases: typeof routes) {
   const roles = ["user", "trainer", "admin"];
   beforeAll(async () => {
     app = await createApp();
-    const nest = app.locals.nest;
     jest.spyOn(exerciseTaxonomyService, "list").mockResolvedValue({ items: [] });
     jest.spyOn(trainingProfilesService, "get").mockResolvedValue(null);
     jest.spyOn(workoutSessionsService, "stats").mockResolvedValue({ totalSessions: 0 });
     jest.spyOn(notificationsService, "markAllRead").mockResolvedValue(undefined);
-    jest.spyOn(nest.get(RecommendationsService), "preview").mockResolvedValue({ runId: "fixture" });
-    jest.spyOn(nest.get(RecommendationsService), "listTemplates").mockResolvedValue({ items: [] });
+    jest.spyOn(recommendationsService, "preview").mockImplementation(jest.fn().mockResolvedValue({ runId: "fixture" }));
+    jest.spyOn(recommendationsService, "listTemplates").mockImplementation(jest.fn().mockResolvedValue({ items: [] }));
   });
   afterAll(async () => {
     jest.restoreAllMocks();

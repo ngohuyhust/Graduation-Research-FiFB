@@ -5,6 +5,11 @@ import { exerciseTaxonomyRoutes } from "./modules/exerciseTaxonomy/exerciseTaxon
 import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exercises.routes";
 import { favoritesRoutes } from "./modules/favorites/favorites.routes";
 import { notificationsRoutes } from "./modules/notifications/notifications.routes";
+import {
+  adminRecommendationTemplatesRoutes,
+  recommendationsRoutes,
+  adaptiveSessionRoutes,
+} from "./modules/recommendations/recommendations.routes";
 import { trainingProfilesRoutes } from "./modules/trainingProfiles/trainingProfiles.routes";
 import { workoutPlansRoutes } from "./modules/workoutPlans/workoutPlans.routes";
 import { workoutSessionsRoutes } from "./modules/workoutSessions/workoutSessions.routes";
@@ -20,8 +25,11 @@ shared.use("/favorites", favoritesRoutes);
 shared.use("/notifications", notificationsRoutes);
 shared.use("/workout-plans", workoutPlansRoutes);
 shared.use("/workout-sessions", workoutSessionsRoutes);
+shared.use("/admin/recommendation-templates", adminRecommendationTemplatesRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
+v1Only.use("/recommendations", recommendationsRoutes);
+v1Only.use("/workout-sessions", adaptiveSessionRoutes);
 v1Only.use("/users/me/training-profile", trainingProfilesRoutes);
 
 export function mountRoutes(app: Express) {
