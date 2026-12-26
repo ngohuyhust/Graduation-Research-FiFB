@@ -4,15 +4,12 @@ import { DatabaseService, type QueryExecutor } from "../../db/database.service";
 import * as auditRepository from "../audit/audit.repository";
 import type { RequestMeta } from "../auth/auth.types";
 import * as trainingProfilesService from "../trainingProfiles/trainingProfiles.service";
-import { WorkoutPlansService } from "../workoutPlans/workoutPlans.service";
+import * as workoutPlansService from "../workoutPlans/workoutPlans.service";
 import { generatePlan, ruleVersion, type Candidate, type Profile, type Template } from "./recommendation.rules";
 
 @Injectable()
 export class RecommendationsService {
-  constructor(
-    readonly db: DatabaseService,
-    private plans: WorkoutPlansService,
-  ) {}
+  constructor(readonly db: DatabaseService) {}
 
   async listTemplates() {
     const { rows: items } = await this.db.query(
@@ -148,7 +145,7 @@ export class RecommendationsService {
         !isDeepStrictEqual(result.plan, run.result.plan)
       )
         throw new ConflictException("Refresh your recommendation before saving.");
-      const plan = await this.plans.createInTransaction(db, user, result.plan);
+      const plan = await workoutPlansService.createInTransaction(db, user, result.plan);
       await db.query("UPDATE recommendation_runs SET decision='accepted',saved_plan_id=$2 WHERE id=$1", [id, plan!.id]);
       return { planId: plan!.id };
     });

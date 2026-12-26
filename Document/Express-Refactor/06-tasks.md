@@ -137,10 +137,10 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 **Phụ thuộc:** F04 · **Module:** `workoutPlans/` · **Contract:** mục 4.7
 
 - [x] **F07-T1** **Trước khi đổi:** thêm test GET chi tiết plan thành công.
-- [ ] **F07-C1** Chuyển repository thành hàm.
-- [ ] **F07-C2** Chuyển service. `createInTransaction` vẫn nhận client bắt buộc vì recommendation dùng nó.
-- [ ] **F07-C3** Tạo 6 route, `/today` đứng trước `/:id`.
-- [ ] **F07-C4** Sửa `recommendations.service.ts` để import hàm.
+- [x] **F07-C1** Chuyển repository thành hàm.
+- [x] **F07-C2** Chuyển service. `createInTransaction` vẫn nhận client bắt buộc vì recommendation dùng nó.
+- [x] **F07-C3** Tạo 6 route, `/today` đứng trước `/:id`.
+- [x] **F07-C4** Sửa `recommendations.service.ts` để import hàm.
 - [ ] **F07-T2** Đổi `workoutPlans.http.test.ts`.
 - [ ] **F07-T3** Chạy integration kịch bản lịch tập, rollback và quyền sở hữu.
 

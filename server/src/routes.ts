@@ -6,6 +6,7 @@ import { adminExercisesRoutes, exercisesRoutes } from "./modules/exercises/exerc
 import { favoritesRoutes } from "./modules/favorites/favorites.routes";
 import { notificationsRoutes } from "./modules/notifications/notifications.routes";
 import { trainingProfilesRoutes } from "./modules/trainingProfiles/trainingProfiles.routes";
+import { workoutPlansRoutes } from "./modules/workoutPlans/workoutPlans.routes";
 import { sendSuccess } from "./utils/responses";
 
 const shared = Router();
@@ -16,6 +17,7 @@ shared.use("/exercises", exercisesRoutes);
 shared.use("/admin/exercises", adminExercisesRoutes);
 shared.use("/favorites", favoritesRoutes);
 shared.use("/notifications", notificationsRoutes);
+shared.use("/workout-plans", workoutPlansRoutes);
 shared.get("/health", (_req, res) => sendSuccess(res, { status: "ok" }));
 
 v1Only.use("/users/me/training-profile", trainingProfilesRoutes);
