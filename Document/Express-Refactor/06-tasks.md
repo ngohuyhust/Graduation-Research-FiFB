@@ -141,7 +141,7 @@ Mỗi feature đi theo cùng một trình tự: test bổ sung (nếu có) → r
 - [x] **F07-C2** Chuyển service. `createInTransaction` vẫn nhận client bắt buộc vì recommendation dùng nó.
 - [x] **F07-C3** Tạo 6 route, `/today` đứng trước `/:id`.
 - [x] **F07-C4** Sửa `recommendations.service.ts` để import hàm.
-- [ ] **F07-T2** Đổi `workoutPlans.http.test.ts`.
+- [x] **F07-T2** Đổi `workoutPlans.http.test.ts`.
 - [ ] **F07-T3** Chạy integration kịch bản lịch tập, rollback và quyền sở hữu.
 
 **Xong khi:** Sửa plan không hợp lệ thì rollback toàn bộ items và lịch.

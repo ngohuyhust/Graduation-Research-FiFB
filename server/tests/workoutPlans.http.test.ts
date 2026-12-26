@@ -1,31 +1,34 @@
 jest.mock("pg", () => ({ Pool: jest.fn().mockImplementation(() => ({ connect: jest.fn(), query: jest.fn() })) }));
 const request = require("supertest");
-const { createApp } = require("../src/app");
+import express from "express";
+import { mountRoutes } from "../src/routes";
+import { errorHandler } from "../src/middlewares/errorHandler";
 const { pool } = require("../src/db/pool");
 const users = require("../src/modules/users/users.repository");
 import { signAccessToken } from "../src/modules/auth/jwt.service";
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
 
-describe("Nest workout plans with real repository and transaction handling", () => {
-  let app, client, actor, owned, active, queries;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
-  });
+describe("Express workout plans with real repository and transaction handling", () => {
+  const app = express();
+  app.use(express.json());
+  mountRoutes(app);
+  app.use(errorHandler);
+  let client, actor, owned, active, queries;
   beforeEach(() => {
     queries = [];
     owned = true;
     active = true;
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };
     jest.spyOn(users, "findById").mockImplementation(async () => actor);
+    let schedule = [];
     const query = jest.fn(async (sql, params) => {
       queries.push([sql, params]);
       if (/count\(\*\)/.test(sql)) return { rows: [{ total: 1 }] };
       if (/SELECT id FROM exercises/.test(sql)) return { rows: active ? [{}] : [] };
       if (/WHERE id = \$1 AND owner_id/.test(sql) && !owned) return { rows: [] };
+      if (sql.startsWith("UPDATE workout_plans SET title") && params[6]) schedule = JSON.parse(params[6]);
+      if (sql.startsWith("SELECT * FROM workout_plans WHERE id")) return { rows: [{ id, owner_id: userId, schedule }] };
       if (/workout_plan_items/.test(sql)) return { rows: [] };
       return { rows: [{ id, owner_id: userId, title: "Push" }] };
     });
@@ -122,6 +125,22 @@ describe("Nest workout plans with real repository and transaction handling", () 
       .expect(200);
     expect(queries.some(([sql]) => sql.startsWith("DELETE FROM workout_plan_items"))).toBe(true);
     expect(queries.at(-1)[0]).toBe("COMMIT");
+  });
+  test("clearing items rolls back the plan and schedule when a scheduled day becomes empty", async () => {
+    const schedule = [{ weekday: 1, dayNumber: 1 }];
+    const response = await request(app)
+      .patch(`/api/v1/workout-plans/${id}`)
+      .set("Authorization", auth(actor))
+      .send({ items: [], schedule })
+      .expect(400);
+    expect(response.body.error.message).toBe("Scheduled days must contain at least one exercise");
+    expect(queries[0][0]).toBe("BEGIN");
+    expect(queries[1][1][6]).toBe(JSON.stringify(schedule));
+    expect(queries[2][0]).toContain("DELETE FROM workout_plan_items");
+    expect(queries.at(-1)[0]).toBe("ROLLBACK");
+    expect(queries.some(([sql]) => sql === "COMMIT")).toBe(false);
+    expect(pool.query).not.toHaveBeenCalled();
+    expect(client.release).toHaveBeenCalledTimes(1);
   });
   test.each(["get", "patch", "delete"])("%s rejects a plan owned by another user", async (method) => {
     owned = false;
