@@ -1,20 +1,17 @@
 import { db } from "../src/db/database";
-// Kiem thu tu dong cho favorites service.
-jest.mock("../src/db/pool", () => ({
-  withTransaction: (callback) => callback({ query: jest.fn() }),
-}));
-
-jest.mock("../src/modules/exercises/exercises.repository");
-
-const repository = { add: jest.fn(), remove: jest.fn(), list: jest.fn() };
-const exerciseRepository = require("../src/modules/exercises/exercises.repository");
-const { FavoritesService } = require("../src/modules/favorites/favorites.service");
-const service = new FavoritesService(repository, db);
+import * as exerciseRepository from "../src/modules/exercises/exercises.repository";
+import * as repository from "../src/modules/favorites/favorites.repository";
+import * as service from "../src/modules/favorites/favorites.service";
+import { mockClient } from "./database.fixtures";
 
 describe("favorites service", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   test("add favorite is idempotent when repository returns existing favorite", async () => {
-    exerciseRepository.ensureActive.mockResolvedValue(true);
-    repository.add.mockResolvedValue({
+    const client = mockClient();
+    jest.spyOn(db, "withTransaction").mockImplementation((run) => run(client));
+    jest.spyOn(exerciseRepository, "ensureActive").mockResolvedValue(true);
+    jest.spyOn(repository, "add").mockResolvedValue({
       user_id: "user-id",
       exercise_id: "exercise-id",
     });
@@ -25,7 +22,7 @@ describe("favorites service", () => {
         exercise_id: "exercise-id",
       },
     });
+    expect(exerciseRepository.ensureActive).toHaveBeenCalledWith(client, "exercise-id");
+    expect(repository.add).toHaveBeenCalledWith(client, "user-id", "exercise-id");
   });
 });
-
-export {};
