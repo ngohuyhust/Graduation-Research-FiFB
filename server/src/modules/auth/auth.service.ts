@@ -14,7 +14,7 @@ const codes = require("../../utils/errors/errorCodes");
 const { logger } = require("../../utils/logger");
 const { createOpaqueToken, hashToken, addDays, addHours, addMinutes } = require("../../utils/tokens");
 import * as jwtService from "./jwt.service";
-import { EmailDeliveriesRepository } from "../emailDeliveries/emailDeliveries.repository";
+import * as emailDeliveries from "../emailDeliveries/emailDeliveries.repository";
 
 function sanitizeEmail(email: string) {
   return email.trim().toLowerCase();
@@ -59,7 +59,6 @@ async function hashPassword(password: string) {
 export class AuthService {
   constructor(
     private readonly db: DatabaseService,
-    private readonly emailDeliveries: EmailDeliveriesRepository,
     private readonly authRepository: AuthRepository,
   ) {}
 
@@ -117,7 +116,7 @@ export class AuthService {
 
       return { user, verificationEmail };
     });
-    await this.emailDeliveries.sendEmail(null, result.verificationEmail);
+    await emailDeliveries.sendEmail(null, result.verificationEmail);
     return { user: result.user };
   }
 
@@ -208,7 +207,7 @@ export class AuthService {
         metadata: { userId: user.id },
       };
     });
-    await this.emailDeliveries.sendEmail(null, resetEmail);
+    await emailDeliveries.sendEmail(null, resetEmail);
   }
 
   async resetPassword(token: string, newPassword: string) {

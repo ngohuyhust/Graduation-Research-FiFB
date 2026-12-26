@@ -3,10 +3,9 @@ import { HttpModule } from "../../common/http.module";
 import { UsersModule } from "../users/users.module";
 import { AdminController } from "./admin.controller";
 import { AdminService } from "./admin.service";
-import { EmailDeliveriesModule } from "../emailDeliveries/emailDeliveries.module";
 
 @Module({
-  imports: [EmailDeliveriesModule, HttpModule, UsersModule],
+  imports: [HttpModule, UsersModule],
   controllers: [AdminController],
   providers: [AdminService],
   exports: [AdminService],

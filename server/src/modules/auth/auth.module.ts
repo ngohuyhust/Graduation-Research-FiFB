@@ -1,4 +1,3 @@
-import { EmailDeliveriesModule } from "../emailDeliveries/emailDeliveries.module";
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from "@nestjs/common";
 import type { RouteInfo } from "@nestjs/common/interfaces";
 import { HttpModule } from "../../common/http.module";
@@ -10,7 +9,7 @@ import { DatabaseModule } from "../../db/database.module";
 const { authRateLimiter } = require("../../middlewares/rateLimiters");
 
 @Module({
-  imports: [DatabaseModule, EmailDeliveriesModule, HttpModule],
+  imports: [DatabaseModule, HttpModule],
   controllers: [AuthController, MobileAuthController],
   providers: [AuthService, AuthRepository],
   exports: [AuthService, AuthRepository],

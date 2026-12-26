@@ -4,16 +4,13 @@ import type { UsersQuery, UserStatus } from "../users/users.validation";
 import type { Actor } from "../../common/auth.guard";
 import type { AuditQuery, DeliveryQuery } from "./admin.validation";
 import * as auditService from "../audit/audit.service";
-import { EmailDeliveriesService } from "../emailDeliveries/emailDeliveries.service";
+import * as emailDeliveries from "../emailDeliveries/emailDeliveries.service";
 
 type RequestMeta = { ipAddress?: string; userAgent?: string };
 
 @Injectable()
 export class AdminService {
-  constructor(
-    private readonly users: UsersService,
-    private readonly emailDeliveries: EmailDeliveriesService,
-  ) {}
+  constructor(private readonly users: UsersService) {}
 
   listUsers(query: UsersQuery) {
     return this.users.listUsers(query);
@@ -28,6 +25,6 @@ export class AdminService {
   }
 
   listEmailDeliveries(query: DeliveryQuery) {
-    return this.emailDeliveries.list(query);
+    return emailDeliveries.list(query);
   }
 }
