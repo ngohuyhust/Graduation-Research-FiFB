@@ -58,7 +58,7 @@ an in-memory fallback outside production. Email delivery history lives in the se
 
 ### API access
 
-Flutter uses `/api/v1`. Render checks `/api/health`. Shared routes use the same handlers
+Flutter uses `/api/v1`. Render checks `/api/v1/health`. Shared routes use the same handlers
 and authentication rate limiter on both prefixes. Unsupported versions return the standard 404 envelope.
 
 - Swagger UI: `http://localhost:4000/api/docs`
@@ -210,7 +210,7 @@ npm.cmd run dev
 - Native frontend: `http://localhost:5173`
 - Docker Compose frontend: `http://localhost:3000`
 - Backend API: `http://localhost:4000/api` by default, or the port configured by `server/.env` `PORT`
-- Health: `http://localhost:4000/api/health`
+- Health: `http://localhost:4000/api/v1/health`
 - Flutter REST API: `http://localhost:4000/api/v1`
 
 ## New API Endpoints

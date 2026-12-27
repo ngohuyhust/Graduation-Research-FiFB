@@ -513,8 +513,8 @@ Handshake gửi access token trong `auth.token`. Server kiểm tra token, trạn
 | Hiện tượng | Xử lý |
 |---|---|
 | `ConflictException` trả 409 nhưng `code` là `SERVER_ERROR` | **Sửa trước khi ghi baseline**, task P0-C1 |
-| JSON sai cú pháp trả 500 thay vì 400 | Giữ nguyên, sửa sau |
-| Socket `notification:*` được phát trước khi transaction commit | Giữ nguyên, sửa sau |
+| JSON sai cú pháp trả 500 thay vì 400 | Đã sửa sau khi merge (FIX-01): trả 400 `VALIDATION_ERROR` |
+| Socket `notification:*` được phát trước khi transaction commit | Đã sửa sau khi merge (FIX-02) |
 | Accept và dismiss recommendation trả 201 thay vì 200 | Giữ nguyên |
-| Hai yêu cầu refresh đồng thời dùng cùng một token có thể cùng thành công vì việc đọc và thu hồi token là hai thao tác riêng trên bản Nest | Giữ nguyên trong đợt refactor, sửa sau |
-| Khi có cấu hình `REDIS_URL` nhưng không kết nối được Redis ngay từ lúc khởi động, `/api/health` bị treo và `SIGTERM` không tắt được server. Bản Nest cũng gặp lỗi này. | Giữ nguyên, sửa sau |
+| Hai yêu cầu refresh đồng thời dùng cùng một token có thể cùng thành công vì việc đọc và thu hồi token là hai thao tác riêng trên bản Nest | Đã sửa sau khi merge (FIX-03): yêu cầu thứ hai nhận 401 |
+| Khi có cấu hình `REDIS_URL` nhưng không kết nối được Redis ngay từ lúc khởi động, `/api/health` bị treo và `SIGTERM` không tắt được server. Bản Nest cũng gặp lỗi này. | Đã sửa sau khi merge (FIX-04) |
