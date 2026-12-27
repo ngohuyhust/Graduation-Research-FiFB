@@ -1,88 +1,16 @@
 const request = require("supertest");
 
 jest.mock("../src/db/pool", () => ({ withTransaction: (callback) => callback({ query: jest.fn() }) }));
-jest.mock("../src/modules/exercises/exercises.repository", () => {
-  const actual = jest.requireActual("../src/modules/exercises/exercises.repository");
-  const list = jest.fn(),
-    findActiveById = jest.fn(),
-    create = jest.fn(),
-    replaceMappings = jest.fn(),
-    findById = jest.fn(),
-    update = jest.fn(),
-    setReviewStatus = jest.fn();
-  class ExercisesRepository extends actual.ExercisesRepository {
-    list(...args) {
-      return list(...args);
-    }
-    findActiveById(...args) {
-      return findActiveById(...args);
-    }
-    create(...args) {
-      return create(...args);
-    }
-    replaceMappings(...args) {
-      return replaceMappings(...args);
-    }
-    findById(...args) {
-      return findById(...args);
-    }
-    update(...args) {
-      return update(...args);
-    }
-    setReviewStatus(...args) {
-      return setReviewStatus(...args);
-    }
-  }
-  return {
-    ...actual,
-    ExercisesRepository,
-    list,
-    findActiveById,
-    create,
-    replaceMappings,
-    findById,
-    update,
-    setReviewStatus,
-  };
-});
-jest.mock("../src/modules/auth/jwt.service", () => {
-  const actual = jest.requireActual("../src/modules/auth/jwt.service");
-  const verifyAccessToken = jest.fn();
-  class JwtService extends actual.JwtService {
-    verifyAccessToken(...args) {
-      return verifyAccessToken(...args);
-    }
-  }
-  return { ...actual, JwtService, verifyAccessToken };
-});
-jest.mock("../src/modules/audit/audit.repository", () => {
-  const actual = jest.requireActual("../src/modules/audit/audit.repository");
-  const createAudit = jest.fn();
-  class AuditRepository extends actual.AuditRepository {
-    createAudit(...args) {
-      return createAudit(...args);
-    }
-  }
-  return { ...actual, AuditRepository, createAudit };
-});
-jest.mock("../src/modules/notifications/notifications.repository", () => {
-  const actual = jest.requireActual("../src/modules/notifications/notifications.repository");
-  const createNotification = jest.fn();
-  class NotificationsRepository extends actual.NotificationsRepository {
-    createNotification(...args) {
-      return createNotification(...args);
-    }
-  }
-  return { ...actual, NotificationsRepository, createNotification };
-});
+jest.mock("../src/modules/exercises/exercises.repository");
+jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
+jest.mock("../src/modules/audit/audit.repository");
+jest.mock("../src/modules/notifications/notifications.repository");
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 
 const { createApp } = require("../src/app");
-const { ExercisesService } = require("../src/modules/exercises/exercises.service");
 const repository = require("../src/modules/exercises/exercises.repository");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const users = UsersRepository.prototype;
+const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
 const { createAudit } = require("../src/modules/audit/audit.repository");
 const { createNotification } = require("../src/modules/notifications/notifications.repository");
@@ -101,13 +29,10 @@ function login(role = "admin", overrides = {}) {
   });
 }
 
-describe("Nest exercise HTTP contract", () => {
+describe("Express exercise HTTP contract", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");
@@ -116,8 +41,7 @@ describe("Nest exercise HTTP contract", () => {
     repository.list.mockResolvedValue({ rows: [{ id, name: "Push up" }], total: 1 });
   });
 
-  test("module resolves service and public list preserves filters and pagination", async () => {
-    expect(app.locals.nest.get(ExercisesService)).toBeInstanceOf(ExercisesService);
+  test("public list preserves filters and pagination", async () => {
     const response = await request(app).get("/api/exercises?keyword=%20Push%20&page=2&limit=5").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ keyword: "Push", page: 2, limit: 5 }, false);
     expect(response.body).toEqual({
@@ -145,6 +69,15 @@ describe("Nest exercise HTTP contract", () => {
     const response = await request(app).get("/api/exercises/bad-id").expect(400);
     expect(response.body.error.details.fieldErrors.id).toBeDefined();
     expect(repository.list).not.toHaveBeenCalled();
+  });
+
+  test("malformed percent encoding preserves the 400 response", async () => {
+    const response = await request(app).get("/api/v1/exercises/%E0").expect(400);
+    expect(response.body.error).toEqual({
+      code: "VALIDATION_ERROR",
+      message: "Failed to decode param '%E0'",
+      details: null,
+    });
   });
 
   test("detail returns exercise or standard 404", async () => {
@@ -236,7 +169,7 @@ describe("Nest exercise HTTP contract", () => {
     expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
   });
 
-  test("admin list/review/deactivate routes use the Nest service", async () => {
+  test("admin list/review/deactivate routes use the exercises service", async () => {
     login();
     await request(app).get("/api/admin/exercises?status=pending").set("Authorization", "Bearer token").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ status: "pending", page: 1, limit: 20 }, true);

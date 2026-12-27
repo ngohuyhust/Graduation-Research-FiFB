@@ -1,22 +1,16 @@
+jest.mock("../src/modules/users/users.repository");
+const users = require("../src/modules/users/users.repository");
 jest.mock("../src/db/pool", () => ({ withTransaction: jest.fn() }));
 jest.mock("bcryptjs", () => ({ hash: jest.fn(), compare: jest.fn() }));
-jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository", () => {
-  const actual = jest.requireActual("../src/modules/emailDeliveries/emailDeliveries.repository");
-  const sendEmail = jest.fn();
-  class EmailDeliveriesRepository extends actual.EmailDeliveriesRepository {
-    sendEmail(...args) {
-      return sendEmail(...args);
-    }
-  }
-  return { ...actual, EmailDeliveriesRepository, sendEmail };
-});
+jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository");
 jest.mock("../src/utils/logger", () => ({ logger: { warn: jest.fn() } }));
 
-const { AuthService } = require("../src/modules/auth/auth.service");
+jest.mock("../src/modules/auth/auth.repository");
+const service = require("../src/modules/auth/auth.service");
 const { withTransaction } = require("../src/db/pool");
 const { sendEmail } = require("../src/modules/emailDeliveries/emailDeliveries.repository");
 const { hashToken } = require("../src/utils/tokens");
-const { verifyAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+import { verifyAccessToken } from "../src/modules/auth/jwt.service";
 const bcrypt = require("bcryptjs");
 const user = {
   id: "user-id",
@@ -28,10 +22,8 @@ const user = {
 };
 const meta = { ipAddress: "127.0.0.1", userAgent: "service-test" };
 
-describe("Nest auth service", () => {
-  let service;
-  let repository;
-  let users;
+describe("Auth service", () => {
+  const repository = require("../src/modules/auth/auth.repository");
   let client;
   beforeEach(() => {
     jest.resetAllMocks();
@@ -39,35 +31,8 @@ describe("Nest auth service", () => {
     withTransaction.mockImplementation((callback) => callback(client));
     bcrypt.hash.mockResolvedValue("new-hash");
     bcrypt.compare.mockResolvedValue(true);
-    repository = Object.fromEntries(
-      [
-        "createSession",
-        "findSessionByHash",
-        "revokeSessionByHash",
-        "revokeUserSessions",
-        "createVerificationToken",
-        "findVerificationToken",
-        "markVerificationUsed",
-        "createPasswordResetToken",
-        "findPasswordResetToken",
-        "markPasswordResetUsed",
-      ].map((name) => [name, jest.fn()]),
-    );
-    users = Object.fromEntries(
-      ["findByEmail", "findAuthById", "createUser", "touchLastLogin", "markVerified", "updatePassword"].map((name) => [
-        name,
-        jest.fn(),
-      ]),
-    );
     users.createUser.mockResolvedValue(user);
     users.markVerified.mockResolvedValue(user);
-    service = new AuthService(
-      new (require("../src/db/database.service").DatabaseService)(),
-      new (require("../src/modules/auth/jwt.service").JwtService)(),
-      new (require("../src/modules/emailDeliveries/emailDeliveries.repository").EmailDeliveriesRepository)(),
-      repository,
-      users,
-    );
   });
 
   test.each(["user", "trainer"])(

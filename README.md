@@ -1,18 +1,17 @@
 # FiFB
 
-FiFB is a fitness platform built with NestJS, PostgreSQL, Redis, Socket.IO, React, Vite, and Tailwind CSS.
+FiFB is a fitness platform built with Flutter, Express 4, TypeScript, PostgreSQL, Redis and Socket.IO.
 The current direction is a Flutter mobile-first beginner fitness app with User/Admin
-roles and a planned rule-based recommendation engine. See
+roles and a rule-based recommendation engine. See
 [the final development plan](Document/FiFB_Final_Development_Plan.md).
-The React trainer/chat modules remain available during the transition; they are
-not part of the Flutter graduation MVP.
+The backend no longer serves trainer profiles, certificates, reviews, connections or chat.
+Their database tables are kept; the matching pages in the React client no longer work.
 
 ## Features
 
-- JWT authentication, email verification, roles, trainers, certificates, reviews, and connections
+- JWT authentication, email verification and roles
 - Exercise library, taxonomy, favorites, and workout plans
 - Workout tracking with set/rep/weight logs, volume, streaks, and exercise progression
-- Persistent trainer-user chat with REST fallback and Socket.IO events
 - Real-time notifications and unread badge
 - Redis/Upstash response caching and distributed rate limiting
 - Docker, Render blueprint, and GitHub Actions workflows
@@ -21,7 +20,8 @@ not part of the Flutter graduation MVP.
 
 ```mermaid
 flowchart LR
-  Client[React + Vite] -->|REST / JWT| API[NestJS + Express API]
+  Flutter[Flutter] -->|/api/v1| API[Express 4 + TypeScript]
+  Client[Legacy React] -->|/api| API
   Client <-->|Socket.IO| Socket[Realtime layer]
   API --> DB[(PostgreSQL)]
   API --> Redis[(Redis / Upstash)]
@@ -37,41 +37,35 @@ client/
 mobile/  # Flutter app for Android, iOS and Web
 ```
 
-All business modules use NestJS 11 and TypeScript, including their repositories, validation schemas,
-auth token provider and refresh-cookie helpers. Controllers, services and repositories use Nest
-dependency injection. Nest owns all `/api` routes, including `/api/health`; Express 4 remains the
-HTTP adapter with shared CORS, security headers, parsing, logging and rate limits.
+[server/src/app.ts](server/src/app.ts) applies shared middleware, mounts the routes and
+Swagger UI, then handles unknown routes and errors. [server/src/routes.ts](server/src/routes.ts)
+mounts 59 shared routes under both `/api` and `/api/v1`. Another 13 routes are versioned only.
 
-| Module | Routes / responsibility |
+| Feature | Route prefixes relative to the API base |
 | --- | --- |
-| `AuthModule` | `/api/auth`, credentials, verification/reset tokens, refresh sessions and cookies |
-| `UsersModule`, `AdminModule` | `/api/users`, `/api/admin`, user administration and delegation to business services |
-| `ExercisesModule`, `ExerciseTaxonomyModule` | `/api/exercises`, `/api/admin/exercises`, `/api/exercise-taxonomy` |
-| `TrainersModule`, `TrainerCertificatesModule`, `TrainerConnectionsModule`, `ReviewsModule` | Trainer profiles, certificates, connection requests and reviews |
-| `FavoritesModule` | `/api/favorites` |
-| `WorkoutPlansModule`, `WorkoutSessionsModule` | `/api/workout-plans`, `/api/workout-sessions`, logs, statistics and progression |
-| `ChatModule` | `/api/chat`; Socket.IO handlers receive the same Nest `ChatService` instance |
-| `NotificationsModule` | `/api/notifications` and shared transactional notification creation |
-| `AuditModule`, `EmailDeliveriesModule` | Shared audit/mail providers; administration routes live in `AdminController` |
+| Authentication | `/auth`, `/auth/mobile` (v1 only) |
+| Accounts | `/users`, `/users/me/training-profile` (v1 only) |
+| Exercise library | `/exercises`, `/exercise-taxonomy`, `/favorites` |
+| Training | `/workout-plans`, `/workout-sessions` |
+| Recommendations | `/recommendations` and adaptive workout routes (v1 only) |
+| Administration | `/admin/users`, `/admin/audit-logs`, `/admin/email-deliveries`, `/admin/exercises`, `/admin/recommendation-templates` |
+| Notifications | `/notifications` |
 
-`UsersRepository` and `JwtService` are shared by HTTP authentication and Socket.IO. Admin delegates
-to the owning business services and has no separate repository. Guards, Zod pipes, exception handling
-and cache interceptors preserve existing URLs, permissions, status codes and response envelopes.
-Database transactions use the injected `DatabaseService`. Auth storage still uses Redis with the
-existing non-production memory fallback; email-delivery history remains process-local.
+Routes apply authentication and role checks before Zod validation. Services and repositories
+export functions. Transactional writes use the client supplied by `db.withTransaction`.
+HTTP and Socket.IO share JWT verification and user lookup. Redis stores auth sessions with
+an in-memory fallback outside production. Email delivery history lives in the server process.
 
-### Phase 1: backend foundation (weeks 1–2)
+### API access
 
-Flutter clients use `/api/v1`. Existing `/api` routes continue to serve the React client during
-the transition. Both use the same controllers, validation, permissions, response envelopes,
-and shared authentication rate limit. Unsupported versions return the standard 404 envelope.
+Flutter uses `/api/v1`. Render checks `/api/health`. Shared routes use the same handlers
+and authentication rate limiter on both prefixes. Unsupported versions return the standard 404 envelope.
 
 - Swagger UI: `http://localhost:4000/api/docs`
 - OpenAPI JSON: `http://localhost:4000/api/openapi.json`
 - Versioned health: `http://localhost:4000/api/v1/health`
 
-OpenAPI derives request bodies, query filters, defaults and path parameters from the existing
-Zod validators. It documents bearer authentication, refresh cookies, roles and response envelopes.
+Swagger UI reads [server/openapi.json](server/openapi.json). Update this static file when the API contract changes. It documents bearer authentication, refresh cookies, roles and response envelopes.
 Endpoint-specific response `data` is still described by the existing API contract rather than
 fully typed OpenAPI schemas. Field names retain the current contract during the migration.
 Browser refresh cookies are scoped to `/api/auth` or `/api/v1/auth` according to the login route.
@@ -104,9 +98,9 @@ from `server/` (or inside the API container) to clear the exercise library cache
 The backend keeps the existing module pattern:
 
 ```text
-controller -> service -> repository -> PostgreSQL
-                  |
-                  +-> Redis / Socket.IO
+Express route -> service -> repository -> PostgreSQL
+                    |
+                    +-> Redis / Socket.IO
 ```
 
 ## Local Setup
@@ -196,7 +190,7 @@ docker compose run --rm flyway -schemas=public -defaultSchema=public baseline
 
 Do not baseline an empty schema. Automatic baseline and clean are disabled.
 
-For future changes, add V2__description.sql, then V3__description.sql, and run
+Keep applied migrations V1–V8 unchanged. For schema changes, add the next versioned SQL file and run
 docker compose up flyway. Use the same default-schema placeholder as V1 for all objects.
 Leave applied migrations unchanged. Flyway validates checksums, not live structural drift.
 Document/DatabaseSQL-v2.txt is a reference snapshot; V1 is the executable initial schema.
@@ -231,19 +225,11 @@ Workout sessions:
 - `PATCH /api/workout-sessions/:id`
 - `POST /api/workout-sessions/:id/logs`
 
-Trainer-user chat:
-
-- `GET /api/chat/unread`
-- `GET /api/chat/:connectionId/messages`
-- `POST /api/chat/:connectionId/messages`
-- `PATCH /api/chat/:connectionId/read`
-
 Socket events:
 
 - `notification:new`, `notification:count`
-- `chat:join`, `chat:send`, `chat:receive`, `chat:typing`, `chat:read`
 
-All existing API response formats remain unchanged.
+All remaining API response formats are unchanged.
 
 ## Docker
 

@@ -4,15 +4,15 @@
 
 ## Lần theo mã khi tải danh sách dụng cụ để hiện bộ lọc
 
-[exercise_library.dart · loadTaxonomy](../../../mobile/lib/exercises/exercise_library.dart#L36) → [exercise_repository.dart · taxonomy](../../../mobile/lib/exercises/exercise_repository.dart#L85) → [ExerciseTaxonomyController.listEquipments](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L20) → [ExerciseTaxonomyController.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53) → [ExerciseTaxonomyService.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L10) → [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L19)
+[exercise_library.dart · loadTaxonomy](../../../mobile/lib/exercises/exercise_library.dart#L36) → [exercise_repository.dart · taxonomy](../../../mobile/lib/exercises/exercise_repository.dart#L85) → [GET /exercise-taxonomy/equipments](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts) → [GET /exercise-taxonomy/:kind](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts) → [ExerciseTaxonomyService.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L6) → [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L14)
 
-loadTaxonomy bắt đầu ba yêu cầu cho bodyParts, equipments và muscles. Với equipments, taxonomy chuyển items nhận được thành tên cho giao diện. Controller chọn loại cố định từ route, resolveTable ánh xạ sang bảng cho phép. Đây là đường đi khi cache chưa có kết quả; interceptor có thể trả bản đã cache. Khi thêm mục, service xóa cache taxonomy để GET tiếp theo có thể đọc danh sách mới.
+loadTaxonomy bắt đầu ba yêu cầu cho bodyParts, equipments và muscles. Với equipments, taxonomy chuyển items nhận được thành tên cho giao diện. Route chọn loại cố định từ route, resolveTable ánh xạ sang bảng cho phép. Đây là đường đi khi cache chưa có kết quả; interceptor có thể trả bản đã cache. Khi thêm mục, service xóa cache taxonomy để GET tiếp theo có thể đọc danh sách mới.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant UI as exercise_library
-    participant P0 as ExerciseTaxonomyController
+    participant P0 as ExerciseTaxonomyRoutes
     participant P1 as ExerciseTaxonomyService
     participant P2 as ExerciseTaxonomyRepository
     participant Store as PostgreSQL
@@ -52,65 +52,37 @@ Các đường dẫn dưới đây viết sau tiền tố API. Các tuyến dùn
 - `POST /exercise-taxonomy/equipments`
 - `POST /exercise-taxonomy/muscles`
 
-[exercise_repository.dart](../../../mobile/lib/exercises/exercise_repository.dart) · [training_profile_page.dart](../../../mobile/lib/training/training_profile_page.dart) · [ExerciseLibraryPage.jsx](../../../client/src/pages/user/ExerciseLibraryPage.jsx) · [exerciseTaxonomy.controller.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts) · [exerciseTaxonomy.service.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts)
+[exercise_repository.dart](../../../mobile/lib/exercises/exercise_repository.dart) · [training_profile_page.dart](../../../mobile/lib/training/training_profile_page.dart) · [ExerciseLibraryPage.jsx](../../../client/src/pages/user/ExerciseLibraryPage.jsx) · [exerciseTaxonomy.routes.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts) · [exerciseTaxonomy.service.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts)
 
 ## Đọc từng file và hàm
 
-Tên hàm dẫn tới dòng khai báo. Các liên kết trong mô tả dẫn sang phần được gọi; những nhánh có điều kiện được giải thích ở từng bước.
-
-### [exerciseTaxonomy.module.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.module.ts)
-
-**ExerciseTaxonomyModule**. Dùng module `HttpModule`, `DatabaseModule`. Nhận request qua `ExerciseTaxonomyController`. Nest khởi tạo `ExerciseTaxonomyService`, `ExerciseTaxonomyRepository`. Cho module khác dùng `ExerciseTaxonomyService`.
-
-### [exerciseTaxonomy.controller.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts)
-
-**ExerciseTaxonomyController** · `@Controller("exercise-taxonomy")` `@UseInterceptors(ResponseCacheInterceptor)`
-
-- [ExerciseTaxonomyController.constructor(service)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L12) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `service`.
-
-- [ExerciseTaxonomyController.listBodyParts()](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L14) — Nest ánh xạ `@Get("bodyParts")` tới phương thức này. Gọi [ExerciseTaxonomyController.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53).
-
-- [ExerciseTaxonomyController.listEquipments()](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L20) — Nest ánh xạ `@Get("equipments")` tới phương thức này. Gọi [ExerciseTaxonomyController.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53).
-
-- [ExerciseTaxonomyController.listMuscles()](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L26) — Nest ánh xạ `@Get("muscles")` tới phương thức này. Gọi [ExerciseTaxonomyController.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53).
-
-- [ExerciseTaxonomyController.createBodyPart(body)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L32) — Nest ánh xạ `@Post("bodyParts")` tới phương thức này. Dữ liệu đi qua `taxonomySchema`. Gọi [ExerciseTaxonomyController.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L57).
-
-- [ExerciseTaxonomyController.createEquipment(body)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L39) — Nest ánh xạ `@Post("equipments")` tới phương thức này. Dữ liệu đi qua `taxonomySchema`. Gọi [ExerciseTaxonomyController.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L57).
-
-- [ExerciseTaxonomyController.createMuscle(body)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L46) — Nest ánh xạ `@Post("muscles")` tới phương thức này. Dữ liệu đi qua `taxonomySchema`. Gọi [ExerciseTaxonomyController.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L57).
-
-- [ExerciseTaxonomyController.list(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53) — Đặt kết quả trong phản hồi thành công của API. Gọi [ExerciseTaxonomyService.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L10). Được gọi từ [ExerciseTaxonomyController.listBodyParts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L14), [ExerciseTaxonomyController.listEquipments](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L20), [ExerciseTaxonomyController.listMuscles](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L26).
-
-- [ExerciseTaxonomyController.create(kind, name)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L57) — Đặt kết quả trong phản hồi thành công của API. Gọi [ExerciseTaxonomyService.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L14). Được gọi từ [ExerciseTaxonomyController.createBodyPart](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L32), [ExerciseTaxonomyController.createEquipment](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L39), [ExerciseTaxonomyController.createMuscle](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L46).
+Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts) để biết quyền, schema và hàm được gọi. Các tên service và repository bên dưới chỉ module xuất hàm.
 
 ### [exerciseTaxonomy.service.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts)
 
-- [ExerciseTaxonomyService.constructor(repository)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L8) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `repository`.
 
-- [ExerciseTaxonomyService.list(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L10) — Trả danh sách dưới thuộc tính items để form bộ lọc hiển thị. Gọi [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L19). Được gọi từ [ExerciseTaxonomyController.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L53).
+- [ExerciseTaxonomyService.list(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L6) — Trả danh sách dưới thuộc tính items để form bộ lọc hiển thị. Gọi [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L14). Được gọi từ [GET /exercise-taxonomy/:kind](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts).
 
-- [ExerciseTaxonomyService.create(kind, name)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L14) — Ghi mục rồi xóa cache có tiền tố taxonomy: để lần đọc sau thấy thay đổi. Gọi [ExerciseTaxonomyRepository.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L25). Được gọi từ [ExerciseTaxonomyController.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.controller.ts#L57).
+- [ExerciseTaxonomyService.create(kind, name)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L26) — Ghi mục rồi xóa cache có tiền tố taxonomy: để lần đọc sau thấy thay đổi. Gọi [ExerciseTaxonomyRepository.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L29). Được gọi từ [POST /exercise-taxonomy/:kind](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.routes.ts).
 
 ### [exerciseTaxonomy.repository.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts)
 
-- [tables](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L5) — Khai báo trong file: `tables = { bodyParts: "body_parts", equipments: "equipments", muscles: "muscles", }`.
+- [tables](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L4) — Khai báo trong file: `tables = { bodyParts: "body_parts", equipments: "equipments", muscles: "muscles", }`.
 
-- [resolveTable(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L11) — Ánh xạ ba loại công khai sang tên bảng SQL cố định. Được gọi từ [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L19), [ExerciseTaxonomyRepository.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L25).
+- [resolveTable(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L10) — Ánh xạ ba loại công khai sang tên bảng SQL cố định. Được gọi từ [ExerciseTaxonomyRepository.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L14), [ExerciseTaxonomyRepository.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L29).
 
-- [ExerciseTaxonomyRepository.constructor(db)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L17) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `db`.
 
-- [ExerciseTaxonomyRepository.list(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L19) — Đọc bảng theo loại đã chọn và sắp tên tăng dần. Gọi [resolveTable](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L11). Được gọi từ [ExerciseTaxonomyService.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L10).
+- [ExerciseTaxonomyRepository.list(kind)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L14) — Đọc bảng theo loại đã chọn và sắp tên tăng dần. Gọi [resolveTable](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L10). Được gọi từ [ExerciseTaxonomyService.list](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L6).
 
-- [ExerciseTaxonomyRepository.create(kind, name)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L25) — Chèn tên vào bảng tương ứng; nếu tên trùng, ON CONFLICT trả lại mục cùng tên. Gọi [resolveTable](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L11). Được gọi từ [ExerciseTaxonomyService.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L14).
+- [ExerciseTaxonomyRepository.create(kind, name)](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L29) — Chèn tên vào bảng tương ứng; nếu tên trùng, ON CONFLICT trả lại mục cùng tên. Gọi [resolveTable](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.repository.ts#L10). Được gọi từ [ExerciseTaxonomyService.create](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.service.ts#L26).
 
 ### [exerciseTaxonomy.validation.ts](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts)
 
 - [taxonomySchema](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
   - `name` — `z.string().trim().min(1).max(120)`
 
-- [TaxonomyPayload](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts#L6) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `taxonomySchema`.
+- [TaxonomyPayload](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `taxonomySchema`.
 
-- [TaxonomyKind](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts#L7) — Khai báo trong file: `export type TaxonomyKind = "bodyParts" | "equipments" | "muscles"`.
+- [TaxonomyKind](../../../server/src/modules/exerciseTaxonomy/exerciseTaxonomy.validation.ts#L8) — Khai báo trong file: `export type TaxonomyKind = "bodyParts" | "equipments" | "muscles"`.
 
 [Về mục lục dự án](../README.md)

@@ -1,80 +1,69 @@
-import { Injectable } from "@nestjs/common";
-import { DatabaseService } from "../../db/database.service";
-import { UsersRepository } from "./users.repository";
+import { db } from "../../db/database";
+import * as usersRepository from "./users.repository";
 import { publicUser } from "./users.presenter";
 import type { UserRow } from "./users.types";
 import type { UpdateProfile, UsersQuery, UserStatus } from "./users.validation";
-import type { Actor } from "../../common/auth.guard";
-const { AppError } = require("../../utils/errors/AppError");
-const codes = require("../../utils/errors/errorCodes");
-const { paginate } = require("../../utils/responses");
-import { AuditRepository } from "../audit/audit.repository";
-import { NotificationsRepository } from "../notifications/notifications.repository";
+import type { Actor } from "../../middlewares/auth";
+import { AppError } from "../../utils/errors/AppError";
+import codes = require("../../utils/errors/errorCodes");
+import { paginate } from "../../utils/responses";
+import * as auditRepository from "../audit/audit.repository";
+import * as notificationsRepository from "../notifications/notifications.repository";
 
-@Injectable()
-export class UsersService {
-  constructor(
-    private readonly auditRepository: AuditRepository,
-    private readonly notificationRepository: NotificationsRepository,
-    private readonly repository: UsersRepository,
-    private readonly database: DatabaseService,
-  ) {}
+export async function getOwnProfile(user: UserRow) {
+  return { user: publicUser(user) };
+}
 
-  async getOwnProfile(user: UserRow) {
-    return { user: publicUser(user) };
-  }
+export async function updateOwnProfile(userId: string, payload: UpdateProfile) {
+  const user = await usersRepository.updateProfile(userId, payload);
+  if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
+  return { user: publicUser(user) };
+}
 
-  async updateOwnProfile(userId: string, payload: UpdateProfile) {
-    const user = await this.repository.updateProfile(userId, payload);
-    if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
-    return { user: publicUser(user) };
-  }
+export async function listUsers(query: UsersQuery) {
+  const result = await usersRepository.listUsers(query);
+  return paginate({
+    items: result.rows.map(publicUser),
+    page: query.page,
+    limit: query.limit,
+    total: result.total,
+  });
+}
 
-  async listUsers(query: UsersQuery) {
-    const result = await this.repository.listUsers(query);
-    return paginate({
-      items: result.rows.map(publicUser),
-      page: query.page,
-      limit: query.limit,
-      total: result.total,
+export async function getUserById(id: string) {
+  const user = await usersRepository.findById(id);
+  if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
+  return { user: publicUser(user) };
+}
+
+export async function updateUserStatus(
+  actor: Actor,
+  targetUserId: string,
+  status: UserStatus,
+  requestMeta: { ipAddress?: string; userAgent?: string } = {},
+) {
+  const user = await db.withTransaction(async (client) => {
+    const updated = await usersRepository.setStatus(client, targetUserId, status);
+    if (!updated.user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
+    await auditRepository.createAudit(client, {
+      actorId: actor.userId,
+      action: `user.${status}`,
+      entityType: "app_user",
+      entityId: targetUserId,
+      oldValues: updated.oldUser,
+      newValues: updated.user,
+      ipAddress: requestMeta.ipAddress,
+      userAgent: requestMeta.userAgent,
     });
-  }
-
-  async getUserById(id: string) {
-    const user = await this.repository.findById(id);
-    if (!user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
-    return { user: publicUser(user) };
-  }
-
-  async updateUserStatus(
-    actor: Actor,
-    targetUserId: string,
-    status: UserStatus,
-    requestMeta: { ipAddress?: string; userAgent?: string } = {},
-  ) {
-    const user = await this.database.withTransaction(async (client) => {
-      const updated = await this.repository.setStatus(client, targetUserId, status);
-      if (!updated.user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
-      await this.auditRepository.createAudit(client, {
-        actorId: actor.userId,
-        action: `user.${status}`,
-        entityType: "app_user",
-        entityId: targetUserId,
-        oldValues: updated.oldUser,
-        newValues: updated.user,
-        ipAddress: requestMeta.ipAddress,
-        userAgent: requestMeta.userAgent,
-      });
-      await this.notificationRepository.createNotification(client, {
-        recipientId: targetUserId,
-        actorId: actor.userId,
-        type: `account_${status}`,
-        title: `Account ${status}`,
-        isImportant: true,
-        metadata: { userId: targetUserId },
-      });
-      return updated.user;
+    await notificationsRepository.createNotification(client, {
+      recipientId: targetUserId,
+      actorId: actor.userId,
+      type: `account_${status}`,
+      title: `Account ${status}`,
+      isImportant: true,
+      metadata: { userId: targetUserId },
     });
-    return { user: publicUser(user) };
-  }
+    return updated.user;
+  });
+  return { user: publicUser(user) };
 }

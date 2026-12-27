@@ -1,8 +1,6 @@
-import { JwtService } from "./modules/auth/jwt.service";
 // Chay HTTP server va khoi dong ket noi thoi gian thuc.
+import { createServer } from "node:http";
 import { createApp } from "./app";
-import { ChatService } from "./modules/chat/chat.service";
-import { UsersRepository } from "./modules/users/users.repository";
 import { env } from "./config/env";
 import { closePool } from "./db/pool";
 import { closeRedis } from "./redis/client";
@@ -10,14 +8,8 @@ import { initializeSocket, closeSocket } from "./socket";
 import { logger } from "./utils/logger";
 
 async function bootstrap() {
-  const app = await createApp();
-  const server = app.locals.nest.getHttpServer();
-  initializeSocket(
-    server,
-    app.locals.nest.get(UsersRepository),
-    app.locals.nest.get(ChatService),
-    app.locals.nest.get(JwtService),
-  );
+  const server = createServer(createApp());
+  initializeSocket(server);
   server.listen(env.port, () => {
     logger.info("FiFB backend listening", { port: env.port });
   });
@@ -28,7 +20,6 @@ async function bootstrap() {
     closing = true;
     server.close(async () => {
       await closeSocket();
-      await app.locals.nest.close();
       await closeRedis();
       await closePool();
       process.exit(0);

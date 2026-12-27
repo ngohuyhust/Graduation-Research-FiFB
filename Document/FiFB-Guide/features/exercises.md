@@ -4,7 +4,7 @@ Lan tìm một bài để tập chân. Trainer cũng có thể đề xuất bài
 
 ## Lần theo mã khi tìm bài từ Explore
 
-[exercise_library.dart · load](../../../mobile/lib/exercises/exercise_library.dart#L56) → [exercise_repository.dart · list](../../../mobile/lib/exercises/exercise_repository.dart#L43) → [ExercisesController.list](../../../server/src/modules/exercises/exercises.controller.ts#L19) → [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L30) → [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L72)
+[exercise_library.dart · load](../../../mobile/lib/exercises/exercise_library.dart#L56) → [exercise_repository.dart · list](../../../mobile/lib/exercises/exercise_repository.dart#L43) → [GET /exercises](../../../server/src/modules/exercises/exercises.routes.ts) → [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L20) → [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L66)
 
 load chuyển từ khóa, bộ lọc và số trang vào ExerciseRepository.list. Repository Dart ghép query và giải mã data.items thành đối tượng bài. Ở server, list nhận cờ admin mặc định false; từ khóa thành điều kiện ILIKE, mỗi bộ lọc phân loại thành EXISTS để kiểm tra quan hệ ngay trong SQL. Kết quả được đưa qua camelExercise rồi paginate. Khi người dùng đổi tìm kiếm liên tiếp, màn hình kiểm tra yêu cầu nào còn là lần tải hiện tại trước khi đưa kết quả lên màn.
 
@@ -12,7 +12,7 @@ load chuyển từ khóa, bộ lọc và số trang vào ExerciseRepository.list
 sequenceDiagram
     autonumber
     participant UI as exercise_library
-    participant P0 as ExercisesController
+    participant P0 as ExercisesRoutes
     participant P1 as ExercisesService
     participant P2 as ExercisesRepository
     participant Store as PostgreSQL
@@ -52,85 +52,55 @@ Các đường dẫn dưới đây viết sau tiền tố API. Các tuyến dùn
 - `PATCH /admin/exercises/:id/review`
 - `PATCH /admin/exercises/:id/deactivate`
 
-[exercise_library.dart](../../../mobile/lib/exercises/exercise_library.dart) · [exercise_detail_page.dart](../../../mobile/lib/exercises/exercise_detail_page.dart) · [AdminExercisesPage.jsx](../../../client/src/pages/admin/AdminExercisesPage.jsx) · [exercises.controller.ts](../../../server/src/modules/exercises/exercises.controller.ts) · [exercises.service.ts](../../../server/src/modules/exercises/exercises.service.ts)
+[exercise_library.dart](../../../mobile/lib/exercises/exercise_library.dart) · [exercise_detail_page.dart](../../../mobile/lib/exercises/exercise_detail_page.dart) · [AdminExercisesPage.jsx](../../../client/src/pages/admin/AdminExercisesPage.jsx) · [exercises.routes.ts](../../../server/src/modules/exercises/exercises.routes.ts) · [exercises.service.ts](../../../server/src/modules/exercises/exercises.service.ts)
 
 ## Đọc từng file và hàm
 
-Tên hàm dẫn tới dòng khai báo. Các liên kết trong mô tả dẫn sang phần được gọi; những nhánh có điều kiện được giải thích ở từng bước.
-
-### [exercises.module.ts](../../../server/src/modules/exercises/exercises.module.ts)
-
-**ExercisesModule**. Dùng module `DatabaseModule`, `AuditModule`, `NotificationsModule`, `HttpModule`. Nhận request qua `ExercisesController`, `AdminExercisesController`. Nest khởi tạo `ExercisesService`, `ExercisesRepository`. Cho module khác dùng `ExercisesService`, `ExercisesRepository`.
-
-### [exercises.controller.ts](../../../server/src/modules/exercises/exercises.controller.ts)
-
-**ExercisesController** · `@Controller("exercises")`
-
-- [ExercisesController.constructor(service)](../../../server/src/modules/exercises/exercises.controller.ts#L17) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `service`.
-
-- [ExercisesController.list(query)](../../../server/src/modules/exercises/exercises.controller.ts#L19) — Nest ánh xạ `@Get()` tới phương thức này. Dữ liệu đi qua `exerciseQuerySchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L30).
-
-- [ExercisesController.detail({ id })](../../../server/src/modules/exercises/exercises.controller.ts#L26) — Nest ánh xạ `@Get(":id")` tới phương thức này. Dữ liệu đi qua `uuidParamSchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.getActiveExercise](../../../server/src/modules/exercises/exercises.service.ts#L35).
-
-- [ExercisesController.create(req, body)](../../../server/src/modules/exercises/exercises.controller.ts#L31) — Nest ánh xạ `@Post()` tới phương thức này. Dữ liệu đi qua `exercisePayloadSchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.createExercise](../../../server/src/modules/exercises/exercises.service.ts#L41).
-
-- [ExercisesController.update(req, { id }, body)](../../../server/src/modules/exercises/exercises.controller.ts#L46) — Nest ánh xạ `@Patch(":id")` tới phương thức này. Dữ liệu đi qua `uuidParamSchema`, `exerciseUpdateSchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51).
-
-**AdminExercisesController** · `@Controller("admin/exercises")` `@UseGuards(AuthGuard)` `@Roles("admin")`
-
-- [AdminExercisesController.constructor(service)](../../../server/src/modules/exercises/exercises.controller.ts#L62) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `service`.
-
-- [AdminExercisesController.list(query)](../../../server/src/modules/exercises/exercises.controller.ts#L64) — Nest ánh xạ `@Get()` tới phương thức này. Dữ liệu đi qua `exerciseQuerySchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L30).
-
-- [AdminExercisesController.review(req, { id }, body)](../../../server/src/modules/exercises/exercises.controller.ts#L69) — Nest ánh xạ `@Patch(":id/review")` tới phương thức này. Dữ liệu đi qua `uuidParamSchema`, `reviewDecisionSchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L71).
-
-- [AdminExercisesController.deactivate(req, { id })](../../../server/src/modules/exercises/exercises.controller.ts#L85) — Nest ánh xạ `@Patch(":id/deactivate")` tới phương thức này. Dữ liệu đi qua `uuidParamSchema`. Đặt kết quả trong phản hồi thành công của API. Gọi [ExercisesService.deactivateExercise](../../../server/src/modules/exercises/exercises.service.ts#L112).
+Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express](../../../server/src/modules/exercises/exercises.routes.ts) để biết quyền, schema và hàm được gọi. Các tên service và repository bên dưới chỉ module xuất hàm.
 
 ### [exercises.service.ts](../../../server/src/modules/exercises/exercises.service.ts)
 
-- [hasMappingPayload(payload)](../../../server/src/modules/exercises/exercises.service.ts#L15) — Kiểm tra payload có khóa phân loại nào cần ghi lại. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51).
+- [hasMappingPayload(payload)](../../../server/src/modules/exercises/exercises.service.ts#L14) — Kiểm tra payload có khóa phân loại nào cần ghi lại. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L41).
 
-- [ExercisesService.constructor(db, auditRepository, notificationRepository, repository)](../../../server/src/modules/exercises/exercises.service.ts#L23) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `db`, `auditRepository`, `notificationRepository`, `repository`.
 
-- [ExercisesService.listExercises(filters, admin)](../../../server/src/modules/exercises/exercises.service.ts#L30) — Đọc trang dữ liệu theo bộ lọc và cờ quản trị rồi trả kết quả đã phân trang. Gọi [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L72). Được gọi từ [ExercisesController.list](../../../server/src/modules/exercises/exercises.controller.ts#L19), [AdminExercisesController.list](../../../server/src/modules/exercises/exercises.controller.ts#L64).
+- [ExercisesService.listExercises(filters, admin)](../../../server/src/modules/exercises/exercises.service.ts#L20) — Đọc trang dữ liệu theo bộ lọc và cờ quản trị rồi trả kết quả đã phân trang. Gọi [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L66). Được gọi từ [GET /exercises](../../../server/src/modules/exercises/exercises.routes.ts), [GET /admin/exercises](../../../server/src/modules/exercises/exercises.routes.ts).
 
-- [ExercisesService.getActiveExercise(id)](../../../server/src/modules/exercises/exercises.service.ts#L35) — Đọc bài active; báo 404 khi không có kết quả. Gọi [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L135). Được gọi từ [ExercisesController.detail](../../../server/src/modules/exercises/exercises.controller.ts#L26).
+- [ExercisesService.getActiveExercise(id)](../../../server/src/modules/exercises/exercises.service.ts#L25) — Đọc bài active; báo 404 khi không có kết quả. Gọi [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L129). Được gọi từ [GET /exercises/:id](../../../server/src/modules/exercises/exercises.routes.ts).
 
-- [ExercisesService.createExercise(actor, payload, source)](../../../server/src/modules/exercises/exercises.service.ts#L41) — Tạo bài và ghi các liên kết phân loại trong giao dịch rồi làm mới cache. Gọi [ExercisesRepository.create](../../../server/src/modules/exercises/exercises.repository.ts#L155), [ExercisesRepository.replaceMappings](../../../server/src/modules/exercises/exercises.repository.ts#L212). Được gọi từ [ExercisesController.create](../../../server/src/modules/exercises/exercises.controller.ts#L31).
+- [ExercisesService.createExercise(actor, payload, source)](../../../server/src/modules/exercises/exercises.service.ts#L31) — Tạo bài và ghi các liên kết phân loại trong giao dịch rồi làm mới cache. Gọi [ExercisesRepository.create](../../../server/src/modules/exercises/exercises.repository.ts#L149), [ExercisesRepository.replaceMappings](../../../server/src/modules/exercises/exercises.repository.ts#L212). Được gọi từ [POST /exercises](../../../server/src/modules/exercises/exercises.routes.ts).
 
-- [ExercisesService.updateExercise(actor, id, payload)](../../../server/src/modules/exercises/exercises.service.ts#L51) — Đọc bài cũ, ghi thay đổi và phân loại khi có, tạo audit trước/sau và làm mới cache. Gọi [ExercisesRepository.findById](../../../server/src/modules/exercises/exercises.repository.ts#L143), [ExercisesRepository.update](../../../server/src/modules/exercises/exercises.repository.ts#L175), [hasMappingPayload](../../../server/src/modules/exercises/exercises.service.ts#L15), [ExercisesRepository.replaceMappings](../../../server/src/modules/exercises/exercises.repository.ts#L212), [AuditRepository.createAudit](../../../server/src/modules/audit/audit.repository.ts#L20). Được gọi từ [ExercisesController.update](../../../server/src/modules/exercises/exercises.controller.ts#L46), [ExercisesService.deactivateExercise](../../../server/src/modules/exercises/exercises.service.ts#L112).
+- [ExercisesService.updateExercise(actor, id, payload)](../../../server/src/modules/exercises/exercises.service.ts#L41) — Đọc bài cũ, ghi thay đổi và phân loại khi có, tạo audit trước/sau và làm mới cache. Gọi [ExercisesRepository.findById](../../../server/src/modules/exercises/exercises.repository.ts#L137), [ExercisesRepository.update](../../../server/src/modules/exercises/exercises.repository.ts#L169), [hasMappingPayload](../../../server/src/modules/exercises/exercises.service.ts#L14), [ExercisesRepository.replaceMappings](../../../server/src/modules/exercises/exercises.repository.ts#L212), [AuditRepository.createAudit](../../../server/src/modules/audit/audit.repository.ts#L14). Được gọi từ [PATCH /exercises/:id](../../../server/src/modules/exercises/exercises.routes.ts), [ExercisesService.deactivateExercise](../../../server/src/modules/exercises/exercises.service.ts#L102).
 
-- [ExercisesService.reviewExercise(actor, id, decision, requestMeta)](../../../server/src/modules/exercises/exercises.service.ts#L71) — Chỉ nhận bài pending hoặc rejected. Chấp thuận chuyển active; từ chối lưu lý do. Ghi thông báo, audit và làm mới cache. Gọi [ExercisesRepository.findById](../../../server/src/modules/exercises/exercises.repository.ts#L143), [ExercisesRepository.setReviewStatus](../../../server/src/modules/exercises/exercises.repository.ts#L197), [NotificationsRepository.createNotification](../../../server/src/modules/notifications/notifications.repository.ts#L21), [AuditRepository.createAudit](../../../server/src/modules/audit/audit.repository.ts#L20). Được gọi từ [AdminExercisesController.review](../../../server/src/modules/exercises/exercises.controller.ts#L69).
+- [ExercisesService.reviewExercise(actor, id, decision, requestMeta)](../../../server/src/modules/exercises/exercises.service.ts#L61) — Chỉ nhận bài pending hoặc rejected. Chấp thuận chuyển active; từ chối lưu lý do. Ghi thông báo, audit và làm mới cache. Gọi [ExercisesRepository.findById](../../../server/src/modules/exercises/exercises.repository.ts#L137), [ExercisesRepository.setReviewStatus](../../../server/src/modules/exercises/exercises.repository.ts#L191), [NotificationsRepository.createNotification](../../../server/src/modules/notifications/notifications.repository.ts#L15), [AuditRepository.createAudit](../../../server/src/modules/audit/audit.repository.ts#L14). Được gọi từ [PATCH /admin/exercises/:id/review](../../../server/src/modules/exercises/exercises.routes.ts).
 
-- [ExercisesService.deactivateExercise(actor, id)](../../../server/src/modules/exercises/exercises.service.ts#L112) — Tái sử dụng đường cập nhật để chuyển bài sang inactive. Gọi [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51). Được gọi từ [AdminExercisesController.deactivate](../../../server/src/modules/exercises/exercises.controller.ts#L85).
+- [ExercisesService.deactivateExercise(actor, id)](../../../server/src/modules/exercises/exercises.service.ts#L102) — Tái sử dụng đường cập nhật để chuyển bài sang inactive. Gọi [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L41). Được gọi từ [PATCH /admin/exercises/:id/deactivate](../../../server/src/modules/exercises/exercises.routes.ts).
 
 ### [exercises.repository.ts](../../../server/src/modules/exercises/exercises.repository.ts)
 
-- [pageOffset({ page, limit })](../../../server/src/modules/exercises/exercises.repository.ts#L8) — Tính vị trí đầu của trang từ page và limit. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L72).
+- [pageOffset({ page, limit })](../../../server/src/modules/exercises/exercises.repository.ts#L6) — Tính vị trí đầu của trang từ page và limit. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L66).
 
-- [exerciseLibrarySelect(alias)](../../../server/src/modules/exercises/exercises.repository.ts#L12) — Tạo phần SELECT dùng chung để gom dụng cụ, bộ phận và các cơ thành mảng JSON cho mỗi bài. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L72), [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L135), [FavoritesRepository.list](../../../server/src/modules/favorites/favorites.repository.ts#L39).
+- [exerciseLibrarySelect(alias)](../../../server/src/modules/exercises/exercises.repository.ts#L10) — Tạo phần SELECT dùng chung để gom dụng cụ, bộ phận và các cơ thành mảng JSON cho mỗi bài. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L66), [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L129), [FavoritesRepository.list](../../../server/src/modules/favorites/favorites.repository.ts#L34).
 
-- [camelExercise(row)](../../../server/src/modules/exercises/exercises.repository.ts#L30) — Chuyển tên cột SQL sang tên field API, thay mảng thiếu bằng danh sách rỗng. Được gọi từ [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L135).
+- [camelExercise(row)](../../../server/src/modules/exercises/exercises.repository.ts#L28) — Chuyển tên cột SQL sang tên field API, thay mảng thiếu bằng danh sách rỗng. Được gọi từ [ExercisesRepository.findActiveById](../../../server/src/modules/exercises/exercises.repository.ts#L129).
 
-- [addTaxonomyFilter(values, clauses, filters, table, nameColumn, alias, role)](../../../server/src/modules/exercises/exercises.repository.ts#L53) — Thêm điều kiện EXISTS và giá trị tìm kiếm vào danh sách tham số, áp dụng vai trò cơ trong cùng truy vấn con. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L72).
+- [addTaxonomyFilter(values, clauses, filters, table, nameColumn, alias, role)](../../../server/src/modules/exercises/exercises.repository.ts#L51) — Thêm điều kiện EXISTS và giá trị tìm kiếm vào danh sách tham số, áp dụng vai trò cơ trong cùng truy vấn con. Được gọi từ [ExercisesRepository.list](../../../server/src/modules/exercises/exercises.repository.ts#L66).
 
-- [ExercisesRepository.constructor(db)](../../../server/src/modules/exercises/exercises.repository.ts#L70) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `db`.
 
-- [ExercisesRepository.list(filters, admin)](../../../server/src/modules/exercises/exercises.repository.ts#L72) — Ghép điều kiện tìm kiếm và lọc; luồng công khai giới hạn bài active. Đếm tổng và lấy một trang kèm phân loại. Gọi [addTaxonomyFilter](../../../server/src/modules/exercises/exercises.repository.ts#L53), [exerciseLibrarySelect](../../../server/src/modules/exercises/exercises.repository.ts#L12), [pageOffset](../../../server/src/modules/exercises/exercises.repository.ts#L8). Được gọi từ [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L30).
+- [ExercisesRepository.list(filters, admin)](../../../server/src/modules/exercises/exercises.repository.ts#L66) — Ghép điều kiện tìm kiếm và lọc; luồng công khai giới hạn bài active. Đếm tổng và lấy một trang kèm phân loại. Gọi [addTaxonomyFilter](../../../server/src/modules/exercises/exercises.repository.ts#L51), [exerciseLibrarySelect](../../../server/src/modules/exercises/exercises.repository.ts#L10), [pageOffset](../../../server/src/modules/exercises/exercises.repository.ts#L6). Được gọi từ [ExercisesService.listExercises](../../../server/src/modules/exercises/exercises.service.ts#L20).
 
-- [ExercisesRepository.findActiveById(id)](../../../server/src/modules/exercises/exercises.repository.ts#L135) — Tìm chi tiết bài active cho thư viện. Gọi [exerciseLibrarySelect](../../../server/src/modules/exercises/exercises.repository.ts#L12), [camelExercise](../../../server/src/modules/exercises/exercises.repository.ts#L30). Được gọi từ [ExercisesService.getActiveExercise](../../../server/src/modules/exercises/exercises.service.ts#L35).
+- [ExercisesRepository.findActiveById(id)](../../../server/src/modules/exercises/exercises.repository.ts#L129) — Tìm chi tiết bài active cho thư viện. Gọi [exerciseLibrarySelect](../../../server/src/modules/exercises/exercises.repository.ts#L10), [camelExercise](../../../server/src/modules/exercises/exercises.repository.ts#L28). Được gọi từ [ExercisesService.getActiveExercise](../../../server/src/modules/exercises/exercises.service.ts#L25).
 
-- [ExercisesRepository.findById(client, id)](../../../server/src/modules/exercises/exercises.repository.ts#L143) — Đọc bài theo ID trong luồng quản trị, kể cả trạng thái chưa công khai. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51), [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L71).
+- [ExercisesRepository.findById(client, id)](../../../server/src/modules/exercises/exercises.repository.ts#L137) — Đọc bài theo ID trong luồng quản trị, kể cả trạng thái chưa công khai. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L41), [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L61).
 
-- [ExercisesRepository.ensureActive(client, id)](../../../server/src/modules/exercises/exercises.repository.ts#L148) — Kiểm tra bài có đang active trước khi nghiệp vụ khác tham chiếu. Được gọi từ [FavoritesService.addFavorite](../../../server/src/modules/favorites/favorites.service.ts#L17), [WorkoutPlansService.insertItems](../../../server/src/modules/workoutPlans/workoutPlans.service.ts#L38).
+- [ExercisesRepository.ensureActive(client, id)](../../../server/src/modules/exercises/exercises.repository.ts#L142) — Kiểm tra bài có đang active trước khi nghiệp vụ khác tham chiếu. Được gọi từ [FavoritesService.addFavorite](../../../server/src/modules/favorites/favorites.service.ts#L8), [WorkoutPlansService.insertItems](../../../server/src/modules/workoutPlans/workoutPlans.service.ts#L28).
 
-- [ExercisesRepository.create(client, actor, payload, source)](../../../server/src/modules/exercises/exercises.repository.ts#L155) — Ghi bài do Trainer gửi ở trạng thái pending, các nguồn khác theo trạng thái truyền vào hoặc active. Được gọi từ [ExercisesService.createExercise](../../../server/src/modules/exercises/exercises.service.ts#L41).
+- [ExercisesRepository.create(client, actor, payload, source)](../../../server/src/modules/exercises/exercises.repository.ts#L149) — Ghi bài do Trainer gửi ở trạng thái pending, các nguồn khác theo trạng thái truyền vào hoặc active. Được gọi từ [ExercisesService.createExercise](../../../server/src/modules/exercises/exercises.service.ts#L31).
 
-- [ExercisesRepository.update(client, id, payload)](../../../server/src/modules/exercises/exercises.repository.ts#L175) — Cập nhật trường được truyền, giữ giá trị hiện có cho các trường theo quy tắc của câu UPDATE. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51).
+- [ExercisesRepository.update(client, id, payload)](../../../server/src/modules/exercises/exercises.repository.ts#L169) — Cập nhật trường được truyền, giữ giá trị hiện có cho các trường theo quy tắc của câu UPDATE. Được gọi từ [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L41).
 
-- [ExercisesRepository.setReviewStatus(client, id, actor, status, rejectionReason)](../../../server/src/modules/exercises/exercises.repository.ts#L197) — Lưu quyết định duyệt, người duyệt, thời gian và lý do từ chối. Được gọi từ [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L71).
+- [ExercisesRepository.setReviewStatus(client, id, actor, status, rejectionReason)](../../../server/src/modules/exercises/exercises.repository.ts#L191) — Lưu quyết định duyệt, người duyệt, thời gian và lý do từ chối. Được gọi từ [ExercisesService.reviewExercise](../../../server/src/modules/exercises/exercises.service.ts#L61).
 
-- [ExercisesRepository.replaceMappings(client, exerciseId, payload)](../../../server/src/modules/exercises/exercises.repository.ts#L212) — Xóa liên kết cũ ở cả ba bảng body parts, dụng cụ và cơ rồi chèn lại từ các mảng trong payload. Mảng thiếu được coi là rỗng ở bước chèn; điều này quan trọng khi cập nhật chỉ một nhóm phân loại. Được gọi từ [ExercisesService.createExercise](../../../server/src/modules/exercises/exercises.service.ts#L41), [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L51).
+- [ExercisesRepository.replaceMappings(client, exerciseId, payload)](../../../server/src/modules/exercises/exercises.repository.ts#L212) — Xóa liên kết cũ ở cả ba bảng body parts, dụng cụ và cơ rồi chèn lại từ các mảng trong payload. Mảng thiếu được coi là rỗng ở bước chèn; điều này quan trọng khi cập nhật chỉ một nhóm phân loại. Được gọi từ [ExercisesService.createExercise](../../../server/src/modules/exercises/exercises.service.ts#L31), [ExercisesService.updateExercise](../../../server/src/modules/exercises/exercises.service.ts#L41).
 
 ### [exercises.validation.ts](../../../server/src/modules/exercises/exercises.validation.ts)
 

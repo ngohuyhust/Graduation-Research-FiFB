@@ -72,7 +72,7 @@ INSERT INTO core_seed VALUES
 ('Tuck_Crunch', 'Tuck Crunch', 'core', 1, 'strength', 'abdominals', ARRAY['body weight'], '["To begin, lie down on the floor or an exercise mat with your back pressed against the floor. Your arms should be lying across your sides with the palms facing down.", "Your legs should be crossed by wrapping one ankle around the other. Slowly elevate your legs up in the air until your thighs are perpendicular to the floor with a slight bend at the knees. Note: Your knees and toes should be parallel to the floor as opposed to the thighs.", "Move your arms from the floor and cross them so they are resting on your chest. This is the starting position.", "While keeping your lower back pressed against the floor, slowly lift your torso. Remember to exhale while perform this part of the exercise.", "Slowly begin to lower your torso back down to the starting position while inhaling.", "Repeat for the recommended amount of repetitions."]'::jsonb);
 
 INSERT INTO exercises (external_id,source,name,instructions,raw_data)
-SELECT 'fifb-core:'||source_id,'admin',name,instructions,
+SELECT 'fifb-core:'||source_id,'exercisedb_v1',name,instructions,
        jsonb_build_object('dataset','free-exercise-db','source_id',source_id,'revision','f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5')
 FROM core_seed;
 

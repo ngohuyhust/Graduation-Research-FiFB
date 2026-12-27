@@ -297,6 +297,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
                 onChanged: busy ? null : (v) => setState(() => difficulty = v!),
               ),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: preference,
                 decoration: const InputDecoration(labelText: 'Preference'),
                 items: [

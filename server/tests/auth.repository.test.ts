@@ -1,23 +1,18 @@
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
-const { AuthRepository } = require("../src/modules/auth/auth.repository");
-const { getRedisClient } = require("../src/redis/client");
-const { env } = require("../src/config/env");
-describe("Nest auth persistence", () => {
-  let repository, db, client, nodeEnv;
+jest.mock("../src/db/database", () => ({ db: { query: jest.fn() } }));
+describe("Auth persistence", () => {
+  let repository, db, client, env, getRedisClient;
   beforeEach(() => {
-    nodeEnv = env.nodeEnv;
-    db = {
-      query: jest.fn().mockResolvedValue({
-        rows: [{ id: "user", role: "trainer", status: "active", email_verified_at: "2026-01-01" }],
-      }),
-    };
+    jest.resetModules();
+    repository = require("../src/modules/auth/auth.repository");
+    ({ db } = require("../src/db/database"));
+    ({ env } = require("../src/config/env"));
+    ({ getRedisClient } = require("../src/redis/client"));
+    db.query.mockResolvedValue({
+      rows: [{ id: "user", role: "trainer", status: "active", email_verified_at: "2026-01-01" }],
+    });
     client = { query: jest.fn() };
-    repository = new AuthRepository(db);
     getRedisClient.mockResolvedValue(null);
-  });
-  afterEach(() => {
-    env.nodeEnv = nodeEnv;
-    jest.clearAllMocks();
   });
   const session = (hash, expiresAt = new Date(Date.now() + 60000)) => ({
     userId: "user",

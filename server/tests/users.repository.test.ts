@@ -1,18 +1,19 @@
-const { UsersRepository } = require("../src/modules/users/users.repository");
+import { mockClient } from "./database.fixtures";
+import type { UsersQuery } from "../src/modules/users/users.validation";
+import * as repository from "../src/modules/users/users.repository";
+const { db: database } = require("../src/db/database");
 
-describe("Nest users repository", () => {
-  let database;
-  let repository;
+describe("users repository", () => {
   beforeEach(() => {
-    database = { query: jest.fn() };
-    repository = new UsersRepository(database);
+    jest.spyOn(database, "query");
   });
+  afterEach(() => jest.restoreAllMocks());
 
   test("combined filters are parameterized identically in count and page queries", async () => {
     database.query
       .mockResolvedValueOnce({ rows: [{ total: 11 }] })
       .mockResolvedValueOnce({ rows: [{ id: "user-id" }] });
-    const query = { page: 3, limit: 5, role: "trainer", status: "active", keyword: "O'Reilly" };
+    const query: UsersQuery = { page: 3, limit: 5, role: "trainer", status: "active", keyword: "O'Reilly" };
     await expect(repository.listUsers(query)).resolves.toEqual({ rows: [{ id: "user-id" }], total: 11 });
     const [countSql, countValues] = database.query.mock.calls[0];
     const [pageSql, pageValues] = database.query.mock.calls[1];
@@ -75,12 +76,12 @@ describe("Nest users repository", () => {
   test("status update retains old and new records on the supplied transaction", async () => {
     const oldUser = { id: "user-id", status: "active" };
     const updated = { ...oldUser, status: "locked" };
-    const client = {
-      query: jest
+    const client = mockClient(
+      jest
         .fn()
         .mockResolvedValueOnce({ rows: [oldUser] })
         .mockResolvedValueOnce({ rows: [updated] }),
-    };
+    );
     await expect(repository.setStatus(client, "user-id", "locked")).resolves.toEqual({ oldUser, user: updated });
     expect(client.query.mock.calls[1]).toEqual([expect.stringContaining("deleted_at IS NULL"), ["user-id", "locked"]]);
     expect(database.query).not.toHaveBeenCalled();

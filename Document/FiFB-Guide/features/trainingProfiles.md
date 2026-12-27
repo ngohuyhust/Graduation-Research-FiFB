@@ -4,15 +4,15 @@ Lan mới tập, có tạ đơn và muốn tập ba buổi mỗi tuần. Bộ g�
 
 ## Lần theo mã khi hoàn tất form hồ sơ tập
 
-[training_profile_page.dart · save](../../../mobile/lib/training/training_profile_page.dart#L118) → [auth_repository.dart · authorized](../../../mobile/lib/auth/auth_repository.dart#L83) → [TrainingProfilesController.save](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L19) → [TrainingProfilesService.save](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L23)
+[training_profile_page.dart · save](../../../mobile/lib/training/training_profile_page.dart#L118) → [auth_repository.dart · authorized](../../../mobile/lib/auth/auth_repository.dart#L83) → [PUT /users/me/training-profile](../../../server/src/modules/trainingProfiles/trainingProfiles.routes.ts) → [TrainingProfilesService.save](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L21)
 
-save gom các lựa chọn hiện tại thành một đối tượng. authorized gắn access token, pipe kiểm tra toàn bộ form. Khóa FOR UPDATE trên tài khoản cũng xử lý được lần lưu đầu tiên khi chưa có dòng hồ sơ để khóa. Service đối chiếu số ID hợp lệ trước khi thay các liên kết rồi gọi get(userId, db) bằng chính kết nối đang ghi. Kết quả phản ánh trọn lần lưu; lỗi kiểm tra làm giao dịch dừng trước khi có hồ sơ nửa cũ nửa mới.
+save gom các lựa chọn hiện tại thành một đối tượng. authorized gắn access token, Zod kiểm tra toàn bộ form. Khóa FOR UPDATE trên tài khoản cũng xử lý được lần lưu đầu tiên khi chưa có dòng hồ sơ để khóa. Service đối chiếu số ID hợp lệ trước khi thay các liên kết rồi gọi get(userId, db) bằng chính kết nối đang ghi. Kết quả phản ánh trọn lần lưu; lỗi kiểm tra làm giao dịch dừng trước khi có hồ sơ nửa cũ nửa mới.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant UI as training_profile_page
-    participant P0 as TrainingProfilesController
+    participant P0 as TrainingProfilesRoutes
     participant P1 as TrainingProfilesService
     participant Store as PostgreSQL
     UI->>P0: PUT /api/v1/users/me/training-profile → save()
@@ -41,38 +41,23 @@ Mức hợp lệ là 1–7 ngày và 15–180 phút mỗi buổi. Chọn số ng
 
 ## Tìm trong mã nguồn
 
-Các đường dẫn dưới đây viết sau tiền tố API. Controller này dùng riêng tiền tố `/api/v1`. Ký hiệu bắt đầu bằng `:` là mã thật được thay vào khi gọi.
+Các đường dẫn dưới đây viết sau tiền tố API. Route này dùng riêng tiền tố `/api/v1`. Ký hiệu bắt đầu bằng `:` là mã thật được thay vào khi gọi.
 
 - `GET /users/me/training-profile`
 - `PUT /users/me/training-profile`
 
-[training_profile_page.dart](../../../mobile/lib/training/training_profile_page.dart) · [training_profile_test.dart](../../../mobile/test/training_profile_test.dart) · [trainingProfiles.controller.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts) · [trainingProfiles.service.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts)
+[training_profile_page.dart](../../../mobile/lib/training/training_profile_page.dart) · [training_profile_test.dart](../../../mobile/test/training_profile_test.dart) · [trainingProfiles.routes.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.routes.ts) · [trainingProfiles.service.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts)
 
 ## Đọc từng file và hàm
 
-Tên hàm dẫn tới dòng khai báo. Các liên kết trong mô tả dẫn sang phần được gọi; những nhánh có điều kiện được giải thích ở từng bước.
-
-### [trainingProfiles.module.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.module.ts)
-
-**TrainingProfilesModule**. Dùng module `DatabaseModule`, `HttpModule`. Nhận request qua `TrainingProfilesController`. Nest khởi tạo `TrainingProfilesService`. Cho module khác dùng `TrainingProfilesService`.
-
-### [trainingProfiles.controller.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts)
-
-**TrainingProfilesController** · `@Controller({ path: "users/me/training-profile", version: "1" })` `@UseGuards(AuthGuard)` `@Roles("user")`
-
-- [TrainingProfilesController.constructor(service)](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L11) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `service`.
-
-- [TrainingProfilesController.get(req)](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L13) — Nest ánh xạ `@Get()` tới phương thức này. Dùng ID trong phiên làm chủ thao tác. Đặt kết quả trong phản hồi thành công của API. Gọi [TrainingProfilesService.get](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L9).
-
-- [TrainingProfilesController.save(req, body)](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L19) — Nest ánh xạ `@Put()` tới phương thức này. Dữ liệu đi qua `trainingProfileSchema`. Dùng ID trong phiên làm chủ thao tác. Đặt kết quả trong phản hồi thành công của API. Gọi [TrainingProfilesService.save](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L23).
+Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express](../../../server/src/modules/trainingProfiles/trainingProfiles.routes.ts) để biết quyền, schema và hàm được gọi. Các tên service và repository bên dưới chỉ module xuất hàm.
 
 ### [trainingProfiles.service.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts)
 
-- [TrainingProfilesService.constructor(db)](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L7) — Nest truyền các phụ thuộc vào instance khi khởi tạo: `db`.
 
-- [TrainingProfilesService.get(userId, db)](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L9) — Đọc hồ sơ và dùng các truy vấn con để gom ID dụng cụ, cơ ưu tiên và bài không thích thành mảng. Chưa khai báo thì trả null. Được gọi từ [RecommendationsService.inputs](../../../server/src/modules/recommendations/recommendations.service.ts#L16), [TrainingProfilesController.get](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L13), [TrainingProfilesService.save](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L23).
+- [TrainingProfilesService.get(userId, db)](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L7) — Đọc hồ sơ và dùng các truy vấn con để gom ID dụng cụ, cơ ưu tiên và bài không thích thành mảng. Chưa khai báo thì trả null. Được gọi từ [RecommendationsService.inputs](../../../server/src/modules/recommendations/recommendations.service.ts#L48), [GET /users/me/training-profile](../../../server/src/modules/trainingProfiles/trainingProfiles.routes.ts), [TrainingProfilesService.save](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L21).
 
-- [TrainingProfilesService.save(userId, profile)](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L23) — Khóa dòng chủ tài khoản để hai lần lưu không xen kẽ. Kiểm tra từng nhóm ID trước khi upsert hồ sơ. Thay các liên kết dụng cụ và nhóm cơ, thay nhóm disliked, rồi đọc lại trong cùng giao dịch. Gọi [TrainingProfilesService.get](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L9). Được gọi từ [TrainingProfilesController.save](../../../server/src/modules/trainingProfiles/trainingProfiles.controller.ts#L19).
+- [TrainingProfilesService.save(userId, profile)](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L21) — Khóa dòng chủ tài khoản để hai lần lưu không xen kẽ. Kiểm tra từng nhóm ID trước khi upsert hồ sơ. Thay các liên kết dụng cụ và nhóm cơ, thay nhóm disliked, rồi đọc lại trong cùng giao dịch. Gọi [TrainingProfilesService.get](../../../server/src/modules/trainingProfiles/trainingProfiles.service.ts#L7). Được gọi từ [PUT /users/me/training-profile](../../../server/src/modules/trainingProfiles/trainingProfiles.routes.ts).
 
 ### [trainingProfiles.validation.ts](../../../server/src/modules/trainingProfiles/trainingProfiles.validation.ts)
 

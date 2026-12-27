@@ -1,11 +1,4 @@
-// Nest owns all API routes; Express supplies the HTTP adapter and shared middleware.
-import "reflect-metadata";
-import { NestFactory } from "@nestjs/core";
-import { VERSION_NEUTRAL, VersioningType } from "@nestjs/common";
-import { setupOpenApi } from "./common/openapi";
-import { ExpressAdapter } from "@nestjs/platform-express";
-import { AppModule } from "./app.module";
-import { ApiExceptionFilter } from "./common/api-exception.filter";
+import { mountRoutes } from "./routes";
 import express, { type Request } from "express";
 import helmet from "helmet";
 import compression from "compression";
@@ -29,7 +22,7 @@ function resolveCorsOrigin(origin: string | undefined, callback: (error: Error |
   callback(new AppError(codes.FORBIDDEN, "Origin is not allowed by CORS", 403));
 }
 
-export async function createApp() {
+export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.use(requestId);
@@ -44,17 +37,10 @@ export async function createApp() {
     }),
   );
   app.use("/api", apiRateLimiter);
-  app.use(errorHandler);
-  const nest = await NestFactory.create(AppModule, new ExpressAdapter(app), {
-    bodyParser: false,
-    logger: false,
-    abortOnError: false,
+  mountRoutes(app);
+  app.use((req, _res, next) => {
+    next(new AppError(codes.NOT_FOUND, `Route not found: ${req.method} ${req.originalUrl}`, 404));
   });
-  nest.setGlobalPrefix("api");
-  nest.enableVersioning({ type: VersioningType.URI, defaultVersion: [VERSION_NEUTRAL, "1"] });
-  nest.useGlobalFilters(new ApiExceptionFilter());
-  setupOpenApi(nest);
-  await nest.init();
-  app.locals.nest = nest;
+  app.use(errorHandler);
   return app;
 }

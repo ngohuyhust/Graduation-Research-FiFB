@@ -1,20 +1,10 @@
 const request = require("supertest");
 
-jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository", () => {
-  const actual = jest.requireActual("../src/modules/emailDeliveries/emailDeliveries.repository");
-  const sendEmail = jest.fn();
-  class EmailDeliveriesRepository extends actual.EmailDeliveriesRepository {
-    sendEmail(...args) {
-      return sendEmail(...args);
-    }
-  }
-  return { ...actual, EmailDeliveriesRepository, sendEmail };
-});
+jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository");
 const { createApp } = require("../src/app");
-const { AuthService } = require("../src/modules/auth/auth.service");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const users = UsersRepository.prototype;
+const service = require("../src/modules/auth/auth.service");
+import { signAccessToken } from "../src/modules/auth/jwt.service";
+const users = require("../src/modules/users/users.repository");
 const { authRateLimiter } = require("../src/middlewares/rateLimiters");
 const { env } = require("../src/config/env");
 const { AppError } = require("../src/utils/errors/AppError");
@@ -32,15 +22,10 @@ const expiry = new Date(Date.now() + 86400000);
 const tokens = { accessToken: "access-value", refreshToken: "refresh-value", expiresAt: expiry };
 const registration = { email: user.email, password: "password123", phone: "0900000000", gender: "male" };
 
-describe("Nest auth HTTP contract", () => {
+describe("Auth HTTP contract", () => {
   let app;
-  let service;
-  beforeAll(async () => {
-    app = await createApp();
-    service = app.locals.nest.get(AuthService);
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");
@@ -68,8 +53,7 @@ describe("Nest auth HTTP contract", () => {
     jest.restoreAllMocks();
   });
 
-  test("register uses Nest service, returns 201 and hides credentials", async () => {
-    expect(service).toBeInstanceOf(AuthService);
+  test("register returns 201 and hides credentials", async () => {
     const response = await request(app).post("/api/auth/register").send(registration).expect(201);
     expect(service.register).toHaveBeenCalledWith({ ...registration, role: "user" });
     expect(response.body).toMatchObject({

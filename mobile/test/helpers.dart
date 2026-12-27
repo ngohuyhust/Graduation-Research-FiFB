@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:ui';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:fifb/auth/auth_controller.dart';
 import 'package:fifb/auth/auth_repository.dart';
 import 'package:fifb/auth/token_store.dart';
@@ -57,3 +59,19 @@ AuthController createAuth(
     isWeb: isWeb,
   ),
 );
+
+void responsiveTestWidgets(String description, WidgetTesterCallback callback) {
+  for (final size in [
+    const Size(320, 640),
+    const Size(800, 900),
+    const Size(1280, 800),
+  ]) {
+    testWidgets('$description at ${size.width.toInt()}px', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await callback(tester);
+    });
+  }
+}

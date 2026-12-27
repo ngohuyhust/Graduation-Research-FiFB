@@ -1,24 +1,24 @@
+import { selectResult } from "./database.fixtures";
+import { db } from "../src/db/database";
 const request = require("supertest");
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const { DatabaseService } = require("../src/db/database.service");
-const { AuditRepository } = require("../src/modules/audit/audit.repository");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+const users = require("../src/modules/users/users.repository");
+import * as repository from "../src/modules/audit/audit.repository";
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const id = "d44b9038-7685-40c5-bb65-c075584c83ac";
-describe("Nest audit module behind admin endpoints", () => {
+describe("audit behind admin endpoints", () => {
   let app, actor, query;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     actor = { id, role: "admin", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
-    query = jest.spyOn(app.locals.nest.get(DatabaseService), "query").mockImplementation(async (sql) => ({
-      rows: String(sql).includes("count(*)") ? [{ total: 1 }] : [{ id, action: "trainer.verify" }],
-    }));
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
+    query = jest
+      .spyOn(db, "query")
+      .mockImplementation(async (sql) =>
+        selectResult(String(sql).includes("count(*)") ? [{ total: 1 }] : [{ id, action: "trainer.verify" }]),
+      );
   });
   afterEach(() => jest.restoreAllMocks());
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
@@ -44,7 +44,7 @@ describe("Nest audit module behind admin endpoints", () => {
   });
   test("audit insertion preserves caller transaction and metadata", async () => {
     const client = { query: jest.fn() };
-    await app.locals.nest.get(AuditRepository).createAudit(client, {
+    await repository.createAudit(client, {
       actorId: id,
       action: "user.locked",
       entityType: "user",

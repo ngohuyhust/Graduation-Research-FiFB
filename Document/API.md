@@ -7,8 +7,9 @@ Base URL for Flutter: `/api/v1`. Legacy `/api` remains available for React durin
 Swagger UI: `/api/docs`. Machine-readable OpenAPI: `/api/openapi.json`.
 Tables with relative paths support both prefixes unless marked **v1 only**. Native auth, training profiles, recommendations and adaptive session routes use only `/api/v1`. The OpenAPI document lists the v1 paths.
 Both prefixes share validation, access control, envelopes and authentication rate limits.
-Unknown versions return 404. OpenAPI request schemas come from runtime Zod validators;
-endpoint-specific response data schemas remain untyped.
+Express 4 mounts shared and v1-only routes in [routes.ts](../server/src/routes.ts). Unknown versions return 404.
+Zod validates requests at runtime. Swagger UI serves the static [OpenAPI document](../server/openapi.json).
+Update it when changing the contract. Endpoint-specific response data schemas remain untyped.
 
 The backend is the authority for authentication, authorization, validation, business rules, notifications, audit logs, and database writes. Flutter and React both call the backend. Protected APIs derive identity from the access token and never trust frontend-sent `user_id`.
 
@@ -56,10 +57,10 @@ Authorization: Bearer <accessToken>
 
 ## Roles
 
-- Guest: browse active exercises and public trainer/review data.
-- User: profile, favorites, workout plans, trainer connection requests, trainer reviews after connection.
-- Trainer: user capabilities plus trainer profile, certificates, incoming requests, and exercise submissions.
-- Admin: user management, exercise moderation, certificate moderation, audit logs.
+- Guest: browse active exercises.
+- User: profile, favorites, workout plans, workout sessions and recommendations.
+- Trainer: existing accounts keep favorites, workout plans, workout sessions and exercise submissions. Recommendations are User-only.
+- Admin: user management, exercise moderation, audit logs.
 
 ## Standard Response
 
@@ -140,27 +141,6 @@ Verify email body:
 | GET    | `/users/:id`        | Admin         | Get one user.                                                             |
 | PATCH  | `/users/:id/status` | Admin         | Set `active`, `locked`, `disabled`, or `pending_verification`; writes audit log and notification. |
 
-## Trainers
-
-| Method | URL                         | Role    | Description                                                  |
-| ------ | --------------------------- | ------- | ------------------------------------------------------------ |
-| GET    | `/trainers`                 | Guest   | List active trainers; filters: `specialization`, `verified`. |
-| GET    | `/trainers/:id`             | Guest   | Get public trainer profile.                                  |
-| PUT    | `/trainers/me/profile`      | Trainer | Create/update own trainer profile.                           |
-| POST   | `/trainers/me/certificates` | Trainer | Submit certificate metadata.                                 |
-| GET    | `/trainers/me/certificates` | Trainer | List own certificates.                                       |
-
-## Trainer Connections
-
-| Method | URL                                        | Role          | Description                                                    |
-| ------ | ------------------------------------------ | ------------- | -------------------------------------------------------------- |
-| POST   | `/trainer-connection-requests`             | Authenticated | Send connection request to trainer.                            |
-| GET    | `/trainer-connection-requests`             | Authenticated | List own outgoing or incoming requests.                        |
-| GET    | `/trainer-connection-requests/connections` | Authenticated | List own current/historical connections.                       |
-| PATCH  | `/trainer-connection-requests/:id/cancel`  | Request owner | Cancel pending request.                                        |
-| PATCH  | `/trainer-connection-requests/:id/approve` | Trainer       | Approve pending request and create `user_trainer_connections`. |
-| PATCH  | `/trainer-connection-requests/:id/reject`  | Trainer       | Reject pending request with `rejectReason`.                    |
-
 ## Exercises
 
 | Method | URL                               | Role  | Description                            |
@@ -210,15 +190,6 @@ Both mutations accept `bodyParts`, `equipments`, or `muscles` and a UUID. They r
 
 Item order is returned by `day_number`, then `sort_order`.
 
-## Reviews
-
-| Method | URL                     | Role         | Description                                  |
-| ------ | ----------------------- | ------------ | -------------------------------------------- |
-| POST   | `/trainers/:id/reviews` | Authenticated | Create/update own review after an active connection as the trainee. |
-| GET    | `/trainers/:id/reviews` | Guest        | List visible trainer reviews.                |
-
-Rating must be 1 to 5.
-
 ## Notifications
 
 | Method | URL                       | Role          | Description                      |
@@ -235,8 +206,6 @@ Notifications are scoped to the recipient. Marking all as read returns HTTP 204.
 | ------ | --------------------------------- | ----- | ------------------------------------------------------------ |
 | GET    | `/admin/users`                    | Admin | List users.                                                  |
 | PATCH  | `/admin/users/:id/status`         | Admin | Lock/unlock/disable user.                                    |
-| GET    | `/admin/certificates`             | Admin | List certificates.                                           |
-| PATCH  | `/admin/certificates/:id/review`  | Admin | Approve/reject certificate.                                  |
 | GET    | `/admin/exercises`                | Admin | List exercises.                                              |
 | PATCH  | `/admin/exercises/:id/review`     | Admin | Approve/reject exercise.                                     |
 | PATCH  | `/admin/exercises/:id/deactivate` | Admin | Deactivate exercise.                                         |
@@ -391,23 +360,12 @@ These routes require an active, verified User account. Apply Flyway migrations t
 
 Substitution requests require UUIDs `slotId` (the snapshot item) and `expectedExerciseId`, plus `reason` (equipment_busy, at_home, short_on_time, disliked or too_hard). Optional fields are `equipmentIds` (up to 100 UUIDs) and `remainingMinutes` (integer, 1–180). The path `:id` in the adaptive workout routes identifies the session. The run ID belongs in the accept body.
 
-## Trainer–user chat and Socket.IO
+## Socket.IO notifications
 
-| Method | URL | Role | Result in data |
-| --- | --- | --- | --- |
-| GET | `/chat/unread` | User/Trainer | `{ items }` containing unread counts by connection. |
-| GET | `/chat/:connectionId/messages` | Active connection member | Paginated messages; default page 1, limit 50, maximum limit 100. |
-| POST | `/chat/:connectionId/messages` | Active connection member | Body `{ content, messageType? }`; trimmed content 1–5000 characters, type text (default) or image. Returns `{ message }`. |
-| PATCH | `/chat/:connectionId/read` | Active connection member | Mark incoming messages read. Returns `{ updated }` with the affected count. |
+When Socket.IO is enabled, connect to the backend origin with an access token in `auth.token` at handshake. The server checks the account and joins its private user room.
 
-When Socket.IO is enabled, connect to the backend origin with an access token in `auth.token` at handshake. The server checks the account and joins its private user room. Use the UUID of an **active connection** for chat.
-
-| Direction | Event | Payload or behavior |
+| Direction | Event | Payload |
 | --- | --- | --- |
-| Client → server | `chat:join` | `{ connectionId }`; checks membership before joining the chat room. |
-| Client → server | `chat:send` | `{ connectionId, content, messageType? }`; persists through the same service as REST. |
-| Client → server | `chat:typing`, `chat:read` | Typing sends `{ connectionId, typing: boolean }`; read sends `{ connectionId }`. |
-| Server → room | `chat:receive`, `chat:typing`, `chat:read` | Saved message, typing state of the other participant, or read update. |
 | Server → user | `notification:new`, `notification:count` | Notification record or numeric unread count. |
 
-Chat commands accept an optional acknowledgement callback with `{ ok: true, data }` or `{ ok: false, error }`. Read persisted messages or notifications through REST after reconnecting.
+Read persisted notifications through REST after reconnecting.

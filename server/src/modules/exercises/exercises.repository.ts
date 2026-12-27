@@ -1,11 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import { DatabaseService } from "../../db/database.service";
-import type { QueryExecutor } from "../../db/database.service";
-import type { Actor } from "../../common/auth.guard";
+import { db, type QueryExecutor } from "../../db/database";
+import type { Actor } from "../../middlewares/auth";
 import type { ExercisePayload, ExerciseUpdate, ExerciseQuery } from "./exercises.validation";
 import type { ExerciseRow } from "./exercises.types";
 
-export function pageOffset({ page, limit }: ExerciseQuery) {
+function pageOffset({ page, limit }: ExerciseQuery) {
   return (page - 1) * limit;
 }
 
@@ -65,138 +63,140 @@ export function addTaxonomyFilter(
   clauses.push(`${sql})`);
 }
 
-@Injectable()
-export class ExercisesRepository {
-  constructor(private readonly db: DatabaseService) {}
-
-  async list(filters: ExerciseQuery, admin = false) {
-    const values: unknown[] = [];
-    const clauses = [
-      admin && filters.status ? "e.status = $" + values.push(filters.status) : admin ? "1=1" : "e.status = 'active'",
-    ];
-    if (filters.keyword) {
-      values.push(`%${filters.keyword}%`);
-      clauses.push(`e.name ILIKE $${values.length}`);
-    }
-    if (filters.bodyPart)
-      addTaxonomyFilter(
-        values,
-        clauses,
-        filters,
-        "exercise_body_parts",
-        { table: "body_parts", fk: "body_part_id" },
-        "bodyPart",
-      );
-    if (filters.equipment)
-      addTaxonomyFilter(
-        values,
-        clauses,
-        filters,
-        "exercise_equipments",
-        { table: "equipments", fk: "equipment_id" },
-        "equipment",
-      );
-    if (filters.targetMuscle)
-      addTaxonomyFilter(
-        values,
-        clauses,
-        filters,
-        "exercise_muscles",
-        { table: "muscles", fk: "muscle_id" },
-        "targetMuscle",
-        "target",
-      );
-    if (filters.secondaryMuscle)
-      addTaxonomyFilter(
-        values,
-        clauses,
-        filters,
-        "exercise_muscles",
-        { table: "muscles", fk: "muscle_id" },
-        "secondaryMuscle",
-        "secondary",
-      );
-
-    const where = clauses.join(" AND ");
-    const count = await this.db.query<{ total: number }>(
-      `SELECT count(*)::int AS total FROM exercises e WHERE ${where}`,
+export async function list(filters: ExerciseQuery, admin = false) {
+  const values: unknown[] = [];
+  const clauses = [
+    admin && filters.status ? "e.status = $" + values.push(filters.status) : admin ? "1=1" : "e.status = 'active'",
+  ];
+  if (filters.keyword) {
+    values.push(`%${filters.keyword}%`);
+    clauses.push(`e.name ILIKE $${values.length}`);
+  }
+  if (filters.bodyPart)
+    addTaxonomyFilter(
       values,
+      clauses,
+      filters,
+      "exercise_body_parts",
+      { table: "body_parts", fk: "body_part_id" },
+      "bodyPart",
     );
-    const result = await this.db.query<ExerciseRow>(
-      `SELECT ${exerciseLibrarySelect("e")}
+  if (filters.equipment)
+    addTaxonomyFilter(
+      values,
+      clauses,
+      filters,
+      "exercise_equipments",
+      { table: "equipments", fk: "equipment_id" },
+      "equipment",
+    );
+  if (filters.targetMuscle)
+    addTaxonomyFilter(
+      values,
+      clauses,
+      filters,
+      "exercise_muscles",
+      { table: "muscles", fk: "muscle_id" },
+      "targetMuscle",
+      "target",
+    );
+  if (filters.secondaryMuscle)
+    addTaxonomyFilter(
+      values,
+      clauses,
+      filters,
+      "exercise_muscles",
+      { table: "muscles", fk: "muscle_id" },
+      "secondaryMuscle",
+      "secondary",
+    );
+
+  const where = clauses.join(" AND ");
+  const count = await db.query<{ total: number }>(
+    `SELECT count(*)::int AS total FROM exercises e WHERE ${where}`,
+    values,
+  );
+  const result = await db.query<ExerciseRow>(
+    `SELECT ${exerciseLibrarySelect("e")}
        FROM exercises e
        WHERE ${where}
        ORDER BY e.name ASC, e.id ASC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
-      [...values, filters.limit, pageOffset(filters)],
-    );
-    return { rows: result.rows.map(camelExercise), total: count.rows[0].total };
-  }
+    [...values, filters.limit, pageOffset(filters)],
+  );
+  return { rows: result.rows.map(camelExercise), total: count.rows[0].total };
+}
 
-  async findActiveById(id: string) {
-    const result = await this.db.query<ExerciseRow>(
-      `SELECT ${exerciseLibrarySelect("e")} FROM exercises e WHERE e.id = $1 AND e.status = 'active'`,
-      [id],
-    );
-    return camelExercise(result.rows[0]);
-  }
+export async function findActiveById(id: string) {
+  const result = await db.query<ExerciseRow>(
+    `SELECT ${exerciseLibrarySelect("e")} FROM exercises e WHERE e.id = $1 AND e.status = 'active'`,
+    [id],
+  );
+  return camelExercise(result.rows[0]);
+}
 
-  async findById(client: QueryExecutor, id: string) {
-    const result = await client.query<ExerciseRow>("SELECT * FROM exercises WHERE id = $1", [id]);
-    return result.rows[0] || null;
-  }
+export async function findById(client: QueryExecutor, id: string) {
+  const result = await client.query<ExerciseRow>("SELECT * FROM exercises WHERE id = $1", [id]);
+  return result.rows[0] || null;
+}
 
-  async ensureActive(client: QueryExecutor, id: string) {
-    const result = await client.query<{ id: string }>("SELECT id FROM exercises WHERE id = $1 AND status = 'active'", [
-      id,
-    ]);
-    return Boolean(result.rows[0]);
-  }
+export async function ensureActive(client: QueryExecutor, id: string) {
+  const result = await client.query<{ id: string }>("SELECT id FROM exercises WHERE id = $1 AND status = 'active'", [
+    id,
+  ]);
+  return Boolean(result.rows[0]);
+}
 
-  async create(client: QueryExecutor, actor: Actor, payload: ExercisePayload, source: string) {
-    const status = source === "trainer_submission" ? "pending" : payload.status || "active";
-    const result = await client.query<ExerciseRow>(
-      `INSERT INTO exercises (external_id, source, name, gif_url, instructions, status, created_by, raw_data)
+export async function create(client: QueryExecutor, actor: Actor, payload: ExercisePayload, source: string) {
+  const status = source === "trainer_submission" ? "pending" : payload.status || "active";
+  const result = await client.query<ExerciseRow>(
+    `INSERT INTO exercises (external_id, source, name, gif_url, instructions, status, created_by, raw_data)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [
-        payload.externalId || null,
-        source,
-        payload.name,
-        payload.gifUrl || null,
-        JSON.stringify(payload.instructions || []),
-        status,
-        actor.userId,
-        payload.rawData || { submittedVia: "api" },
-      ],
-    );
-    return result.rows[0];
-  }
+    [
+      payload.externalId || null,
+      source,
+      payload.name,
+      payload.gifUrl || null,
+      JSON.stringify(payload.instructions || []),
+      status,
+      actor.userId,
+      payload.rawData || { submittedVia: "api" },
+    ],
+  );
+  return result.rows[0];
+}
 
-  async update(client: QueryExecutor, id: string, payload: ExerciseUpdate) {
-    const result = await client.query<ExerciseRow>(
-      `UPDATE exercises
+export async function update(client: QueryExecutor, id: string, payload: ExerciseUpdate) {
+  const result = await client.query<ExerciseRow>(
+    `UPDATE exercises
        SET external_id = COALESCE($2, external_id), name = COALESCE($3, name), gif_url = COALESCE($4, gif_url),
            instructions = COALESCE($5, instructions),
            status = COALESCE($6, status),
            raw_data = COALESCE($7, raw_data),
            updated_at = now()
        WHERE id = $1 RETURNING *`,
-      [
-        id,
-        payload.externalId,
-        payload.name,
-        payload.gifUrl,
-        payload.instructions ? JSON.stringify(payload.instructions) : null,
-        payload.status,
-        payload.rawData || null,
-      ],
-    );
-    return result.rows[0] || null;
-  }
+    [
+      id,
+      payload.externalId,
+      payload.name,
+      payload.gifUrl,
+      payload.instructions ? JSON.stringify(payload.instructions) : null,
+      payload.status,
+      payload.rawData || null,
+    ],
+  );
+  return result.rows[0] || null;
+}
 
-  async setReviewStatus(client: QueryExecutor, id: string, actor: Actor, status: string, rejectionReason?: string) {
-    const result = await client.query<ExerciseRow>(
-      `UPDATE exercises
+export async function setReviewStatus(
+  client: QueryExecutor,
+  id: string,
+  actor: Actor,
+  status: string,
+  rejectionReason?: string,
+) {
+  const result = await client.query<ExerciseRow>(
+    `UPDATE exercises
        SET status = $2,
            reviewed_by = $3,
            reviewed_at = now(),
@@ -204,28 +204,27 @@ export class ExercisesRepository {
            updated_at = now()
        WHERE id = $1
        RETURNING *`,
-      [id, status, actor.userId, rejectionReason || null],
-    );
-    return result.rows[0] || null;
-  }
+    [id, status, actor.userId, rejectionReason || null],
+  );
+  return result.rows[0] || null;
+}
 
-  async replaceMappings(client: QueryExecutor, exerciseId: string, payload: ExerciseUpdate) {
-    await client.query("DELETE FROM exercise_body_parts WHERE exercise_id = $1", [exerciseId]);
-    await client.query("DELETE FROM exercise_equipments WHERE exercise_id = $1", [exerciseId]);
-    await client.query("DELETE FROM exercise_muscles WHERE exercise_id = $1", [exerciseId]);
-    for (const id of payload.bodyPartIds || [])
-      await client.query("INSERT INTO exercise_body_parts VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
-    for (const id of payload.equipmentIds || [])
-      await client.query("INSERT INTO exercise_equipments VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
-    for (const id of payload.targetMuscleIds || [])
-      await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'target') ON CONFLICT DO NOTHING", [
-        exerciseId,
-        id,
-      ]);
-    for (const id of payload.secondaryMuscleIds || [])
-      await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'secondary') ON CONFLICT DO NOTHING", [
-        exerciseId,
-        id,
-      ]);
-  }
+export async function replaceMappings(client: QueryExecutor, exerciseId: string, payload: ExerciseUpdate) {
+  await client.query("DELETE FROM exercise_body_parts WHERE exercise_id = $1", [exerciseId]);
+  await client.query("DELETE FROM exercise_equipments WHERE exercise_id = $1", [exerciseId]);
+  await client.query("DELETE FROM exercise_muscles WHERE exercise_id = $1", [exerciseId]);
+  for (const id of payload.bodyPartIds || [])
+    await client.query("INSERT INTO exercise_body_parts VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
+  for (const id of payload.equipmentIds || [])
+    await client.query("INSERT INTO exercise_equipments VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
+  for (const id of payload.targetMuscleIds || [])
+    await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'target') ON CONFLICT DO NOTHING", [
+      exerciseId,
+      id,
+    ]);
+  for (const id of payload.secondaryMuscleIds || [])
+    await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'secondary') ON CONFLICT DO NOTHING", [
+      exerciseId,
+      id,
+    ]);
 }

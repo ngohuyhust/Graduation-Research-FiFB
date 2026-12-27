@@ -13,7 +13,7 @@ Nền tảng triển khai:
 
 - iOS là nền tảng mobile chính. Phát triển trên Mac và chạy ứng dụng trên iPhone.
 - Flutter Web cung cấp giao diện màn hình lớn.
-- Tái sử dụng NestJS, PostgreSQL và Redis hiện có; Socket.IO không phải thành phần bắt buộc khi không triển khai chat.
+- Backend dùng Express 4 với TypeScript, PostgreSQL và Redis. Socket.IO phát thông báo.
 
 Người tập có thể hoàn thành 100% hành trình trên mobile. Web chỉ là một lựa chọn bổ sung, không phải điều kiện bắt buộc.
 
@@ -31,7 +31,7 @@ Flutter Application
         └── Flutter Web
                 │
                 ▼
-        NestJS REST API
+        Express REST API
         ├── Authentication
         ├── Exercises
         ├── Workout Plans
@@ -45,7 +45,7 @@ Flutter Application
  PostgreSQL   Redis
 ```
 
-React web hiện tại được giữ trong giai đoạn chuyển đổi để kiểm tra API. Khi Flutter Web đạt đủ chức năng thì có thể ngừng sử dụng React.
+Flutter dùng `/api/v1` trên iOS và web. Server giữ các route dùng chung ở `/api` cho giai đoạn chuyển đổi. Nghiệm thu tập trung vào Flutter.
 
 ## 3. Các trụ cột sản phẩm
 
@@ -637,6 +637,8 @@ Wearable, theo dõi giấc ngủ tự động, dinh dưỡng và mô hình ướ
 Tham khảo giới hạn khi diễn đạt cảm nhận và hồi phục: [Cleveland Clinic — Delayed Onset Muscle Soreness](https://my.clevelandclinic.org/health/symptoms/delayed-onset-muscle-soreness).
 
 ## 17. Implementation checkpoint — 2026-10-26
+
+**Cập nhật backend ngày 26/12/2026.** Express 4 và TypeScript đã phục vụ toàn bộ 72 route. OpenAPI là file JSON tĩnh. Flyway V1–V8 và 14 kịch bản integration đã chạy thành công trên PostgreSQL và Redis cô lập. Bảng bên dưới ghi lại mốc tháng 10.
 
 This checkpoint records repository evidence, not completion of the entire MVP.
 The review covered the Flutter source/tests, backend module and migration inventory,

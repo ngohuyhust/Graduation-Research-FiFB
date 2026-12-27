@@ -1,3 +1,22 @@
+## Báo cáo ngày 12/12/2026
+
+- Tuần 16: bổ sung kiểm thử E2E trên Flutter Web cho hai vai trò, chạy với NestJS, PostgreSQL đã migrate và Redis trong môi trường CI dùng một lần. User đăng nhập, onboarding, nhận plan, mở Today Workout, ghi set, tạm dừng/mở lại buổi, đánh giá và xác nhận gợi ý tăng tạ. Admin duyệt bài tập, kiểm tra audit và khóa/mở khóa tài khoản thử.
+- E2E phát hiện danh sách tài khoản có thể đổi thứ tự sau khi khóa người dùng, khiến nhóm nút đang mở chuyển sang dòng khác. Đã gắn trạng thái dòng với ID tài khoản và thêm ID vào thứ tự phân trang khi trùng thời điểm tạo.
+- Chưa có người tham gia để đo thời gian thao tác, thu SUS và phỏng vấn. Chủ dự án sẽ tự chạy Xcode sau; chưa triển khai demo.
+
+## Báo cáo ngày 11/12/2026
+
+- Tuần 15: kiểm thử giao diện Flutter ở chiều rộng 320, 800 và 1280 px. Với User, kiểm tra đăng nhập, hồ sơ, onboarding, Explore, kế hoạch, Today Workout, ghi buổi tập, thay bài và phản hồi. Với Admin, kiểm tra dashboard, tài khoản, audit, duyệt bài tập, taxonomy và template.
+- Sửa hai lỗi tràn ngang trên màn hình 320 px ở nhãn xác minh email và ô chọn sở thích bài tập. Toàn bộ 79 widget/unit test đạt, `flutter analyze` không báo lỗi. Các bài kiểm thử giao diện dùng API mô phỏng.
+
+## Báo cáo bổ sung từ 20/11 đến 10/12/2026
+
+- Hoàn tất tích hợp Spec Kit; bổ sung hướng dẫn dự án, chạy ứng dụng trên iOS, sơ đồ luồng nghiệp vụ và tài liệu hợp đồng API cho React/Flutter.
+- Viết script lọc GIF bài tập, chuyển sang WebP và chuyển media lên Cloudflare R2; bổ sung test cho bộ lọc và quy trình di chuyển.
+- Tuần 14: Admin có thể xem phiên bản rule, kiểm tra lịch và các nhóm chuyển động, duyệt hoặc thu hồi template. Backend lưu quyết định vào audit trong cùng giao dịch và xử lý yêu cầu lặp.
+- Hoàn thiện dashboard Admin, duyệt hoặc từ chối bài tập, thêm/đổi tên/xóa taxonomy, khóa/mở khóa/vô hiệu hóa tài khoản và tra cứu audit phân trang. Backend chặn xóa taxonomy đang được dùng.
+- Khôi phục bước kiểm tra Prettier của server. CI tuần 14 đạt cả sáu job, bao gồm kiểm thử PostgreSQL/Redis, build Flutter Web và APK debug.
+
 ## Báo cáo ngày 19/11/2026
 
 - Chọn iOS làm nền tảng mobile chính để phát triển trên Mac và chạy trên iPhone; Flutter Web tiếp tục phục vụ màn hình lớn.

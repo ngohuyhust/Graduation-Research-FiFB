@@ -1,10 +1,10 @@
-import { WorkoutSessionsRepository } from "../src/modules/workoutSessions/workoutSessions.repository";
-import { DatabaseService } from "../src/db/database.service";
+import { mockClient } from "./database.fixtures";
+import { db } from "../src/db/database";
+import * as repo from "../src/modules/workoutSessions/workoutSessions.repository";
 
 describe("durable session repository", () => {
   const query = jest.fn();
-  const db = { withTransaction: (fn) => fn({ query }), query } as unknown as DatabaseService;
-  const repo = new WorkoutSessionsRepository(db);
+  jest.spyOn(db, "withTransaction").mockImplementation((fn) => fn(mockClient(query)));
   beforeEach(() => query.mockReset());
   test("session replay returns the existing row without writing or re-reading a changed plan", async () => {
     query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ id: "session", same_request: true }] });
@@ -21,7 +21,8 @@ describe("durable session repository", () => {
   test("reuse with a different session payload conflicts", async () => {
     query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ same_request: false }] });
     await expect(repo.create("owner", { title: "Other", clientOperationId: "operation" })).rejects.toMatchObject({
-      status: 409,
+      statusCode: 409,
+      code: "CONFLICT",
     });
   });
   test("creation snapshots only the selected owned plan day", async () => {
@@ -33,6 +34,15 @@ describe("durable session repository", () => {
     expect(query.mock.calls[0][0]).toContain("owner_id = $2");
     expect(query.mock.calls[1][1]).toEqual(["plan", 2]);
     expect(JSON.parse(query.mock.calls[2][1][6])).toEqual([{ exercise_id: "exercise", day_number: 2 }]);
+  });
+  test("retrying a saved set returns the original without inserting twice", async () => {
+    const payload = { exerciseId: "exercise", setNumber: 1, actualReps: 8, clientOperationId: "operation" };
+    for (const rows of [[{}], [], [{ id: "exercise" }], [{ id: "set" }], [{}], [{ id: "set", same_request: true }]]) {
+      query.mockResolvedValueOnce({ rows });
+    }
+    await expect(repo.addLog("owner", "session", payload)).resolves.toMatchObject({ id: "set" });
+    await expect(repo.addLog("owner", "session", payload)).resolves.toMatchObject({ id: "set" });
+    expect(query.mock.calls.filter(([sql]) => sql.includes("INSERT INTO session_exercise_logs"))).toHaveLength(1);
   });
   test("replaying a deleted set after completion cannot resurrect it", async () => {
     query

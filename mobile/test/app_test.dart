@@ -7,47 +7,49 @@ import 'package:http/http.dart' as http;
 import 'helpers.dart';
 
 void main() {
-  testWidgets('login validates input, signs in, opens profile and signs out', (
-    tester,
-  ) async {
-    var logins = 0;
-    final auth = createAuth((request) async {
-      if (request.url.path.endsWith('/login')) {
-        logins++;
-        return ok(tokenData());
-      }
-      if (request.url.path.endsWith('/logout')) return http.Response('', 204);
-      if (request.url.path.endsWith('/workout-plans/today')) {
-        return ok({'items': []});
-      }
-      return ok(userData());
-    });
-    await auth.restore();
-    await tester.pumpWidget(FiFBApp(auth: auth));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.text('Enter a valid email address.'), findsOneWidget);
-    expect(logins, 0);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Email'),
-      'member@example.com',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Password'),
-      'password123',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome, Test Member'), findsOneWidget);
-    await tester.ensureVisible(find.text('View your profile'));
-    await tester.tap(find.text('View your profile'));
-    await tester.pumpAndSettle();
-    expect(find.text('member@example.com'), findsOneWidget);
-    await tester.tap(find.text('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
-  });
+  responsiveTestWidgets(
+    'login validates input, signs in, opens profile and signs out',
+    (tester) async {
+      var logins = 0;
+      final auth = createAuth((request) async {
+        if (request.url.path.endsWith('/login')) {
+          logins++;
+          return ok(tokenData());
+        }
+        if (request.url.path.endsWith('/logout')) return http.Response('', 204);
+        if (request.url.path.endsWith('/workout-plans/today')) {
+          return ok({'items': []});
+        }
+        return ok(userData());
+      });
+      await auth.restore();
+      await tester.pumpWidget(FiFBApp(auth: auth));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      expect(logins, 0);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'),
+        'member@example.com',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'password123',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome, Test Member'), findsOneWidget);
+      await tester.ensureVisible(find.text('View your profile'));
+      await tester.tap(find.text('View your profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('member@example.com'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sign out'));
+      await tester.tap(find.text('Sign out'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+    },
+  );
 
   for (final role in ['user', 'admin']) {
     testWidgets('$role cannot enter the other role shell through a deep link', (

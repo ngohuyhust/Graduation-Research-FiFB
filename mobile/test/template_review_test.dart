@@ -5,7 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  for (final size in [const Size(320, 640), const Size(1280, 800)]) {
+  for (final size in [
+    const Size(320, 640),
+    const Size(800, 900),
+    const Size(1280, 800),
+  ]) {
     testWidgets('Admin reviews a program template at $size', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;

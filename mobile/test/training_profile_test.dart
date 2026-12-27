@@ -31,77 +31,74 @@ Future<void> choose(WidgetTester tester, String label, String value) async {
 }
 
 void main() {
-  testWidgets('onboarding validates each step and persists real selections', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    Map<String, dynamic>? payload;
-    final auth = createAuth((request) async {
-      if (request.method == 'PUT') {
-        payload = jsonDecode(request.body);
-        return ok({'profile': payload});
-      }
-      if (request.url.path.endsWith('training-profile')) {
-        return ok({'profile': null});
-      }
-      if (request.url.path.endsWith('equipments')) {
+  responsiveTestWidgets(
+    'onboarding validates each step and persists real selections',
+    (tester) async {
+      Map<String, dynamic>? payload;
+      final auth = createAuth((request) async {
+        if (request.method == 'PUT') {
+          payload = jsonDecode(request.body);
+          return ok({'profile': payload});
+        }
+        if (request.url.path.endsWith('training-profile')) {
+          return ok({'profile': null});
+        }
+        if (request.url.path.endsWith('equipments')) {
+          return ok({
+            'items': [
+              {'id': 'equipment-1', 'name': 'Dumbbell'},
+            ],
+          });
+        }
+        if (request.url.path.endsWith('muscles')) {
+          return ok({
+            'items': [
+              {'id': 'muscle-1', 'name': 'Chest'},
+            ],
+          });
+        }
         return ok({
           'items': [
-            {'id': 'equipment-1', 'name': 'Dumbbell'},
+            {'id': 'exercise-1', 'name': 'Push up'},
           ],
         });
-      }
-      if (request.url.path.endsWith('muscles')) {
-        return ok({
-          'items': [
-            {'id': 'muscle-1', 'name': 'Chest'},
-          ],
-        });
-      }
-      return ok({
-        'items': [
-          {'id': 'exercise-1', 'name': 'Push up'},
-        ],
       });
-    });
-    await tester.pumpWidget(
-      MaterialApp(home: TrainingProfilePage(repository: auth.repository)),
-    );
-    await tester.pumpAndSettle();
-    await press(tester, 'Continue');
-    expect(find.text('Choose Goal'), findsOneWidget);
-    expect(payload, isNull);
-    await choose(tester, 'Goal', 'Get stronger');
-    await choose(tester, 'Experience', 'Beginner');
-    await choose(tester, 'Days per week', '3');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Minutes per session (15–180)'),
-      '45',
-    );
-    await press(tester, 'Continue');
-    await choose(tester, 'Training location', 'Home');
-    await press(tester, 'Dumbbell');
-    await press(tester, 'Chest');
-    await press(tester, 'Continue');
-    await tester.enterText(
-      find.widgetWithText(
-        TextFormField,
-        'Limitations to keep in mind (optional)',
-      ),
-      'No jumping',
-    );
-    await press(tester, 'Search');
-    await press(tester, 'Push up');
-    await press(tester, 'Save profile');
-    expect(payload, {
-      ...savedProfile,
-      'priorityMuscleIds': ['muscle-1'],
-      'dislikedExerciseIds': ['exercise-1'],
-    });
-  });
+      await tester.pumpWidget(
+        MaterialApp(home: TrainingProfilePage(repository: auth.repository)),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, 'Continue');
+      expect(find.text('Choose Goal'), findsOneWidget);
+      expect(payload, isNull);
+      await choose(tester, 'Goal', 'Get stronger');
+      await choose(tester, 'Experience', 'Beginner');
+      await choose(tester, 'Days per week', '3');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Minutes per session (15–180)'),
+        '45',
+      );
+      await press(tester, 'Continue');
+      await choose(tester, 'Training location', 'Home');
+      await press(tester, 'Dumbbell');
+      await press(tester, 'Chest');
+      await press(tester, 'Continue');
+      await tester.enterText(
+        find.widgetWithText(
+          TextFormField,
+          'Limitations to keep in mind (optional)',
+        ),
+        'No jumping',
+      );
+      await press(tester, 'Search');
+      await press(tester, 'Push up');
+      await press(tester, 'Save profile');
+      expect(payload, {
+        ...savedProfile,
+        'priorityMuscleIds': ['muscle-1'],
+        'dislikedExerciseIds': ['exercise-1'],
+      });
+    },
+  );
 
   testWidgets('load failure retries and failed saves preserve edits', (
     tester,

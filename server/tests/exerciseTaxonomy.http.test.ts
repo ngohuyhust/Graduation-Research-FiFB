@@ -1,41 +1,13 @@
 const request = require("supertest");
 
-jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository", () => {
-  const actual = jest.requireActual("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
-  const list = jest.fn(),
-    create = jest.fn(),
-    change = jest.fn();
-  class ExerciseTaxonomyRepository extends actual.ExerciseTaxonomyRepository {
-    change(...args) {
-      return change(...args);
-    }
-    list(...args) {
-      return list(...args);
-    }
-    create(...args) {
-      return create(...args);
-    }
-  }
-  return { ...actual, ExerciseTaxonomyRepository, list, create, change };
-});
-jest.mock("../src/modules/auth/jwt.service", () => {
-  const actual = jest.requireActual("../src/modules/auth/jwt.service");
-  const verifyAccessToken = jest.fn();
-  class JwtService extends actual.JwtService {
-    verifyAccessToken(...args) {
-      return verifyAccessToken(...args);
-    }
-  }
-  return { ...actual, JwtService, verifyAccessToken };
-});
+jest.mock("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
+jest.mock("../src/modules/auth/jwt.service", () => ({ verifyAccessToken: jest.fn() }));
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 jest.mock("../src/utils/cache", () => ({ invalidateByPrefix: jest.fn() }));
 
 const { createApp } = require("../src/app");
-const { ExerciseTaxonomyService } = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.service");
 const repository = require("../src/modules/exerciseTaxonomy/exerciseTaxonomy.repository");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const users = UsersRepository.prototype;
+const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
 const { getRedisClient } = require("../src/redis/client");
 const { invalidateByPrefix } = require("../src/utils/cache");
@@ -53,13 +25,10 @@ function login(role = "admin", overrides = {}) {
   });
 }
 
-describe("Nest exercise taxonomy HTTP contract", () => {
+describe("Express exercise taxonomy HTTP contract", () => {
   let app;
-  beforeAll(async () => {
-    app = await createApp();
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     jest.spyOn(users, "findById");
@@ -69,9 +38,9 @@ describe("Nest exercise taxonomy HTTP contract", () => {
     repository.create.mockResolvedValue({ id: "item-id", name: "Chest" });
   });
 
-  test.each(kinds)("public %s list uses Nest service and preserves response", async (kind) => {
-    expect(app.locals.nest.get(ExerciseTaxonomyService)).toBeInstanceOf(ExerciseTaxonomyService);
+  test.each(kinds)("public %s list preserves response without Redis", async (kind) => {
     const response = await request(app).get(`/api/exercise-taxonomy/${kind}`).expect(200);
+    expect(response.headers["x-cache"]).toBeUndefined();
     expect(repository.list).toHaveBeenCalledWith(kind);
     expect(response.body).toEqual({
       success: true,
@@ -94,6 +63,20 @@ describe("Nest exercise taxonomy HTTP contract", () => {
       data: { item: { id: "item-id", name: "Chest" } },
       message: "Taxonomy item saved",
     });
+  });
+
+  test.each(["/api", "/api/v1"])("%s admin can remove an item and invalidate both caches", async (prefix) => {
+    login();
+    const item = { id: "110e8400-e29b-41d4-a716-446655440000", name: "Band" };
+    repository.change.mockResolvedValueOnce(item);
+    const response = await request(app)
+      .delete(prefix + "/exercise-taxonomy/equipments/" + item.id)
+      .set("Authorization", "Bearer token")
+      .expect(200);
+    expect(repository.change).toHaveBeenCalledWith("equipments", item.id, undefined);
+    expect(response.body).toEqual({ success: true, data: { item }, message: "Taxonomy item removed" });
+    expect(invalidateByPrefix).toHaveBeenCalledWith("taxonomy:");
+    expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
   });
 
   test.each(["/api", "/api/v1"])(

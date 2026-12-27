@@ -9,13 +9,12 @@ import {
 import { randomUUID } from "crypto";
 import request from "supertest";
 import type { Express } from "express";
-import type { INestApplication } from "@nestjs/common";
 import { createApp } from "../../src/app";
 import { pool, closePool, withTransaction } from "../../src/db/pool";
 import { closeRedis, getRedisClient } from "../../src/redis/client";
-import { AuthRepository } from "../../src/modules/auth/auth.repository";
-import { DatabaseService } from "../../src/db/database.service";
-import { JwtService } from "../../src/modules/auth/jwt.service";
+import * as repository from "../../src/modules/auth/auth.repository";
+import { db } from "../../src/db/database";
+import * as jwtService from "../../src/modules/auth/jwt.service";
 import { hash as hashPassword } from "bcryptjs";
 
 describe("migrated PostgreSQL and Redis backend", () => {
@@ -24,7 +23,6 @@ describe("migrated PostgreSQL and Redis backend", () => {
   const exerciseId = randomUUID();
   const hash = randomUUID();
   let app: Express;
-  let nest: INestApplication;
   let token: string;
   let otherToken: string;
 
@@ -44,19 +42,16 @@ describe("migrated PostgreSQL and Redis backend", () => {
       ],
     );
     await pool.query("INSERT INTO exercises (id, name) VALUES ($1, 'Integration exercise')", [exerciseId]);
-    app = await createApp();
-    nest = app.locals.nest;
-    const jwt = nest.get(JwtService);
-    token = jwt.signAccessToken({ id: userId, role: "user", status: "active" });
-    otherToken = jwt.signAccessToken({ id: otherId, role: "user", status: "active" });
+    app = createApp();
+    token = jwtService.signAccessToken({ id: userId, role: "user", status: "active" });
+    otherToken = jwtService.signAccessToken({ id: otherId, role: "user", status: "active" });
   });
 
   afterAll(async () => {
     try {
-      if (nest) {
-        await nest.get(AuthRepository).revokeUserSessions(nest.get(DatabaseService), userId);
+      if (typeof app !== "undefined") {
+        await repository.revokeUserSessions(db, userId);
         await (await getRedisClient())!.del(`stats:${userId}`);
-        await nest.close();
       }
       await pool.query("DELETE FROM workout_sessions WHERE user_id IN ($1, $2)", [userId, otherId]);
       await pool.query(
@@ -219,7 +214,7 @@ describe("migrated PostgreSQL and Redis backend", () => {
       "INSERT INTO app_users(id,email,password_hash,role,email_verified_at) VALUES($1,$2,'unused','admin',now())",
       [actor, actor + "@example.com"],
     );
-    const admin = nest.get(JwtService).signAccessToken({ id: actor, role: "admin", status: "active" });
+    const admin = jwtService.signAccessToken({ id: actor, role: "admin", status: "active" });
     const api = "/api/v1";
     const auth = { Authorization: "Bearer " + admin };
     try {
@@ -317,8 +312,6 @@ describe("migrated PostgreSQL and Redis backend", () => {
   });
 
   test("Redis auth sessions have a TTL, join real users, and can be revoked", async () => {
-    const repository = nest.get(AuthRepository);
-    const db = nest.get(DatabaseService);
     await repository.createSession(db, { userId, refreshTokenHash: hash, expiresAt: new Date(Date.now() + 60000) });
     const redis = (await getRedisClient())!;
     expect(Number(await redis.sendCommand(["TTL", `session:${hash}`]))).toBeGreaterThan(0);

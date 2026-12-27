@@ -1,0 +1,67 @@
+import request from "supertest";
+import { createApp } from "../../src/app";
+import * as jwtService from "../../src/modules/auth/jwt.service";
+import * as usersRepository from "../../src/modules/users/users.repository";
+import type { UserRow } from "../../src/modules/users/users.types";
+import * as exerciseTaxonomyService from "../../src/modules/exerciseTaxonomy/exerciseTaxonomy.service";
+import * as trainingProfilesService from "../../src/modules/trainingProfiles/trainingProfiles.service";
+import * as workoutSessionsService from "../../src/modules/workoutSessions/workoutSessions.service";
+import * as notificationsService from "../../src/modules/notifications/notifications.service";
+import * as recommendationsService from "../../src/modules/recommendations/recommendations.service";
+import { routes } from "./routes";
+
+export function checkRoutes(cases: typeof routes) {
+  let app: ReturnType<typeof createApp>;
+  const roles = ["user", "trainer", "admin"];
+  beforeAll(() => {
+    app = createApp();
+    jest.spyOn(exerciseTaxonomyService, "list").mockResolvedValue({ items: [] });
+    jest.spyOn(trainingProfilesService, "get").mockResolvedValue(null);
+    jest.spyOn(workoutSessionsService, "stats").mockResolvedValue({ totalSessions: 0 });
+    jest.spyOn(notificationsService, "markAllRead").mockResolvedValue(undefined);
+    jest.spyOn(recommendationsService, "preview").mockImplementation(jest.fn().mockResolvedValue({ runId: "fixture" }));
+    jest.spyOn(recommendationsService, "listTemplates").mockImplementation(jest.fn().mockResolvedValue({ items: [] }));
+  });
+  afterAll(() => {
+    jest.restoreAllMocks();
+  });
+
+  for (const [method, path, access, expectedStatus, v1Only] of cases) {
+    describe(method.toUpperCase() + " " + path, () => {
+      const allowed = access === "authenticated" ? roles : access.split(", ");
+      async function check(expected: number, role?: string, state = "active", prefix = "/api/v1") {
+        const url = prefix + path.replace(/:\w+/g, "invalid");
+        const call = request(app)[method](url);
+        if (method === "get" && expectedStatus === 400 && !path.includes(":")) {
+          call.query(path.endsWith("/today") ? { weekday: "invalid" } : { page: "invalid" });
+        }
+        if (method === "post" || method === "patch" || method === "put") {
+          call.send(path === "/users/me" ? { fullName: "" } : {});
+        }
+        if (role) {
+          const user = {
+            id: "d44b9038-7685-40c5-bb65-c075584c83ac",
+            role,
+            status: state === "locked" ? "locked" : "active",
+            email_verified_at: state === "unverified" ? null : "2026-01-01",
+          };
+          jest.spyOn(usersRepository, "findById").mockResolvedValue(user as UserRow);
+          call.set("Authorization", "Bearer " + jwtService.signAccessToken(user));
+        }
+        const { status, body } = await call.expect(expected);
+        delete body.requestId;
+        expect({ status, body }).toMatchSnapshot();
+      }
+
+      test("no bearer token", () => check(access === "public" ? expectedStatus : 401));
+      if (v1Only) test("absent under /api", () => check(404, undefined, "active", "/api"));
+      if (access === "public") return;
+      test("locked", () => check(403, allowed[0], "locked"));
+      test("unverified", () => check(403, allowed[0], "unverified"));
+      for (const role of roles) {
+        test(role, () => check(allowed.includes(role) ? expectedStatus : 403, role));
+      }
+      if (access === "user, trainer, admin") test("unknown role", () => check(403, "unknown"));
+    });
+  }
+}

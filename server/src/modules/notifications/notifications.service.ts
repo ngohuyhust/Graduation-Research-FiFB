@@ -1,22 +1,16 @@
-import { Injectable } from "@nestjs/common";
-import { NotificationsRepository } from "./notifications.repository";
+import * as repository from "./notifications.repository";
 import type { NotificationQuery } from "./notifications.validation";
-const { paginate } = require("../../utils/responses");
+import { paginate } from "../../utils/responses";
 
-@Injectable()
-export class NotificationsService {
-  constructor(private readonly repository: NotificationsRepository) {}
+export async function listMine(userId: string, query: NotificationQuery) {
+  const result = await repository.listMine(userId, query);
+  return paginate({ items: result.rows, page: query.page, limit: query.limit, total: result.total });
+}
 
-  async listMine(userId: string, query: NotificationQuery) {
-    const result = await this.repository.listMine(userId, query);
-    return paginate({ items: result.rows, page: query.page, limit: query.limit, total: result.total });
-  }
+export async function markRead(userId: string, id: string) {
+  return { notification: await repository.markRead(userId, id) };
+}
 
-  async markRead(userId: string, id: string) {
-    return { notification: await this.repository.markRead(userId, id) };
-  }
-
-  async markAllRead(userId: string) {
-    await this.repository.markAllRead(userId);
-  }
+export async function markAllRead(userId: string) {
+  await repository.markAllRead(userId);
 }

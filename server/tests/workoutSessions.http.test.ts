@@ -1,24 +1,22 @@
 jest.mock("../src/redis/client", () => ({ getRedisClient: jest.fn() }));
 const request = require("supertest");
 const { createApp } = require("../src/app");
-const { UsersRepository } = require("../src/modules/users/users.repository");
-const { WorkoutSessionsRepository } = require("../src/modules/workoutSessions/workoutSessions.repository");
-const { signAccessToken } = new (require("../src/modules/auth/jwt.service").JwtService)();
+const users = require("../src/modules/users/users.repository");
+const repo = require("../src/modules/workoutSessions/workoutSessions.repository");
+import { db } from "../src/db/database";
+import { mockClient, selectResult } from "./database.fixtures";
+import { signAccessToken } from "../src/modules/auth/jwt.service";
 const { getRedisClient } = require("../src/redis/client");
 const userId = "d44b9038-7685-40c5-bb65-c075584c83ac";
 const id = "b18cfd54-c056-4c53-b5c0-4e7890f7521d";
-describe("Nest workout sessions", () => {
-  let app, repo, actor, redis;
-  beforeAll(async () => {
-    app = await createApp();
-    repo = app.locals.nest.get(WorkoutSessionsRepository);
-  });
-  afterAll(async () => {
-    await app.locals.nest.close();
+describe("Express workout sessions", () => {
+  let app, actor, redis;
+  beforeAll(() => {
+    app = createApp();
   });
   beforeEach(() => {
     actor = { id: userId, role: "user", status: "active", email_verified_at: "2026-01-01" };
-    jest.spyOn(app.locals.nest.get(UsersRepository), "findById").mockImplementation(async () => actor);
+    jest.spyOn(users, "findById").mockImplementation(async () => actor);
     redis = { get: jest.fn().mockResolvedValue(null), set: jest.fn(), del: jest.fn() };
     getRedisClient.mockResolvedValue(redis);
     for (const [name, result] of Object.entries({
@@ -43,6 +41,56 @@ describe("Nest workout sessions", () => {
   });
   afterEach(() => jest.restoreAllMocks());
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
+  test.each(["/api", "/api/v1"])("%s reports a missing active plan during session creation", async (prefix) => {
+    repo.create.mockRestore();
+    const query = jest.fn().mockResolvedValue(selectResult([]));
+    jest.spyOn(db, "withTransaction").mockImplementation((run) => run(mockClient(query)));
+    const response = await request(app)
+      .post(prefix + "/workout-sessions")
+      .set("Authorization", auth(actor))
+      .send({ title: "Day 2", workoutPlanId: id, clientOperationId: "c49a779c-11ec-4ee0-bffb-ab18e53fdadd" })
+      .expect(404);
+    expect(response.body.error).toEqual({ code: "NOT_FOUND", message: "Active workout plan not found", details: null });
+    expect(query).toHaveBeenLastCalledWith(expect.stringContaining("FROM workout_plans"), [id, userId]);
+  });
+  test.each(["/api", "/api/v1"])("%s restores saved sets and the original exercise snapshot", async (prefix) => {
+    repo.detail.mockRestore();
+    const exerciseId = "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb";
+    const planned = [{ exercise_id: exerciseId, exercise_name: "Squat", day_number: 2, sort_order: 1 }];
+    const session = {
+      id,
+      user_id: userId,
+      workout_plan_id: "110e8400-e29b-41d4-a716-446655440000",
+      planned_snapshot: planned,
+    };
+    const logs = [
+      { session_id: id, exercise_id: exerciseId, set_number: 1, actual_reps: 10 },
+      { session_id: id, exercise_id: exerciseId, set_number: 2, actual_reps: 8 },
+    ];
+    const query = jest
+      .spyOn(db, "query")
+      .mockResolvedValueOnce(selectResult([session]))
+      .mockResolvedValueOnce(selectResult(logs));
+
+    const response = await request(app)
+      .get(`${prefix}/workout-sessions/${id}`)
+      .set("Authorization", auth(actor))
+      .expect(200);
+
+    expect(response.body).toEqual({
+      success: true,
+      data: { session: { ...session, logs, planned_exercises: planned } },
+      message: "OK",
+    });
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("WHERE id = $1 AND user_id = $2"), [id, userId]);
+    expect(query).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining("sel.session_id = $1 AND sel.deleted_at IS NULL"),
+      [id],
+    );
+  });
+
   test("mobile retry keys and selected plan day pass through without bypassing ownership in repository", async () => {
     const operation = "c49a779c-11ec-4ee0-bffb-ab18e53fdadd";
     await request(app)

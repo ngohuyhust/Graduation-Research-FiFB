@@ -245,7 +245,9 @@ class AppShell extends StatelessWidget {
                                             size: 18,
                                           ),
                                           SizedBox(width: 8),
-                                          Text('Email verified'),
+                                          Flexible(
+                                            child: Text('Email verified'),
+                                          ),
                                         ],
                                       ),
                                       const SizedBox(height: 24),
