@@ -11,7 +11,9 @@ import 'core/url_strategy.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   configureUrls();
-  final defaultUrl = !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+  final defaultUrl = kReleaseMode
+      ? 'https://fifb-api.onrender.com/api/v1'
+      : !kIsWeb && defaultTargetPlatform == TargetPlatform.android
       ? 'http://10.0.2.2:4000/api/v1'
       : 'http://localhost:4000/api/v1';
   const configuredUrl = String.fromEnvironment('API_BASE_URL');
