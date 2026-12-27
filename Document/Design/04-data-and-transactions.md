@@ -1,6 +1,6 @@
 # 04. Dữ liệu, transaction và trạng thái dùng chung
 
-Database không đổi trong đợt này: **không thêm, không sửa file nào trong `server/flyway/sql/`**. File này liệt kê những chỗ mà việc bỏ class có thể làm sai dữ liệu.
+Bảng dữ liệu, các transaction và trạng thái dùng chung của server.
 
 ## 1. Dữ liệu theo feature
 
@@ -17,9 +17,9 @@ Database không đổi trong đợt này: **không thêm, không sửa file nào
 | Vận hành | `notifications`, `audit_logs` |
 | Giữ trong database, server không còn dùng | `trainer_certificates`, `trainer_reviews`, `trainer_connection_requests`, `user_trainer_connections`, `chat_messages` |
 
-## 2. Danh sách transaction phải soát
+## 2. Danh sách transaction
 
-Sau khi chuyển mỗi hàm, mở lại callback và đánh dấu: mọi câu SQL bên trong đều chạy bằng biến client của transaction.
+Mọi câu SQL trong callback phải chạy bằng biến client của transaction.
 
 | Feature | Hàm | Các bước phải cùng thành công hoặc cùng hủy |
 |---|---|---|
@@ -49,16 +49,16 @@ Các hàm này có client mặc định. Quên truyền client thì **không bá
 
 ## 3. Redis và bộ nhớ trong process
 
-| Dữ liệu | Nơi lưu | Lưu ý khi chuyển |
+| Dữ liệu | Nơi lưu | Lưu ý |
 |---|---|---|
-| Session đăng nhập, OTP, token reset | Redis; `Map` trong process khi Redis tắt ngoài production | Bốn `Map` chuyển thành biến cấp module, chỉ khởi tạo một lần |
-| Lịch sử gửi email | Mảng trong process | Chuyển thành biến cấp module; mất khi restart như hiện tại |
+| Session đăng nhập, OTP, token reset | Redis; `Map` trong process khi Redis tắt ngoài production | Bốn `Map` là biến cấp module |
+| Lịch sử gửi email | Mảng trong process | Biến cấp module; mất khi restart |
 | Cache `exercises:`, `taxonomy:` | Redis | Giữ prefix để `invalidateByPrefix` vẫn xóa đúng |
 | Cache `stats:<userId>` | Redis, 1800 giây | Xóa sau mỗi lần ghi session hoặc set |
 | Rate limit | Redis, hoặc bộ nhớ khi không cấu hình Redis | Tạo limiter **một lần**, dùng chung cho hai prefix |
 
-- **Redis không rollback cùng PostgreSQL.** `AuthRepository` nhận `client` nhưng không dùng. Khi chuyển, giữ nguyên thứ tự lệnh trong `auth.service.ts`.
-- Trạng thái cấp module không tự làm sạch giữa các test như khi `new` class. Test tương ứng cần nạp lại module bằng `jest.isolateModules` hoặc `jest.resetModules`.
+- **Redis không rollback cùng PostgreSQL.** `auth.repository` nhận `client` nhưng không dùng, nên thứ tự lệnh trong `auth.service.ts` rất quan trọng.
+- Trạng thái cấp module không tự làm sạch giữa các test. Test tương ứng cần nạp lại module bằng `jest.isolateModules` hoặc `jest.resetModules`.
 
 ## 4. Chống gửi trùng
 
@@ -70,4 +70,4 @@ Flutter gửi lại nguyên request khi mất mạng, nên các bước sau khô
 
 ## 5. Socket.IO
 
-Socket chỉ còn đẩy `notification:new` và `notification:count`. `notifications.repository` gọi `emitters`, `emitters` lấy `io` từ `socket/index`. Sau khi chuyển, `socket/index` import `usersRepository` và hàm JWT; hai file này không được import ngược lại notifications để tránh vòng.
+Socket chỉ còn đẩy `notification:new` và `notification:count`. `publishNotification` trong `notifications.repository` chạy sau khi transaction commit và gọi `emitters`, `emitters` lấy `io` từ `socket/index`. `socket/index` import `usersRepository` và hàm JWT; hai file này không được import ngược lại notifications để tránh vòng.

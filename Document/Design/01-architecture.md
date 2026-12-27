@@ -30,9 +30,9 @@ Module `socket/` chỉ còn đẩy thông báo; app Flutter chưa dùng nên kh�
 | `*.validation.ts` | Zod schema và type suy ra từ schema | Truy cập database |
 | `recommendation.rules.ts` | Hàm thuần, cùng đầu vào cho cùng kết quả | Truy cập database, HTTP |
 
-Hai module giữ nguyên hình dạng hiện có: `trainingProfiles` và `recommendations` viết SQL ngay trong service. Đợt này không tách thêm repository cho chúng.
+Hai module giữ nguyên hình dạng hiện có: `trainingProfiles` và `recommendations` viết SQL ngay trong service. Chúng không có repository riêng.
 
-## 3. Cây thư mục đích
+## 3. Cây thư mục
 
 ```text
 server/src/
@@ -40,7 +40,7 @@ server/src/
 ├── app.ts                  Ghép middleware, route và error handler
 ├── routes.ts               Gắn router của mọi feature vào /api và /api/v1
 ├── db/
-│   ├── pool.ts             Giữ nguyên
+│   ├── pool.ts             Kết nối PostgreSQL và withTransaction
 │   └── database.ts         Object db và type QueryExecutor
 ├── socket/
 │   ├── index.ts            Khởi tạo và xác thực socket
@@ -51,8 +51,6 @@ server/src/
 ```
 
 `server/openapi.json` là file tĩnh nằm ngoài `src/`, phục vụ cho Swagger UI.
-
-Sẽ bị xóa: `app.module.ts`, 17 file module còn lại, mọi `*.controller.ts`, `db/database.service.ts` và các file Nest trong `common/`.
 
 ## 4. Đường đi của một request
 
@@ -130,42 +128,24 @@ export function mountRoutes(app: Express) {
 
 **Giới hạn cần biết:** TypeScript không báo lỗi khi route quên `requireAuth` hoặc route public đọc `req.auth`. Contract test phải kiểm tra quyền của từng route.
 
-## 6. Giai đoạn Nest và Express chạy chung
-
-```mermaid
-flowchart LR
-  Q[Request] --> X{Express router có route này?}
-  X -->|Có| E[Handler Express]
-  X -->|Không| N[Nest]
-  N -->|Không có| L[404 theo envelope chuẩn]
-```
-
-Trong `createApp()`, thứ tự là: middleware chung → `mountRoutes(app)` → `errorHandler` → Nest.
-
-- **Phân quyền phải gắn theo từng route.** Không dùng `router.use(auth)`, vì nó sẽ chặn cả request đáng lẽ đi tiếp sang Nest và biến 404 thành 401.
-- Khi một feature đã sang Express, xóa controller Nest của nó ngay để không có hai bản cùng tồn tại.
-- `/api/openapi.json` trả file tĩnh ngay từ P1, nên không phụ thuộc feature nào đã chuyển.
-- Service Nest chưa chuyển sẽ import trực tiếp hàm của feature đã chuyển, và bỏ tham số constructor tương ứng.
-
-## 7. Quyết định thiết kế
+## 6. Quyết định thiết kế
 
 | # | Quyết định | Lý do | Đánh đổi |
 |---|---|---|---|
 | 1 | Giữ Express 4.22 | Express 5 đổi `req.query` thành chỉ đọc và đổi cú pháp path. Nâng cùng lúc sẽ khó tìm nguyên nhân lỗi | Cần hàm bọc lỗi async |
 | 2 | Service, repository là hàm export | Dễ đọc, đúng cách chủ dự án muốn viết | Test phải mock theo module |
 | 3 | Dùng Express Router thông thường, TypeScript chỉ để kiểm tra kiểu | Đọc như Node/Express quen thuộc, không có khung tự viết | Không có gì ép phải khai báo quyền; contract test phải bắt lỗi này |
-| 4 | Handler viết ngay trong `routes.ts`, bỏ file controller | Controller hiện chỉ chuyển tiếp 1–5 dòng | Handler dài quá thì phải đẩy logic về service |
-| 5 | Object `db` có `query` và `withTransaction` | Gần với code cũ, chỉ cần mock một chỗ | `db` là biến toàn cục, phải theo quy tắc transaction |
-| 6 | Chỉ dùng `AppError` | Hiện có hai kiểu lỗi, dẫn tới mã lỗi 409 sai | Sửa 18 chỗ `throw` |
-| 7 | OpenAPI là file JSON tĩnh, xuất một lần từ bản Nest; thêm `swagger-ui-express`, bỏ `zod-to-json-schema` | Không cần code sinh tài liệu | Đổi API thì phải tự sửa `openapi.json` |
-| 8 | Xóa trainer, certificate, review, connection và chat khỏi server **trước** khi chuyển | App Flutter không gọi, bớt 19 route phải chuyển | Web cũ mất các trang này. Bảng dữ liệu, migration và role `trainer` được giữ |
+| 4 | Handler viết ngay trong `*.routes.ts`, không có file controller | Handler chỉ chuyển tiếp 1–5 dòng | Handler dài quá thì phải đẩy logic về service |
+| 5 | Object `db` có `query` và `withTransaction` | Đơn giản, chỉ cần mock một chỗ | `db` là biến toàn cục, phải theo quy tắc transaction |
+| 6 | Chỉ dùng `AppError` | Mọi lỗi nghiệp vụ có cùng mã và khung response | Không dùng `Error` thường cho lỗi nghiệp vụ |
+| 7 | OpenAPI là file JSON tĩnh, hiển thị bằng `swagger-ui-express` | Không cần code sinh tài liệu | Đổi API thì phải tự sửa `openapi.json` |
+| 8 | Server không có trainer, certificate, review, connection và chat | App Flutter không gọi | Web cũ mất các trang này. Bảng dữ liệu, migration và role `trainer` được giữ |
 
-## 8. Yêu cầu phi chức năng
+## 7. Yêu cầu phi chức năng
 
 | Nhóm | Phải giữ |
 |---|---|
 | Bảo mật | Helmet, CORS allowlist, bcrypt, xoay vòng refresh token (app iOS gửi trong body, Flutter Web dùng cookie HTTP-only), đọc lại trạng thái tài khoản ở mỗi request |
-| Rate limit | API 200 request/phút; auth 20 request/15 phút, bộ đếm auth dùng chung cho cả hai prefix |
+| Rate limit | API 200 request/phút; auth 20 request/15 phút, bộ đếm auth dùng chung cho cả hai prefix. Đếm theo IP người dùng (`trust proxy = 3` trên Render); health không bị đếm |
 | Quan sát | `X-Request-Id`, log HTTP có request ID, log lỗi ngoài dự kiến |
 | Vận hành | Health ở cả hai prefix; tắt theo thứ tự HTTP → socket → Redis → PostgreSQL |
-| Cấu hình | Không thêm, không đổi tên biến môi trường |
