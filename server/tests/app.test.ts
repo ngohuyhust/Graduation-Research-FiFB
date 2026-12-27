@@ -20,9 +20,10 @@ describe("app", () => {
   });
 
   test.each([
-    ["normal", "198.51.100.7"],
-    ["client-supplied prefix", "203.0.113.42, 198.51.100.7"],
-  ])("req.ip uses the client address appended by one proxy (%s)", async (_, forwardedFor) => {
+    ["normal", "198.51.100.7,172.71.0.1, 10.30.0.1"],
+    ["another proxy route", "198.51.100.7,104.22.0.1, 10.24.0.1"],
+    ["client-supplied prefix", "203.0.113.42,198.51.100.7,172.71.0.1, 10.30.0.1"],
+  ])("req.ip is the real client behind the Render proxy chain (%s)", async (_, forwardedFor) => {
     const probe = createApp();
     probe.response.json = function () {
       return this.end(this.req.ip);
