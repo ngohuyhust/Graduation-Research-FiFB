@@ -26,6 +26,17 @@ export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.use(requestId);
+  // TAM THOI: do so proxy cua Render de dat dung trust proxy, go sau khi do xong.
+  app.use((req, _res, next) => {
+    if (req.requestId === "xff-probe") {
+      logger.info("xff-probe", {
+        forwardedFor: req.get("X-Forwarded-For"),
+        remoteAddress: req.socket.remoteAddress,
+        ip: req.ip,
+      });
+    }
+    next();
+  });
   app.use(helmet());
   app.use(compression());
   app.use(cors({ origin: resolveCorsOrigin, credentials: true }));
