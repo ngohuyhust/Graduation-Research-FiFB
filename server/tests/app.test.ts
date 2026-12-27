@@ -19,6 +19,32 @@ describe("app", () => {
     });
   });
 
+  test.each([
+    ["normal", "198.51.100.7"],
+    ["client-supplied prefix", "203.0.113.42, 198.51.100.7"],
+  ])("req.ip uses the client address appended by one proxy (%s)", async (_, forwardedFor) => {
+    const probe = createApp();
+    probe.response.json = function () {
+      return this.end(this.req.ip);
+    };
+    await request(probe).get("/api/health").set("X-Forwarded-For", forwardedFor).expect(200, "198.51.100.7");
+  });
+
+  test("health checks are not rate limited but other API routes are", async () => {
+    const originalNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "development";
+    try {
+      for (const path of ["/api/health", "/api/v1/health"]) {
+        const health = await request(app).get(path).expect(200);
+        expect(health.headers).not.toHaveProperty("ratelimit-remaining");
+      }
+      const other = await request(app).get("/api/v1/nope").expect(404);
+      expect(other.headers).toHaveProperty("ratelimit-remaining", "199");
+    } finally {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
   test("preserves a caller-provided request ID", async () => {
     const response = await request(app).get("/api/health").set("X-Request-Id", "trace-123").expect(200);
     expect(response.headers["x-request-id"]).toBe("trace-123");

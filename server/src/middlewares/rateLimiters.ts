@@ -47,7 +47,8 @@ export const apiRateLimiter = createRateLimiter({
   windowMs: 60 * 1000,
   limit: 200,
   store: createRedisStore("rate-limit:api:"),
-  skip: () => process.env.NODE_ENV === "test",
+  // Render goi health lien tuc, khong tinh vao han muc va khong ton lenh Redis.
+  skip: (req) => process.env.NODE_ENV === "test" || req.path === "/health" || req.path === "/v1/health",
   handler: (req, res) => {
     res.status(429).json({
       success: false,
