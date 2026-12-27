@@ -172,11 +172,11 @@ describe("Auth service", () => {
   test("password reset request is silent for unknown email", async () => {
     users.findByEmail.mockResolvedValue(null);
     await expect(service.requestPasswordReset(user.email)).resolves.toBeUndefined();
-    expect(repository.createPasswordResetToken).not.toHaveBeenCalled();
+    expect(repository.createPasswordResetOtp).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
-  test("password reset stores only token hash and sends the reset link after transaction", async () => {
+  test("password reset stores only the code hash and sends the code after transaction", async () => {
     users.findByEmail.mockResolvedValue(user);
     let committed = false;
     withTransaction.mockImplementation(async (callback) => {
@@ -189,26 +189,42 @@ describe("Auth service", () => {
     });
     await service.requestPasswordReset(" TEST@example.com ");
     const email = sendEmail.mock.calls[0][1];
-    const token = new URL(email.text.replace("Reset your password: ", "")).searchParams.get("token");
-    expect(repository.createPasswordResetToken).toHaveBeenCalledWith(
+    const otp = email.text.match(/\b\d{6}\b/)[0];
+    expect(email.html).toContain(otp);
+    expect(repository.createPasswordResetOtp).toHaveBeenCalledWith(
       client,
-      expect.objectContaining({ userId: user.id, tokenHash: hashToken(token) }),
+      expect.objectContaining({ userId: user.id, tokenHash: hashToken(`test@example.com:${otp}`) }),
     );
     expect(users.findByEmail).toHaveBeenCalledWith("test@example.com");
   });
 
-  test("reset consumes token and revokes all sessions after changing password", async () => {
-    repository.findPasswordResetToken.mockResolvedValue({ id: "reset-id", user_id: user.id });
-    await service.resetPassword("reset-token", "new-password");
-    expect(repository.findPasswordResetToken).toHaveBeenCalledWith(client, hashToken("reset-token"));
+  test("reset consumes the code before changing the password, then revokes all sessions", async () => {
+    users.findByEmail.mockResolvedValue(user);
+    repository.consumePasswordResetOtp.mockResolvedValue(true);
+    await service.resetPassword(" TEST@example.com ", "123456", "new-password");
+    expect(users.findByEmail).toHaveBeenCalledWith("test@example.com", client);
+    expect(repository.consumePasswordResetOtp).toHaveBeenCalledWith(
+      client,
+      user.id,
+      hashToken("test@example.com:123456"),
+    );
+    expect(repository.consumePasswordResetOtp.mock.invocationCallOrder[0]).toBeLessThan(
+      users.updatePassword.mock.invocationCallOrder[0],
+    );
     expect(users.updatePassword).toHaveBeenCalledWith(client, user.id, "new-hash");
-    expect(repository.markPasswordResetUsed).toHaveBeenCalledWith(client, "reset-id");
     expect(repository.revokeUserSessions).toHaveBeenCalledWith(client, user.id);
   });
 
-  test("invalid reset token cannot change password or revoke sessions", async () => {
-    repository.findPasswordResetToken.mockResolvedValue(null);
-    await expect(service.resetPassword("bad-token", "new-password")).rejects.toMatchObject({ statusCode: 400 });
+  test.each([
+    ["wrong code", user],
+    ["unknown email", null],
+  ])("%s gets the same error and cannot change a password", async (_, found) => {
+    users.findByEmail.mockResolvedValue(found);
+    repository.consumePasswordResetOtp.mockResolvedValue(false);
+    await expect(service.resetPassword("test@example.com", "000000", "new-password")).rejects.toMatchObject({
+      statusCode: 400,
+      message: "Invalid or expired reset code",
+    });
     expect(users.updatePassword).not.toHaveBeenCalled();
     expect(repository.revokeUserSessions).not.toHaveBeenCalled();
   });

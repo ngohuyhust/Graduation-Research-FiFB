@@ -56,7 +56,6 @@ GoRouter createRouter(AuthController auth, {String? initialLocation}) {
             auth: auth,
             mode: mode,
             initialEmail: state.uri.queryParameters['email'] ?? '',
-            resetToken: state.uri.queryParameters['token'] ?? '',
           ),
         ),
       for (final tab in userTabs)

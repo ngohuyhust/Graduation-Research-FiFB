@@ -36,21 +36,37 @@ describe("Auth persistence", () => {
     db.query.mockResolvedValue({ rows: [] });
     expect(await repository.findSessionByHash(client, "deleted")).toBeNull();
   });
-  test.each([
-    ["Verification", "markVerificationUsed"],
-    ["PasswordReset", "markPasswordResetUsed"],
-  ])("%s tokens expire and can be consumed once", async (kind, consume) => {
-    await repository[`create${kind}Token`](client, {
+  test("verification tokens expire and can be consumed once", async () => {
+    const expiresAt = new Date(Date.now() + 60000);
+    await repository.createVerificationToken(client, { userId: "user", tokenHash: "token", expiresAt });
+    expect(await repository.findVerificationToken(client, "token")).toMatchObject({ id: "token", user_id: "user" });
+    await repository.markVerificationUsed(client, "token");
+    expect(await repository.findVerificationToken(client, "token")).toBeNull();
+    await repository.createVerificationToken(client, {
       userId: "user",
-      tokenHash: "token",
-      expiresAt: new Date(Date.now() + 60000),
+      tokenHash: "expired",
+      expiresAt: new Date(0),
     });
-    expect(await repository[`find${kind}Token`](client, "token")).toMatchObject({ id: "token", user_id: "user" });
-    await repository[consume](client, "token");
-    expect(await repository[`find${kind}Token`](client, "token")).toBeNull();
-    await repository[`create${kind}Token`](client, { userId: "user", tokenHash: "expired", expiresAt: new Date(0) });
     await repository.cleanupExpiredTokens();
-    expect(await repository[`find${kind}Token`](client, "expired")).toBeNull();
+    expect(await repository.findVerificationToken(client, "expired")).toBeNull();
+  });
+  test("a password reset code is single use, expires, and belongs to one account", async () => {
+    const expiresAt = new Date(Date.now() + 60000);
+    await repository.createPasswordResetOtp(client, { userId: "user", tokenHash: "code", expiresAt });
+    expect(await repository.consumePasswordResetOtp(client, "other", "code")).toBe(false);
+    expect(await repository.consumePasswordResetOtp(client, "user", "code")).toBe(true);
+    expect(await repository.consumePasswordResetOtp(client, "user", "code")).toBe(false);
+    await repository.createPasswordResetOtp(client, { userId: "user", tokenHash: "code", expiresAt: new Date(0) });
+    expect(await repository.consumePasswordResetOtp(client, "user", "code")).toBe(false);
+  });
+  test("five wrong attempts invalidate a reset code until a new one replaces it", async () => {
+    const expiresAt = new Date(Date.now() + 60000);
+    await repository.createPasswordResetOtp(client, { userId: "user", tokenHash: "old", expiresAt });
+    for (let i = 0; i < 5; i++) expect(await repository.consumePasswordResetOtp(client, "user", "wrong")).toBe(false);
+    expect(await repository.consumePasswordResetOtp(client, "user", "old")).toBe(false);
+    await repository.createPasswordResetOtp(client, { userId: "user", tokenHash: "new", expiresAt });
+    expect(await repository.consumePasswordResetOtp(client, "user", "old")).toBe(false);
+    expect(await repository.consumePasswordResetOtp(client, "user", "new")).toBe(true);
   });
   test("production requires Redis before creating credentials", async () => {
     env.nodeEnv = "production";

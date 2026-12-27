@@ -3,6 +3,8 @@ import { env } from "../../config/env";
 import { getRedisClient } from "../../redis/client";
 import type { StoredSession, StoredToken, SessionPayload, TokenPayload } from "./auth-persistence.types";
 
+const MAX_PASSWORD_RESET_ATTEMPTS = 5;
+
 function secondsUntil(date: Date | string) {
   return Math.max(1, Math.floor((new Date(date).getTime() - Date.now()) / 1000));
 }
@@ -42,7 +44,7 @@ const memory = {
   sessions: new Map<string, StoredSession>(),
   userSessions: new Map<string, Set<string>>(),
   emailVerificationTokens: new Map<string, StoredToken>(),
-  passwordResetTokens: new Map<string, StoredToken>(),
+  passwordResetOtps: new Map<string, StoredToken & { attempts: number }>(),
 };
 
 export async function createSession(
@@ -125,30 +127,44 @@ export async function markVerificationUsed(_client: QueryExecutor, id: string) {
   memory.emailVerificationTokens.delete(id);
 }
 
-export async function createPasswordResetToken(_client: QueryExecutor, { userId, tokenHash, expiresAt }: TokenPayload) {
-  const record = { id: tokenHash, user_id: userId, token_hash: tokenHash, expires_at: expiresAt.toISOString() };
-  if (await redisSetJson(`password_reset:${tokenHash}`, record, secondsUntil(expiresAt))) return;
+// Moi tai khoan chi co mot ma dat lai mat khau; ma moi thay ma cu va dat lai so lan thu.
+export async function createPasswordResetOtp(_client: QueryExecutor, { userId, tokenHash, expiresAt }: TokenPayload) {
+  const record = { id: userId, user_id: userId, token_hash: tokenHash, expires_at: expiresAt.toISOString() };
+  const ttl = secondsUntil(expiresAt);
+  const redis = await getRedisClient();
+  if (redis) {
+    // Bo dem song lau hon ma mot chut de khong bao gio het han truoc ma.
+    await redis.set(`password_reset_attempts:${userId}`, "0", { EX: ttl + 60 });
+    await redis.set(`password_reset:${userId}`, JSON.stringify(record), { EX: ttl });
+    return;
+  }
   assertMemoryAuthStoreAllowed();
-  memory.passwordResetTokens.set(tokenHash, record);
+  memory.passwordResetOtps.set(userId, { ...record, attempts: 0 });
 }
 
-export async function findPasswordResetToken(_client: QueryExecutor, tokenHash: string) {
-  let record = await redisGetJson<StoredToken>(`password_reset:${tokenHash}`);
-  if (!record) record = memory.passwordResetTokens.get(tokenHash) || null;
-  return isExpired(record) ? null : record;
-}
-
-export async function markPasswordResetUsed(_client: QueryExecutor, id: string) {
-  if (await redisDelete(`password_reset:${id}`)) return;
-  memory.passwordResetTokens.delete(id);
+// Dem lan thu truoc khi so ma, va chi mot request xoa duoc ma, nen goi dong thoi khong vuot gioi han.
+export async function consumePasswordResetOtp(_client: QueryExecutor, userId: string, tokenHash: string) {
+  const redis = await getRedisClient();
+  if (redis) {
+    const record = await redisGetJson<StoredToken>(`password_reset:${userId}`);
+    if (!record || isExpired(record)) return false;
+    const attempts = Number(await redis.sendCommand(["INCR", `password_reset_attempts:${userId}`]));
+    if (attempts > MAX_PASSWORD_RESET_ATTEMPTS || record.token_hash !== tokenHash) return false;
+    return (await redis.del(`password_reset:${userId}`)) === 1;
+  }
+  const record = memory.passwordResetOtps.get(userId);
+  if (!record || isExpired(record)) return false;
+  record.attempts += 1;
+  if (record.attempts > MAX_PASSWORD_RESET_ATTEMPTS || record.token_hash !== tokenHash) return false;
+  return memory.passwordResetOtps.delete(userId);
 }
 
 export async function cleanupExpiredTokens() {
   for (const [hash, record] of memory.emailVerificationTokens.entries()) {
     if (isExpired(record)) memory.emailVerificationTokens.delete(hash);
   }
-  for (const [hash, record] of memory.passwordResetTokens.entries()) {
-    if (isExpired(record)) memory.passwordResetTokens.delete(hash);
+  for (const [userId, record] of memory.passwordResetOtps.entries()) {
+    if (isExpired(record)) memory.passwordResetOtps.delete(userId);
   }
   for (const [hash, record] of memory.sessions.entries()) {
     if (isExpired(record)) memory.sessions.delete(hash);

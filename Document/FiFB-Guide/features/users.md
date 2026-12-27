@@ -78,17 +78,17 @@ Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express]
 
 - [UsersRepository.createUser(client, user)](../../../server/src/modules/users/users.repository.ts#L12) — INSERT tài khoản với mật khẩu đã băm và các trường đăng ký. Được gọi từ [AuthService.register](../../../server/src/modules/auth/auth.service.ts#L75).
 
-- [UsersRepository.findByEmail(email, client)](../../../server/src/modules/users/users.repository.ts#L37) — Tra theo email phục vụ đăng ký, đăng nhập và khôi phục. Được gọi từ [AuthService.register](../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.login](../../../server/src/modules/auth/auth.service.ts#L115), [AuthService.requestPasswordReset](../../../server/src/modules/auth/auth.service.ts#L182).
+- [UsersRepository.findByEmail(email, client)](../../../server/src/modules/users/users.repository.ts#L37) — Tra theo email phục vụ đăng ký, đăng nhập và khôi phục. Được gọi từ [AuthService.register](../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.login](../../../server/src/modules/auth/auth.service.ts#L115), [AuthService.requestPasswordReset](../../../server/src/modules/auth/auth.service.ts#L184).
 
 - [UsersRepository.findById(id, client)](../../../server/src/modules/users/users.repository.ts#L45) — Tra tài khoản theo mã để service đọc thông tin. Được gọi từ [UsersService.getUserById](../../../server/src/modules/users/users.service.ts#L33).
 
-- [UsersRepository.findAuthById(id, client)](../../../server/src/modules/users/users.repository.ts#L53) — Lấy dữ liệu tài khoản cần cho kiểm tra xác thực. Được gọi từ [AuthService.changePassword](../../../server/src/modules/auth/auth.service.ts#L215).
+- [UsersRepository.findAuthById(id, client)](../../../server/src/modules/users/users.repository.ts#L53) — Lấy dữ liệu tài khoản cần cho kiểm tra xác thực. Được gọi từ [AuthService.changePassword](../../../server/src/modules/auth/auth.service.ts#L218).
 
 - [UsersRepository.updateProfile(id, payload)](../../../server/src/modules/users/users.repository.ts#L61) — Ghi các trường hồ sơ theo ID người dùng. Được gọi từ [UsersService.updateOwnProfile](../../../server/src/modules/users/users.service.ts#L17).
 
-- [UsersRepository.updatePassword(client, id, passwordHash)](../../../server/src/modules/users/users.repository.ts#L90) — Thay bản băm mật khẩu của đúng tài khoản. Được gọi từ [AuthService.resetPassword](../../../server/src/modules/auth/auth.service.ts#L205), [AuthService.changePassword](../../../server/src/modules/auth/auth.service.ts#L215).
+- [UsersRepository.updatePassword(client, id, passwordHash)](../../../server/src/modules/users/users.repository.ts#L90) — Thay bản băm mật khẩu của đúng tài khoản. Được gọi từ [AuthService.resetPassword](../../../server/src/modules/auth/auth.service.ts#L207), [AuthService.changePassword](../../../server/src/modules/auth/auth.service.ts#L218).
 
-- [UsersRepository.markVerified(client, id)](../../../server/src/modules/users/users.repository.ts#L97) — Ghi thời điểm xác minh email và cập nhật trạng thái tài khoản. Được gọi từ [AuthService.verifyEmail](../../../server/src/modules/auth/auth.service.ts#L172).
+- [UsersRepository.markVerified(client, id)](../../../server/src/modules/users/users.repository.ts#L97) — Ghi thời điểm xác minh email và cập nhật trạng thái tài khoản. Được gọi từ [AuthService.verifyEmail](../../../server/src/modules/auth/auth.service.ts#L174).
 
 - [UsersRepository.touchLastLogin(id)](../../../server/src/modules/users/users.repository.ts#L107) — Ghi lại thời điểm đăng nhập thành công. Được gọi từ [AuthService.login](../../../server/src/modules/auth/auth.service.ts#L115).
 

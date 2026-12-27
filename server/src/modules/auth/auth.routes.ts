@@ -85,7 +85,7 @@ authRoutes.post(
   asyncHandler(async (req, res) => {
     const { email } = requestPasswordResetSchema.parse(req.body);
     await authService.requestPasswordReset(email);
-    sendSuccess(res, null, "If the email exists, a reset link has been sent");
+    sendSuccess(res, null, "If the email exists, a reset code has been sent");
   }),
 );
 
@@ -93,8 +93,8 @@ authRoutes.post(
   "/reset-password",
   authRateLimiter,
   asyncHandler(async (req, res) => {
-    const { token, newPassword } = resetPasswordSchema.parse(req.body);
-    await authService.resetPassword(token, newPassword);
+    const { email, otp, newPassword } = resetPasswordSchema.parse(req.body);
+    await authService.resetPassword(email, otp, newPassword);
     sendNoContent(res);
   }),
 );

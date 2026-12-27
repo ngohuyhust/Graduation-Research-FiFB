@@ -185,18 +185,18 @@ export async function requestPasswordReset(email: string) {
   const user = await usersRepository.findByEmail(sanitizeEmail(email));
   if (!user) return;
   const resetEmail = await db.withTransaction(async (client: PoolClient) => {
-    const token = createOpaqueToken();
-    await authRepository.createPasswordResetToken(client, {
+    const otp = createEmailOtp();
+    await authRepository.createPasswordResetOtp(client, {
       userId: user.id,
-      tokenHash: hashToken(token),
+      tokenHash: hashEmailOtp(user.email, otp),
       expiresAt: addMinutes(new Date(), env.passwordResetTtlMinutes),
     });
-    const resetUrl = `${env.frontendUrl}/reset-password?token=${token}`;
+    const note = `It expires in ${env.passwordResetTtlMinutes} minutes. If you did not request this, ignore this email.`;
     return {
       to: user.email,
       subject: "Reset your FiFB password",
-      text: `Reset your password: ${resetUrl}`,
-      html: `<p>Reset your FiFB password:</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
+      text: `Your FiFB password reset code is ${otp}. ${note}`,
+      html: `<p>Your FiFB password reset code is:</p><p><strong>${otp}</strong></p><p>${note}</p>`,
       templateKey: "password_reset",
       metadata: { userId: user.id },
     };
@@ -204,13 +204,14 @@ export async function requestPasswordReset(email: string) {
   await emailDeliveries.sendEmail(null, resetEmail);
 }
 
-export async function resetPassword(token: string, newPassword: string) {
+export async function resetPassword(email: string, otp: string, newPassword: string) {
   return db.withTransaction(async (client: PoolClient) => {
-    const record = await authRepository.findPasswordResetToken(client, hashToken(token));
-    if (!record) throw new AppError(codes.BAD_REQUEST, "Invalid or expired reset token", 400);
-    await usersRepository.updatePassword(client, record.user_id, await hashPassword(newPassword));
-    await authRepository.markPasswordResetUsed(client, record.id);
-    await authRepository.revokeUserSessions(client, record.user_id);
+    const user = await usersRepository.findByEmail(sanitizeEmail(email), client);
+    const valid =
+      user && (await authRepository.consumePasswordResetOtp(client, user.id, hashEmailOtp(user.email, otp)));
+    if (!valid) throw new AppError(codes.BAD_REQUEST, "Invalid or expired reset code", 400);
+    await usersRepository.updatePassword(client, user.id, await hashPassword(newPassword));
+    await authRepository.revokeUserSessions(client, user.id);
   });
 }
 

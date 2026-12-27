@@ -116,14 +116,65 @@ void main() {
     expect(find.text('Email verified. You can now sign in.'), findsOneWidget);
   });
 
-  testWidgets('password-reset deep link survives initial session restoration', (
+  testWidgets('forgotten password is reset with the emailed code', (
+    tester,
+  ) async {
+    final calls = <http.Request>[];
+    final auth = createAuth((request) async {
+      calls.add(request);
+      return ok({});
+    });
+    await auth.restore();
+    await tester.pumpWidget(
+      FiFBApp(auth: auth, initialLocation: '/forgot-password'),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Email'),
+      'member@example.com',
+    );
+    await tester.tap(find.text('Send code'));
+    await tester.pumpAndSettle();
+    expect(calls.single.url.path, endsWith('/auth/request-password-reset'));
+    expect(find.text('Choose a new password'), findsOneWidget);
+    expect(find.text('member@example.com'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Password'),
+      'new-password',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Verification code'),
+      '12345',
+    );
+    await tester.ensureVisible(find.text('Save password'));
+    await tester.tap(find.text('Save password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the six-digit code.'), findsOneWidget);
+    expect(calls, hasLength(1));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Verification code'),
+      '123456',
+    );
+    await tester.ensureVisible(find.text('Save password'));
+    await tester.tap(find.text('Save password'));
+    await tester.pumpAndSettle();
+    expect(calls.last.url.path, endsWith('/auth/reset-password'));
+    expect(jsonDecode(calls.last.body), {
+      'email': 'member@example.com',
+      'otp': '123456',
+      'newPassword': 'new-password',
+    });
+    expect(find.text('Password updated. You can now sign in.'), findsOneWidget);
+  });
+
+  testWidgets('password-reset route survives initial session restoration', (
     tester,
   ) async {
     final auth = createAuth((_) async => ok({}));
     await tester.pumpWidget(
       FiFBApp(
         auth: auth,
-        initialLocation: '/reset-password?token=example-reset-token',
+        initialLocation: '/reset-password?email=member@example.com',
       ),
     );
     await tester.pump();

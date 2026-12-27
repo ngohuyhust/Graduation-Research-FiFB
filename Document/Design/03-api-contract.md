@@ -115,7 +115,7 @@ Cột "OK" là status khi thành công. Field không có chữ "bắt buộc" l�
 | POST | `/auth/logout` | cả hai | public | 204 | rỗng, xóa cookie | — |
 | GET | `/auth/me` | cả hai | đăng nhập | 200 | `{ user: PublicUser }` | OK |
 | POST | `/auth/verify-email` | cả hai | public | 200 | `{ user: PublicUser }` · limiter auth | Email verified |
-| POST | `/auth/request-password-reset` | cả hai | public | 200 | `null` · limiter auth | If the email exists, a reset link has been sent |
+| POST | `/auth/request-password-reset` | cả hai | public | 200 | `null` · limiter auth | If the email exists, a reset code has been sent |
 | POST | `/auth/reset-password` | cả hai | public | 204 | rỗng · limiter auth | — |
 | POST | `/auth/change-password` | cả hai | đăng nhập | 204 | rỗng | — |
 | POST | `/auth/mobile/login` | **v1** | public | 200 | `{ accessToken, refreshToken, expiresAt }` · limiter auth · `Cache-Control: no-store` | Logged in |
@@ -153,7 +153,8 @@ body của POST `/auth/request-password-reset`:
 
 body của POST `/auth/reset-password`:
 
-- `token` **bắt buộc**: string (20–∞ ký tự)
+- `email` **bắt buộc**: string (email, 0–320 ký tự)
+- `otp` **bắt buộc**: string (^\d{6}$)
 - `newPassword` **bắt buộc**: string (8–128 ký tự)
 
 body của POST `/auth/change-password`:
@@ -516,6 +517,7 @@ Handshake gửi access token trong `auth.token`. Server kiểm tra token, trạn
 ## 5. Điểm cần nhớ
 
 - Accept và dismiss recommendation trả 201, không phải 200.
+- Mã đặt lại mật khẩu sống 5 phút (`PASSWORD_RESET_TTL_MINUTES`), dùng một lần, hết hiệu lực sau 5 lần nhập hoặc khi yêu cầu mã mới. Mã sai và email không tồn tại trả cùng một lỗi 400.
 - JSON sai cú pháp trả 400 `VALIDATION_ERROR`.
 - Hai yêu cầu refresh đồng thời dùng cùng một token: chỉ một yêu cầu thành công, yêu cầu còn lại nhận 401.
 - Socket `notification:*` chỉ phát sau khi transaction commit.

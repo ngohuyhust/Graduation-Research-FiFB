@@ -51,7 +51,7 @@ Các hàm này có client mặc định. Quên truyền client thì **không bá
 
 | Dữ liệu | Nơi lưu | Lưu ý |
 |---|---|---|
-| Session đăng nhập, OTP, token reset | Redis; `Map` trong process khi Redis tắt ngoài production | Bốn `Map` là biến cấp module |
+| Session đăng nhập, OTP xác minh email, OTP đặt lại mật khẩu | Redis; `Map` trong process khi Redis tắt ngoài production | Bốn `Map` là biến cấp module |
 | Lịch sử gửi email | Mảng trong process | Biến cấp module; mất khi restart |
 | Cache `exercises:`, `taxonomy:` | Redis | Giữ prefix để `invalidateByPrefix` vẫn xóa đúng |
 | Cache `stats:<userId>` | Redis, 1800 giây | Xóa sau mỗi lần ghi session hoặc set |

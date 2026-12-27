@@ -66,7 +66,7 @@ and a reachable HTTPS backend. Keychain entitlements are included.
 Web uses path URLs. Hosting must serve `index.html` for app paths such as
 `/verify-email` and `/reset-password`. Keep Web and API on the same site for the
 existing SameSite cookie policy (different localhost ports work). Native app links
-are a later phase; a password reset token can also be entered in the reset form.
+are a later phase; password reset uses a six-digit code sent by email.
 
 ## Checks
 
