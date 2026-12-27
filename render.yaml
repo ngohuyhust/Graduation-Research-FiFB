@@ -7,7 +7,7 @@ services:
     branch: main
     dockerfilePath: ./server/Dockerfile
     dockerContext: ./server
-    healthCheckPath: /api/health
+    healthCheckPath: /api/v1/health
     autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV
