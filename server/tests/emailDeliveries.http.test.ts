@@ -1,8 +1,7 @@
-jest.mock("@sendgrid/mail", () => ({ setApiKey: jest.fn(), send: jest.fn() }));
 const request = require("supertest");
 const id = "d44b9038-7685-40c5-bb65-c075584c83ac";
 describe("email deliveries with mocked provider", () => {
-  let app, repository, actor, sgMail, env, signAccessToken;
+  let app, repository, actor, send, env, signAccessToken;
   const payload = {
     to: "recipient@example.com",
     subject: "Verify",
@@ -11,16 +10,17 @@ describe("email deliveries with mocked provider", () => {
   };
   beforeEach(() => {
     jest.resetModules();
-    sgMail = require("@sendgrid/mail");
     env = require("../src/config/env").env;
     signAccessToken = require("../src/modules/auth/jwt.service").signAccessToken;
     const users = require("../src/modules/users/users.repository");
     repository = require("../src/modules/emailDeliveries/emailDeliveries.repository");
     app = require("../src/app").createApp();
-    Object.assign(env.sendgrid, { apiKey: "SG.test", fromEmail: "sender@example.com", fromName: "FiFB" });
+    Object.assign(env.resend, { apiKey: "re_test", fromEmail: "sender@example.com", fromName: "FiFB" });
     actor = { id, role: "admin", status: "active", email_verified_at: "2026-01-01" };
     jest.spyOn(users, "findById").mockImplementation(async () => actor);
-    sgMail.send.mockResolvedValue([{ headers: { "x-message-id": "provider-1" } }]);
+    send = jest
+      .spyOn(global, "fetch")
+      .mockImplementation(async () => new Response(JSON.stringify({ id: "provider-1" }), { status: 200 }));
   });
   afterEach(() => {
     jest.restoreAllMocks();
@@ -29,12 +29,18 @@ describe("email deliveries with mocked provider", () => {
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
   test("successful email updates shared delivery store visible to admin", async () => {
     await repository.sendEmail(null, payload);
-    expect(sgMail.send).toHaveBeenCalledWith({
+    const [url, options] = send.mock.calls[0];
+    expect(url).toBe("https://api.resend.com/emails");
+    expect(options).toMatchObject({
+      method: "POST",
+      headers: { Authorization: "Bearer re_test", "User-Agent": expect.any(String) },
+    });
+    expect(JSON.parse(options.body)).toEqual({
       to: payload.to,
       subject: "Verify",
       html: payload.html,
       text: "Verify",
-      from: { email: "sender@example.com", name: "FiFB" },
+      from: "FiFB <sender@example.com>",
     });
     const result = await request(app)
       .get("/api/v1/admin/email-deliveries?limit=1")
@@ -59,21 +65,21 @@ describe("email deliveries with mocked provider", () => {
     expect(result.body.data.items.map((item) => item.subject)).toEqual(["Second", "Verify"]);
   });
   test("provider failure records failed status and rethrows", async () => {
-    const error = Object.assign(new Error("Provider rejected"), { response: { body: { errors: ["invalid"] } } });
-    sgMail.send.mockRejectedValue(error);
-    await expect(repository.sendEmail(null, payload)).rejects.toBe(error);
+    send.mockResolvedValue(new Response("domain is not verified", { status: 403 }));
+    const message = "Resend rejected the email (403): domain is not verified";
+    await expect(repository.sendEmail(null, payload)).rejects.toThrow(message);
     expect(repository.listDeliveries()[0]).toMatchObject({
       status: "failed",
-      error_message: JSON.stringify(error.response.body),
+      error_message: message,
     });
   });
   test("missing configuration logs failure without contacting provider", async () => {
-    env.sendgrid.apiKey = "";
-    await expect(repository.sendEmail(null, payload)).rejects.toThrow("SendGrid configuration is incomplete");
-    expect(sgMail.send).not.toHaveBeenCalled();
+    env.resend.apiKey = "";
+    await expect(repository.sendEmail(null, payload)).rejects.toThrow("Resend configuration is incomplete");
+    expect(send).not.toHaveBeenCalled();
     expect(repository.listDeliveries()[0]).toMatchObject({
       status: "failed",
-      error_message: "SendGrid configuration is incomplete",
+      error_message: "Resend configuration is incomplete",
     });
   });
   test("delivery logs remain admin-only and pagination is validated", async () => {

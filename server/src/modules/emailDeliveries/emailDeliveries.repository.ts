@@ -1,31 +1,27 @@
 import type { QueryExecutor } from "../../db/database";
 import type { EmailPayload, DeliveryPayload, DeliveryRow } from "./emailDeliveries.types";
-import sgMail from "@sendgrid/mail";
 import { env } from "../../config/env";
 
 const memoryDeliveries: DeliveryRow[] = [];
 
-function createSendGridMessage(
+async function sendWithResend(
+  apiKey: string,
   fromEmail: string,
   { to, subject, html, text }: Pick<EmailPayload, "to" | "subject" | "html" | "text">,
 ) {
-  const message: { to: string; from: { email: string; name: string }; subject: string; text: string; html?: string } = {
-    to,
-    from: {
-      email: fromEmail,
-      name: env.sendgrid.fromName,
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "User-Agent": "fifb-api/1.0",
     },
-    subject,
-    text: text || subject,
-  };
-  if (html) message.html = html;
-  return message;
-}
-
-async function sendWithSendGrid(apiKey: string, message: ReturnType<typeof createSendGridMessage>) {
-  sgMail.setApiKey(apiKey);
-  const [response] = await sgMail.send(message);
-  return response?.headers?.["x-message-id"] || null;
+    body: JSON.stringify({ from: `${env.resend.fromName} <${fromEmail}>`, to, subject, html, text: text || subject }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(`Resend rejected the email (${response.status}): ${body}`);
+  return (JSON.parse(body) as { id?: string }).id || null;
 }
 
 async function logDelivery(_client: QueryExecutor | null, payload: DeliveryPayload) {
@@ -49,18 +45,18 @@ export async function sendEmail(
   client: QueryExecutor | null,
   { to, subject, html, text, templateKey, metadata, notificationId }: EmailPayload,
 ) {
-  const { apiKey, fromEmail } = env.sendgrid;
+  const { apiKey, fromEmail } = env.resend;
   if (!apiKey || !fromEmail) {
     await logDelivery(client, {
       to,
       subject,
       templateKey,
       status: "failed",
-      errorMessage: "SendGrid configuration is incomplete",
+      errorMessage: "Resend configuration is incomplete",
       metadata,
       notificationId,
     });
-    throw new Error("SendGrid configuration is incomplete");
+    throw new Error("Resend configuration is incomplete");
   }
 
   const pending = await logDelivery(client, {
@@ -73,16 +69,13 @@ export async function sendEmail(
   });
 
   try {
-    const messageId = await sendWithSendGrid(apiKey, createSendGridMessage(fromEmail, { to, subject, html, text }));
+    const messageId = await sendWithResend(apiKey, fromEmail, { to, subject, html, text });
     pending.status = "sent";
     pending.sent_at = new Date().toISOString();
-    pending.provider_message_id = messageId || null;
+    pending.provider_message_id = messageId;
   } catch (error) {
     pending.status = "failed";
-    const providerError = error as { response?: { body?: unknown }; message?: string };
-    pending.error_message = providerError.response?.body
-      ? JSON.stringify(providerError.response.body)
-      : providerError.message || String(error);
+    pending.error_message = error instanceof Error ? error.message : String(error);
     throw error;
   }
 }

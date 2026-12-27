@@ -26,11 +26,11 @@ services:
         value: "false"
       - key: CORS_ORIGIN
         sync: false
-      - key: SENDGRID_API_KEY
+      - key: RESEND_API_KEY
         sync: false
-      - key: SENDGRID_FROM_EMAIL
+      - key: RESEND_FROM_EMAIL
         sync: false
-      - key: SENDGRID_FROM_NAME
+      - key: RESEND_FROM_NAME
         value: FiFB
       - key: UPSTASH_REDIS_REST_URL
         sync: false

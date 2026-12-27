@@ -46,9 +46,9 @@ const envSchema = z.object({
     return toBool(value, false);
   }, z.boolean()),
   CORS_ORIGIN: optionalTrimmed.default("http://localhost:5173,http://localhost:5174,http://localhost:3000"),
-  SENDGRID_API_KEY: optionalTrimmed,
-  SENDGRID_FROM_EMAIL: optionalTrimmed,
-  SENDGRID_FROM_NAME: optionalTrimmed.default("FiFB"),
+  RESEND_API_KEY: optionalTrimmed,
+  RESEND_FROM_EMAIL: optionalTrimmed,
+  RESEND_FROM_NAME: optionalTrimmed.default("FiFB"),
   EXERCISEDB_API_URL: optionalTrimmed,
   EXERCISEDB_API_KEY: optionalTrimmed,
   EXERCISEDB_IMPORT_DELAY_MS: z.coerce.number().int().positive().default(350),
@@ -132,10 +132,10 @@ const env = {
   authDebugLogin: validated.AUTH_DEBUG_LOGIN,
   corsOrigin: validated.CORS_ORIGIN,
   corsOrigins: validated.corsOrigins,
-  sendgrid: {
-    apiKey: validated.SENDGRID_API_KEY,
-    fromEmail: validated.SENDGRID_FROM_EMAIL,
-    fromName: validated.SENDGRID_FROM_NAME,
+  resend: {
+    apiKey: validated.RESEND_API_KEY,
+    fromEmail: validated.RESEND_FROM_EMAIL,
+    fromName: validated.RESEND_FROM_NAME,
   },
   exercisedb: {
     apiUrl: validated.EXERCISEDB_API_URL,
