@@ -26,7 +26,7 @@ The workspace SDK used during development is at `../tmp/sdk/flutter`; it is igno
 Start the Nest backend and apply pending Flyway migrations, including V5. Add
 `http://localhost:5174` to `CORS_ORIGIN` in `server/.env`. To send verification/reset
 links to Flutter Web, set `FRONTEND_URL=http://localhost:5174` and restart the server.
-Email delivery requires the existing SendGrid settings.
+Email delivery requires the existing Resend settings.
 
 ```powershell
 flutter pub get

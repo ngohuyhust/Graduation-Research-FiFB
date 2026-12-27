@@ -13,7 +13,7 @@ flowchart LR
   D --> P[(PostgreSQL)]
   D --> C[(Redis / Upstash)]
   S --> C
-  D --> E[SendGrid]
+  D --> E[Resend]
 ```
 
 Module `socket/` chỉ còn đẩy thông báo; app Flutter chưa dùng nên không có trong sơ đồ. Flutter Web gọi cùng `/api/v1` và được CI dùng để chạy E2E.
@@ -124,7 +124,7 @@ export function mountRoutes(app: Express) {
 }
 ```
 
-- Prefix `/api` được giữ vì health check của Render và 161 lời gọi trong test có sẵn đang dùng nó.
+- Prefix `/api` được giữ cho web client cũ. Health check của Render và test đã chuyển sang `/api/v1`.
 - **Kiểu của đầu vào** đến từ kết quả `schema.parse(...)`, không phải khai báo lại. `errorHandler` đổi `ZodError` thành 400 `VALIDATION_ERROR`. Vì vậy chỉ handler được `parse` đầu vào; service không ném `ZodError`.
 - **`req.auth` và `req.user`** được khai báo trong `types/express.d.ts`.
 

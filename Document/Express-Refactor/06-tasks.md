@@ -237,7 +237,7 @@ Ngày 26/12/2026, `pre-express` (`6161487`) và Express (`0510e08`) đều đạ
 - [x] **P4-T1** Chạy đủ 14 kịch bản integration và Flyway `validate`.
 - [x] **P4-T2** Build Docker image, chạy thử và gọi health.
 - [x] **P4-T3** Mở draft PR để chạy CI, gồm E2E Flutter.
-- [ ] **P4-T4** Chạy toàn bộ bảng kiểm trên iPhone thật theo mục 6 của [05-testing-strategy.md](05-testing-strategy.md).
+- [ ] **P4-T4** Chạy toàn bộ bảng kiểm trên iPhone thật theo mục 6 của [05-testing-strategy.md](05-testing-strategy.md). Ngày 27/12/2026 mới thử trên Simulator với server Render: mở lại app vẫn đăng nhập, ghi hai set rồi mở lại buổi tập vẫn đủ hai set. Chưa thử đăng ký và OTP.
 - [x] **P4-C1** Reviewer đã kiểm tra 27/27 chỗ dùng `withTransaction` trên PostgreSQL thật. Chỉ lệnh đọc user trong `findSessionByHash` khi refresh chạy ngoài transaction, giống bản Nest. Cả 16 route public đều khớp contract.
 - [x] **P4-C2** Cập nhật `README.md`, `AGENTS.md` (gồm bỏ yêu cầu kiểm tra web client cũ), `API.md`, plan phát triển, spec recommendation và FiFB-Guide.
 - **P4-C3 — Bỏ.** Không sửa report GR2. Người dùng sẽ viết báo cáo mới từ đầu.
@@ -252,6 +252,7 @@ Ngày 26/12/2026, `pre-express` (`6161487`) và Express (`0510e08`) đều đạ
 - [x] **FIX-03** Khi hai yêu cầu refresh đồng thời dùng cùng một token, chỉ cho phép một yêu cầu thành công.
 - [x] **FIX-04** Khi đã cấu hình `REDIS_URL` nhưng không kết nối được Redis lúc khởi động, bảo đảm `/api/health` không bị treo và `SIGTERM` vẫn tắt được server.
 - [x] **FIX-05** Đọc được OTP, token đặt lại mật khẩu và phiên đăng nhập khi dùng Upstash. Trước đó Upstash tự giải mã JSON rồi `auth.repository.ts` giải mã lần nữa nên trả 500. Bản Nest cũng gặp lỗi này.
+- [ ] **FIX-06** Đổi dịch vụ gửi email từ SendGrid (hết hạn dùng thử) sang Resend. Code đã xong; còn thử gửi thật từ Render.
 
 ## P5. Bỏ prefix `/api` cũ
 
@@ -259,8 +260,8 @@ Ngày 26/12/2026, `pre-express` (`6161487`) và Express (`0510e08`) đều đạ
 
 - [x] **P5-T1** Đổi các lời gọi `/api/...` trong test sang `/api/v1/...`. Test phải pass khi server vẫn còn cả hai prefix.
 - [ ] **P5-C1** Đổi `healthCheckPath` trong `render.yaml` sang `/api/v1/health`, deploy và xác nhận Render báo healthy.
-- [ ] **P5-C2** Gộp `shared` và `v1Only` trong `routes.ts` thành một router, chỉ gắn vào `/api/v1`. Giữ `/api/docs` và `/api/openapi.json`.
-- [ ] **P5-T2** Test đường dẫn `/api/...` cũ trả 404 và `/api/v1` vẫn đủ 72 route. Sửa phần contract test về prefix `/api`.
-- [ ] **P5-C3** Cập nhật `README.md`, `API.md` và [03-api-contract.md](03-api-contract.md).
+- [x] **P5-C2** Gộp `shared` và `v1Only` trong `routes.ts` thành một router, chỉ gắn vào `/api/v1`. Giữ `/api/docs` và `/api/openapi.json`.
+- [x] **P5-T2** Test đường dẫn `/api/...` cũ trả 404 và `/api/v1` vẫn đủ 72 route. Sửa phần contract test về prefix `/api`.
+- [x] **P5-C3** Cập nhật `README.md`, `API.md` và [03-api-contract.md](03-api-contract.md).
 
 **Xong khi:** app trên iPhone vẫn đăng nhập và ghi set được, Render healthy, và không còn route nghiệp vụ nào ở `/api`. Web client cũ sẽ ngừng hoạt động hoàn toàn từ bước này.

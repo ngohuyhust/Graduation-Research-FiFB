@@ -10,7 +10,7 @@
 - [ ] Đạt toàn bộ [định nghĩa hoàn thành](README.md#định-nghĩa-hoàn-thành).
 - [ ] Snapshot contract không thay đổi kể từ commit baseline.
 - [ ] Đã soát hết bảng transaction trong [04-data-and-transactions.md](04-data-and-transactions.md).
-- [ ] Docker image build được; `/api/v1/health` và `/api/health` trả 200. Render đang dùng `/api/health`.
+- [ ] Docker image build được; `/api/v1/health` và `/api/health` trả 200. Render dùng `/api/v1/health`.
 - [ ] Đã kiểm tra trên iPhone thật theo mục 6 của [05-testing-strategy.md](05-testing-strategy.md).
 
 **Nếu chưa đạt trước ngày bảo vệ thì không merge.** Bản Nest vẫn dùng để demo được.

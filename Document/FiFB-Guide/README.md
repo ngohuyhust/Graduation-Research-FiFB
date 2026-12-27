@@ -47,7 +47,7 @@ flowchart LR
 
 - **Ai được gọi?** [Middleware xác thực](../../server/src/middlewares/auth.ts) kiểm tra bearer token, đọc lại tài khoản, trạng thái và email trước khi kiểm tra vai trò.
 - **Giá trị có hợp lệ?** Route gọi `schema.parse` theo thứ tự body, query, params. [Middleware xử lý lỗi](../../server/src/middlewares/errorHandler.ts) đổi lỗi Zod thành HTTP 400.
-- **Ai ghi dữ liệu?** [db.withTransaction](../../server/src/db/database.ts) dùng [pool](../../server/src/db/pool.ts) để mượn một kết nối. Service truyền cùng `client` cho mọi thao tác SQL trong giao dịch. Redis, SendGrid và Socket.IO có vòng đời riêng.
+- **Ai ghi dữ liệu?** [db.withTransaction](../../server/src/db/database.ts) dùng [pool](../../server/src/db/pool.ts) để mượn một kết nối. Service truyền cùng `client` cho mọi thao tác SQL trong giao dịch. Redis, Resend và Socket.IO có vòng đời riêng.
 - **Kết quả trở lại màn hình thế nào?** Với Flutter, `ApiClient.send` dựng request, giải JSON, kiểm tra HTTP status và trường success rồi trả phần data; HTTP 204 thành map rỗng. Với React, interceptor Axios trả `response.data.data` cho hàm của trang. Vì vậy route có thể trả cả phong bì `{success, data, message}` mà nơi hiển thị vẫn chỉ đọc `items` hoặc `user`. [HTTP Flutter](../../mobile/lib/core/api_client.dart#L19) · [HTTP React](../../client/src/api/httpClient.js)
 
 ## Tra theo module

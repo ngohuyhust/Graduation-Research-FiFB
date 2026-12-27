@@ -44,10 +44,10 @@ flowchart LR
     API --> SVC
     SVC --> PG[(PostgreSQL)]
     SVC --> RD[(Redis hoặc Upstash)]
-    SVC --> MAIL[SendGrid]
+    SVC --> MAIL[Resend]
 ```
 
-PostgreSQL giữ người dùng, bài tập, lịch, buổi tập và các set đã đồng bộ. Redis phục vụ phiên xác thực, cache và giới hạn tần suất. SendGrid phục vụ xác minh email và đặt lại mật khẩu. Điện thoại gọi API qua HTTP(S). Mọi cấu hình kết nối database, Redis, JWT secret và SendGrid thuộc về server.
+PostgreSQL giữ người dùng, bài tập, lịch, buổi tập và các set đã đồng bộ. Redis phục vụ phiên xác thực, cache và giới hạn tần suất. Resend phục vụ xác minh email và đặt lại mật khẩu. Điện thoại gọi API qua HTTP(S). Mọi cấu hình kết nối database, Redis, JWT secret và Resend thuộc về server.
 
 ### Các nhóm API cần biết
 
@@ -123,7 +123,7 @@ DB_SSL=false
 REDIS_DISABLED=true
 ```
 
-Dùng hai chuỗi JWT khác nhau, mỗi chuỗi ít nhất 32 ký tự. Có thể chạy `openssl rand -hex 32` hai lần để tạo riêng `JWT_ACCESS_SECRET` và `JWT_REFRESH_SECRET`. Chế độ local này dùng kho phiên dự phòng trong bộ nhớ, nên giữ tiến trình API chạy khi thử khôi phục phiên. Muốn thử hành vi qua lần khởi động lại server, dùng Redis như CI. Để thử email đầu-cuối, cấu hình `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL` và `FRONTEND_URL` trỏ về trang người nhận mở được.
+Dùng hai chuỗi JWT khác nhau, mỗi chuỗi ít nhất 32 ký tự. Có thể chạy `openssl rand -hex 32` hai lần để tạo riêng `JWT_ACCESS_SECRET` và `JWT_REFRESH_SECRET`. Chế độ local này dùng kho phiên dự phòng trong bộ nhớ, nên giữ tiến trình API chạy khi thử khôi phục phiên. Muốn thử hành vi qua lần khởi động lại server, dùng Redis như CI. Để thử email đầu-cuối, cấu hình `RESEND_API_KEY`, `RESEND_FROM_EMAIL` và `FRONTEND_URL` trỏ về trang người nhận mở được.
 
 Trong `server/flyway/.env`, Flyway chạy **trong Docker**, nên kết nối tới cổng của Mac qua tên host sau.
 
@@ -250,7 +250,7 @@ Nếu mục tiêu là phát hành công khai, dành riêng một mốc cho ảnh
 | Mở được app, đăng nhập báo lỗi kết nối hoặc 404 | Xem URL đã biên dịch vào app, hậu tố `/api/v1`, HTTPS và kết quả health trên chính thiết bị. Xem HTTP status của login trong log API. |
 | Health OK nhưng Explore/gợi ý lỗi | Kiểm tra `flyway info`, hai kết nối API/Flyway có cùng DB, hồ sơ tập và dụng cụ đã lưu. Health trả về giá trị cố định. |
 | Đăng nhập được nhưng mở lại mất phiên | Đối chiếu lỗi secure storage, Bundle ID/Team/entitlements của bản đã ký và phản hồi refresh trên server. Kiểm tra server local có vừa khởi động lại khi dùng kho phiên trong bộ nhớ hay không. |
-| Email xác minh không đến hoặc link mở sai nơi | Kiểm tra cấu hình người gửi SendGrid và `FRONTEND_URL` trên API. Dùng OTP hoặc form nhập token phù hợp với luồng hiện tại. |
+| Email xác minh không đến hoặc link mở sai nơi | Kiểm tra cấu hình người gửi Resend và `FRONTEND_URL` trên API. Dùng OTP hoặc form nhập token phù hợp với luồng hiện tại. |
 
 ## 10. Kết luận review và thứ tự triển khai
 

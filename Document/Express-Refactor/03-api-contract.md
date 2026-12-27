@@ -4,12 +4,19 @@ Bảng route và đầu vào dưới đây được trích từ metadata của �
 
 **Quy tắc:** trong đợt refactor, client không được nhận ra khác biệt. Ngoại lệ duy nhất là mã lỗi 409, xem mục 5.
 
+**Khi sửa route Express về sau:**
+
+- Kiểm tra app Flutter vẫn gọi đúng qua `/api/v1`. Web client cũ không thuộc phạm vi nghiệm thu.
+- Giữ các route chung ở `/api`; route chỉ có ở v1 thì để dưới `/api/v1`.
+- Giữ nguyên khung response, tên field, kiểm tra quyền và luồng đăng nhập, trừ khi task yêu cầu đổi contract.
+- Dùng lại schema Zod có sẵn. Khi sửa auth, phân biệt refresh token của app native (trong body) với cookie của web.
+
 ## 1. Đường dẫn và phiên bản
 
 | Prefix | Client | Route |
 |---|---|---|
 | `/api/v1` | Flutter (iOS, Android, Web) | Tất cả 72 route |
-| `/api` | Không còn client cần hỗ trợ. Health check của Render và test có sẵn vẫn dùng | 59 route có bản "cả hai" |
+| `/api` | Web client cũ. Giữ lại theo quyết định ngày 27/12/2026, xem P5 | 59 route có bản "cả hai" |
 
 - 13 route **v1** phải trả 404 khi gọi qua `/api`.
 - Phiên bản lạ như `/api/v2/...` trả 404.

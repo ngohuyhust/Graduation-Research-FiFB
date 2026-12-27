@@ -26,7 +26,7 @@ flowchart LR
   API --> DB[(PostgreSQL)]
   API --> Redis[(Redis / Upstash)]
   Socket --> API
-  API --> Email[SendGrid]
+  API --> Email[Resend]
 ```
 
 The application code lives in:
@@ -123,7 +123,7 @@ Edit `server/.env`:
 - `JWT_ACCESS_SECRET`
 - `JWT_REFRESH_SECRET`
 - `CORS_ORIGIN` (`http://localhost:5173,http://localhost:3000` for local native + Docker Compose frontend)
-- SendGrid values if using email verification/password reset
+- Resend values if using email verification/password reset
 - Redis or Upstash values if `REDIS_DISABLED=false`
 
 PowerShell blocks `npm.ps1` on this machine, so use `npm.cmd`.
@@ -273,7 +273,7 @@ GitHub Actions runs server lint/build/tests, client lint/build, and the same Fly
 `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 
 Backend unit/HTTP tests override service settings before loading `.env`, so they do not connect
-to developer Redis, PostgreSQL or SendGrid. Formatting accepts native Windows and Unix line endings.
+to developer Redis, PostgreSQL or Resend. Formatting accepts native Windows and Unix line endings.
 CI also checks formatting and TypeScript types, verifies V1/V2 in an isolated schema, and runs
 the integration suite against an empty public schema with PostgreSQL and Redis.
 

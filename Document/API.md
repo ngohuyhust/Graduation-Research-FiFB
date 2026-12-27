@@ -47,7 +47,7 @@ management are follow-up work.
 - Refresh/session/reset token hashes and email verification OTP hashes are stored in Redis when enabled.
 - If `REDIS_DISABLED=true`, the backend uses an in-memory fallback for local development only.
 - The auth store persists hashes for opaque refresh/reset tokens and verification OTPs.
-- Register creates `status = pending_verification`, sends verification email through SendGrid after the account transaction commits, and activates the account after verification.
+- Register creates `status = pending_verification`, sends verification email through Resend after the account transaction commits, and activates the account after verification.
 
 Use access tokens as:
 
@@ -212,7 +212,7 @@ Notifications are scoped to the recipient. Marking all as read returns HTTP 204.
 | GET    | `/admin/recommendation-templates` | Admin | List all core templates by days per week, including unapproved ones. |
 | PATCH  | `/admin/recommendation-templates/:id/review` | Admin | Set the boolean `approved` field. |
 | GET    | `/admin/audit-logs`               | Admin | List audit logs; filters: `action`, `entityType`, `actorId`. |
-| GET    | `/admin/email-deliveries`         | Admin | Runtime-only SendGrid delivery attempts from current process.    |
+| GET    | `/admin/email-deliveries`         | Admin | Runtime-only Resend delivery attempts from current process.    |
 
 The template list returns `data.ruleVersion` (the active recommendation rule version) and `data.items`.
 Each template includes `id`, `title`, `daysPerWeek`, `schedule` (ISO weekdays), `slots` (movement patterns grouped by training day), `approved`, `reviewedBy` (nullable account ID), and `updatedAt`.

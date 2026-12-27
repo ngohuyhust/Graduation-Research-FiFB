@@ -4,9 +4,9 @@ Khi Lan đăng ký nhưng chưa thấy thư, Admin cần biết FiFB đã gọi 
 
 ## Lần theo mã khi mở lịch sử gửi thư của API
 
-[AdminEmailDeliveriesPage.jsx · AdminEmailDeliveriesPage](../../../client/src/pages/admin/AdminEmailDeliveriesPage.jsx#L12) → [adminApi.js · emailDeliveries](../../../client/src/api/adminApi.js#L13) → [GET /admin/email-deliveries](../../../server/src/modules/admin/admin.routes.ts) → [EmailDeliveriesService.list](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5) → [EmailDeliveriesRepository.listDeliveries](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L90)
+[AdminEmailDeliveriesPage.jsx · AdminEmailDeliveriesPage](../../../client/src/pages/admin/AdminEmailDeliveriesPage.jsx#L12) → [adminApi.js · emailDeliveries](../../../client/src/api/adminApi.js#L13) → [GET /admin/email-deliveries](../../../server/src/modules/admin/admin.routes.ts) → [EmailDeliveriesService.list](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5) → [EmailDeliveriesRepository.listDeliveries](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts)
 
-useAsync yêu cầu 50 lần gửi gần nhất. listDeliveries sao chép rồi đảo mảng, list cắt theo page và limit và trả items cùng tổng. DataTable đọc bản ghi để vẽ trạng thái. Có một chi tiết khi dò giao diện: cột người nhận đọc row.to nhưng logDelivery đặt tên trường recipient_email, nên dòng có địa chỉ vẫn có thể hiện dấu gạch. Gửi email là đường khác: AuthService.register gọi sendEmail sau giao dịch đăng ký. logDelivery trả tham chiếu đến chính phần tử trong mảng nên việc gán pending.status sau khi SendGrid trả về cũng đổi dòng Admin đọc lại.
+useAsync yêu cầu 50 lần gửi gần nhất. listDeliveries sao chép rồi đảo mảng, list cắt theo page và limit và trả items cùng tổng. DataTable đọc bản ghi để vẽ trạng thái. Có một chi tiết khi dò giao diện: cột người nhận đọc row.to nhưng logDelivery đặt tên trường recipient_email, nên dòng có địa chỉ vẫn có thể hiện dấu gạch. Gửi email là đường khác: AuthService.register gọi sendEmail sau giao dịch đăng ký. logDelivery trả tham chiếu đến chính phần tử trong mảng nên việc gán pending.status sau khi Resend trả về cũng đổi dòng Admin đọc lại.
 
 ```mermaid
 sequenceDiagram
@@ -36,18 +36,18 @@ sequenceDiagram
     participant A as AuthService
     participant R as EmailDeliveriesRepository
     participant M as memoryDeliveries
-    participant S as SendGrid
+    participant S as Resend
     A->>R: sendEmail với địa chỉ, nội dung và templateKey
     alt Thiếu API key hoặc địa chỉ gửi
         R->>M: logDelivery tạo dòng failed
         R-->>A: Ném lỗi cấu hình
     else Đủ cấu hình
         R->>M: logDelivery tạo pending và trả row
-        R->>S: sendWithSendGrid gửi message
-        alt SendGrid chấp nhận
-            S-->>R: Header có thể có x-message-id
+        R->>S: sendWithResend gửi message
+        alt Resend chấp nhận
+            S-->>R: Trả id của email
             R->>M: Đổi cùng row thành sent và ghi sent_at
-        else SendGrid báo lỗi
+        else Resend báo lỗi
             R->>M: Đổi cùng row thành failed và lưu lý do
             R-->>A: Ném lại lỗi của nhà cung cấp
         end
@@ -62,7 +62,7 @@ Người dùng của web và Flutter đều có thể kích hoạt gửi thư qu
 
 1. Auth tạo nội dung thư xác minh hoặc đặt lại mật khẩu và chuyển người nhận, tiêu đề, nội dung cho bộ gửi email.
 
-2. Nếu thiếu cấu hình SendGrid, hệ thống ghi failed và báo lỗi. Nếu có cấu hình, hệ thống ghi pending, gọi SendGrid, rồi chuyển thành sent và lưu mã của nhà cung cấp nếu có, hoặc failed kèm lỗi.
+2. Nếu thiếu cấu hình Resend, hệ thống ghi failed và báo lỗi. Nếu có cấu hình, hệ thống ghi pending, gọi Resend, rồi chuyển thành sent và lưu mã của nhà cung cấp nếu có, hoặc failed kèm lỗi.
 
 3. Admin mở trang email để xem các lần gửi mới trước. Danh sách được giữ trong bộ nhớ của tiến trình API; khi tiến trình khởi động lại, lịch sử trong bộ nhớ mất.
 
@@ -85,21 +85,17 @@ Xem [cách gắn tiền tố](../../../server/src/routes.ts) và [route Express]
 ### [emailDeliveries.service.ts](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts)
 
 
-- [EmailDeliveriesService.list(query)](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5) — Lấy danh sách trong bộ nhớ, tính chỉ số bắt đầu, cắt đúng số phần tử của trang rồi thêm tổng số bản ghi. Gọi [EmailDeliveriesRepository.listDeliveries](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L90). Được gọi từ [GET /admin/email-deliveries](../../../server/src/modules/admin/admin.routes.ts).
+- [EmailDeliveriesService.list(query)](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5) — Lấy danh sách trong bộ nhớ, tính chỉ số bắt đầu, cắt đúng số phần tử của trang rồi thêm tổng số bản ghi. Gọi [EmailDeliveriesRepository.listDeliveries](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts). Được gọi từ [GET /admin/email-deliveries](../../../server/src/modules/admin/admin.routes.ts).
 
 ### [emailDeliveries.repository.ts](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts)
 
-- [EmailDeliveriesRepository.hasSendGridConfig()](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Kiểm tra có cả API key và địa chỉ người gửi. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L48).
+- [EmailDeliveriesRepository.sendWithResend(apiKey, fromEmail, email)](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Gửi yêu cầu tới API của Resend rồi trả `id` của email. Resend trả lỗi thì ném lỗi kèm mã HTTP và nội dung. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts).
 
-- [EmailDeliveriesRepository.createSendGridMessage({ to, subject, html, text })](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L8) — Ghép địa chỉ người nhận, người gửi, tiêu đề, văn bản và HTML thành payload của SendGrid. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L48).
+- [EmailDeliveriesRepository.logDelivery(_client, payload)](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Tạo dòng nhật ký với mã tăng theo độ dài mảng và thời điểm hiện tại. Trả chính đối tượng vừa thêm để bên gửi cập nhật tiếp. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts).
 
-- [EmailDeliveriesRepository.sendWithSendGrid(message)](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L25) — Gắn API key, gọi SendGrid rồi đọc x-message-id trong header phản hồi. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L48).
+- [EmailDeliveriesRepository.sendEmail(client, { to, subject, html, text, templateKey, metadata, notificationId })](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Thiếu cấu hình thì ghi failed và ném lỗi. Nếu đủ, ghi pending trước khi gửi; thành công cập nhật sent, sent_at và mã nhà cung cấp, lỗi thì ghi failed cùng lý do rồi ném tiếp. Gọi [EmailDeliveriesRepository.logDelivery](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts), [EmailDeliveriesRepository.sendWithResend](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts). Được gọi từ [AuthService.register](../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.requestPasswordReset](../../../server/src/modules/auth/auth.service.ts#L182).
 
-- [EmailDeliveriesRepository.logDelivery(_client, payload)](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L31) — Tạo dòng nhật ký với mã tăng theo độ dài mảng và thời điểm hiện tại. Trả chính đối tượng vừa thêm để bên gửi cập nhật tiếp. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L48).
-
-- [EmailDeliveriesRepository.sendEmail(client, { to, subject, html, text, templateKey, metadata, notificationId })](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L48) — Thiếu cấu hình thì ghi failed và ném lỗi. Nếu đủ, ghi pending trước khi gửi; thành công cập nhật sent, sent_at và mã nhà cung cấp, lỗi thì ghi failed cùng lý do rồi ném tiếp. Gọi [EmailDeliveriesRepository.hasSendGridConfig](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts), [EmailDeliveriesRepository.logDelivery](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L31), [EmailDeliveriesRepository.sendWithSendGrid](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L25), [EmailDeliveriesRepository.createSendGridMessage](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L8). Được gọi từ [AuthService.register](../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.requestPasswordReset](../../../server/src/modules/auth/auth.service.ts#L182).
-
-- [EmailDeliveriesRepository.listDeliveries()](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts#L90) — Sao chép mảng rồi đảo thứ tự để Admin thấy lần gửi mới nhất trước. Được gọi từ [EmailDeliveriesService.list](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5).
+- [EmailDeliveriesRepository.listDeliveries()](../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Sao chép mảng rồi đảo thứ tự để Admin thấy lần gửi mới nhất trước. Được gọi từ [EmailDeliveriesService.list](../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5).
 
 ### [emailDeliveries.validation.ts](../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts)
 

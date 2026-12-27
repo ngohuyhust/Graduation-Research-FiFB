@@ -116,7 +116,7 @@ export async function get(userId: string, db: QueryExecutor = db) {}
 export async function get(userId: string, client: QueryExecutor = db) {}
 ```
 
-4. Không gọi API ngoài (SendGrid, LLM) trong transaction.
+4. Không gọi API ngoài (Resend, LLM) trong transaction.
 
 Danh sách chỗ phải soát nằm trong [04-data-and-transactions.md](04-data-and-transactions.md).
 
