@@ -24,7 +24,7 @@ describe("audit behind admin endpoints", () => {
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
   test("filters and pagination use bound SQL parameters", async () => {
     const result = await request(app)
-      .get(`/api/admin/audit-logs?action=trainer.verify&entityType=trainer&actorId=${id}&page=2&limit=5`)
+      .get(`/api/v1/admin/audit-logs?action=trainer.verify&entityType=trainer&actorId=${id}&page=2&limit=5`)
       .set("Authorization", auth(actor))
       .expect(200);
     expect(result.body.data).toEqual({
@@ -67,14 +67,14 @@ describe("audit behind admin endpoints", () => {
     expect(query).not.toHaveBeenCalled();
   });
   test("admin-only access and validation remain enforced", async () => {
-    await request(app).get("/api/admin/audit-logs").expect(401);
+    await request(app).get("/api/v1/admin/audit-logs").expect(401);
     for (const role of ["user", "trainer"]) {
       actor.role = role;
-      await request(app).get("/api/admin/audit-logs").set("Authorization", auth(actor)).expect(403);
+      await request(app).get("/api/v1/admin/audit-logs").set("Authorization", auth(actor)).expect(403);
     }
     actor.role = "admin";
-    await request(app).get("/api/admin/audit-logs?actorId=bad").set("Authorization", auth(actor)).expect(400);
-    await request(app).get("/api/admin/audit-logs?limit=101").set("Authorization", auth(actor)).expect(400);
+    await request(app).get("/api/v1/admin/audit-logs?actorId=bad").set("Authorization", auth(actor)).expect(400);
+    await request(app).get("/api/v1/admin/audit-logs?limit=101").set("Authorization", auth(actor)).expect(400);
     expect(query).not.toHaveBeenCalled();
   });
 });

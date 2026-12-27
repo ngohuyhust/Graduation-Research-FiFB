@@ -40,7 +40,7 @@ describe("Express workout plans with real repository and transaction handling", 
   const auth = (actor) => `Bearer ${signAccessToken(actor)}`;
   test("create parses defaults, enforces active exercises and commits items with plan", async () => {
     const response = await request(app)
-      .post("/api/workout-plans")
+      .post("/api/v1/workout-plans")
       .set("Authorization", auth(actor))
       .send({ title: " Push ", items: [{ exerciseId: id, restSeconds: 0 }] })
       .expect(201);
@@ -75,7 +75,7 @@ describe("Express workout plans with real repository and transaction handling", 
     active = state !== "inactive";
     const item = { exerciseId: id, dayNumber: 1, sortOrder: 1 };
     await request(app)
-      .post("/api/workout-plans")
+      .post("/api/v1/workout-plans")
       .set("Authorization", auth(actor))
       .send({ title: "Push", items: state === "duplicate" ? [item, item] : [item] })
       .expect(state === "duplicate" ? 409 : 400);
@@ -108,10 +108,10 @@ describe("Express workout plans with real repository and transaction handling", 
     expect(pool.query).toHaveBeenNthCalledWith(2, expect.stringContaining("WHERE i.workout_plan_id = $1"), [id]);
   });
   test("list is scoped to owner and archive retains 200 response", async () => {
-    await request(app).get("/api/workout-plans?page=2&limit=5").set("Authorization", auth(actor)).expect(200);
+    await request(app).get("/api/v1/workout-plans?page=2&limit=5").set("Authorization", auth(actor)).expect(200);
     expect(queries.at(-1)[1]).toEqual([userId, 5, 5]);
     const response = await request(app)
-      .delete(`/api/workout-plans/${id}`)
+      .delete(`/api/v1/workout-plans/${id}`)
       .set("Authorization", auth(actor))
       .expect(200);
     expect(response.body.message).toBe("Workout plan archived");
@@ -119,7 +119,7 @@ describe("Express workout plans with real repository and transaction handling", 
   });
   test("updating items uses one transaction and allows clearing all items", async () => {
     await request(app)
-      .patch(`/api/workout-plans/${id}`)
+      .patch(`/api/v1/workout-plans/${id}`)
       .set("Authorization", auth(actor))
       .send({ items: [] })
       .expect(200);
@@ -145,24 +145,24 @@ describe("Express workout plans with real repository and transaction handling", 
   test.each(["get", "patch", "delete"])("%s rejects a plan owned by another user", async (method) => {
     owned = false;
     await request(app)
-      [method](`/api/workout-plans/${id}`)
+      [method](`/api/v1/workout-plans/${id}`)
       .set("Authorization", auth(actor))
       .send(method === "patch" ? { title: "Changed" } : undefined)
       .expect(404);
     if (method === "patch") expect(queries.at(-1)[0]).toBe("ROLLBACK");
   });
   test("guards and validation run before business queries; admin remains allowed", async () => {
-    await request(app).get("/api/workout-plans").expect(401);
+    await request(app).get("/api/v1/workout-plans").expect(401);
     actor.status = "locked";
-    await request(app).get("/api/workout-plans").set("Authorization", auth(actor)).expect(403);
+    await request(app).get("/api/v1/workout-plans").set("Authorization", auth(actor)).expect(403);
     actor.status = "active";
     actor.email_verified_at = null;
-    await request(app).get("/api/workout-plans").set("Authorization", auth(actor)).expect(403);
+    await request(app).get("/api/v1/workout-plans").set("Authorization", auth(actor)).expect(403);
     actor.email_verified_at = "2026-01-01";
     actor.role = "admin";
-    await request(app).get("/api/workout-plans/bad").set("Authorization", auth(actor)).expect(400);
+    await request(app).get("/api/v1/workout-plans/bad").set("Authorization", auth(actor)).expect(400);
     expect(queries).toEqual([]);
-    await request(app).get("/api/workout-plans").set("Authorization", auth(actor)).expect(200);
+    await request(app).get("/api/v1/workout-plans").set("Authorization", auth(actor)).expect(200);
   });
 
   test.each([

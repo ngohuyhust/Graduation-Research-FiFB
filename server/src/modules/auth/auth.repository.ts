@@ -89,12 +89,9 @@ export async function findSessionByHash(_client: QueryExecutor, refreshTokenHash
 }
 
 export async function revokeSessionByHash(_client: QueryExecutor, refreshTokenHash: string) {
-  const session = await redisGetJson<StoredSession>(`session:${refreshTokenHash}`);
-  if (session) {
-    await redisDelete(`session:${refreshTokenHash}`);
-    return;
-  }
-  memory.sessions.delete(refreshTokenHash);
+  const redis = await getRedisClient();
+  if (redis) return (await redis.del(`session:${refreshTokenHash}`)) === 1;
+  return memory.sessions.delete(refreshTokenHash);
 }
 
 export async function revokeUserSessions(_client: QueryExecutor, userId: string) {

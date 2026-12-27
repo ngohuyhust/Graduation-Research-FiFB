@@ -126,6 +126,7 @@ describe("Auth service", () => {
       status: "active",
       email_verified_at: "2026-01-01",
     });
+    repository.revokeSessionByHash.mockResolvedValue(true);
     const result = await service.refresh("old-refresh-token", meta);
     expect(repository.findSessionByHash).toHaveBeenCalledWith(client, hashToken("old-refresh-token"));
     expect(repository.revokeSessionByHash).toHaveBeenCalledWith(client, hashToken("old-refresh-token"));

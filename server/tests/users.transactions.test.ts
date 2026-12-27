@@ -5,7 +5,7 @@ const { pool } = require("../src/db/pool");
 const users = require("../src/modules/users/users.repository");
 const service = require("../src/modules/users/users.service");
 const { createAudit } = require("../src/modules/audit/audit.repository");
-const { createNotification } = require("../src/modules/notifications/notifications.repository");
+const { createNotification, publishNotification } = require("../src/modules/notifications/notifications.repository");
 
 describe("user status transaction boundary", () => {
   let client;
@@ -19,7 +19,11 @@ describe("user status transaction boundary", () => {
   });
 
   test("success commits only after audit and notification complete", async () => {
+    const notification = { id: "notification", recipient_id: "member" };
+    createNotification.mockResolvedValue(notification);
     await service.updateUserStatus({ userId: "admin" }, "member", "locked");
+    expect(publishNotification).toHaveBeenCalledWith(notification);
+    expect(publishNotification.mock.invocationCallOrder[0]).toBeGreaterThan(client.query.mock.invocationCallOrder[1]);
     expect(users.setStatus).toHaveBeenCalledWith(client, "member", "locked");
     expect(createAudit).toHaveBeenCalledWith(client, expect.objectContaining({ entityId: "member" }));
     expect(createNotification).toHaveBeenCalledWith(client, expect.objectContaining({ recipientId: "member" }));
@@ -34,6 +38,7 @@ describe("user status transaction boundary", () => {
     (target === "audit" ? createAudit : createNotification).mockRejectedValue(failure);
     await expect(service.updateUserStatus({ userId: "admin" }, "member", "locked")).rejects.toBe(failure);
     expect(client.query.mock.calls).toEqual([["BEGIN"], ["ROLLBACK"]]);
+    expect(publishNotification).not.toHaveBeenCalled();
     expect(client.release).toHaveBeenCalledTimes(1);
   });
 });

@@ -8,7 +8,7 @@ function createRedisStore(prefix: string) {
   const redisConfigured =
     !env.redisDisabled && ((env.upstashRedisUrl && env.upstashRedisToken) || Boolean(env.redisUrl));
   if (!redisConfigured) return undefined;
-  return new RedisStore({
+  const store = new RedisStore({
     prefix,
     sendCommand: async (...args) => {
       const redis = await getRedisClient();
@@ -16,6 +16,10 @@ function createRedisStore(prefix: string) {
       return redis.sendCommand(args) as Promise<string | number | boolean | Array<string | number | boolean>>;
     },
   });
+  // Store nap script ngay khi tao. Neu Redis chua san sang, no tu nap lai o request sau.
+  store.incrementScriptSha.catch(() => undefined);
+  store.getScriptSha.catch(() => undefined);
+  return store;
 }
 
 function createRateLimiter(options: Partial<Options>) {

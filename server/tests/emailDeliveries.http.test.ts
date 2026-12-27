@@ -37,7 +37,7 @@ describe("email deliveries with mocked provider", () => {
       from: { email: "sender@example.com", name: "FiFB" },
     });
     const result = await request(app)
-      .get("/api/admin/email-deliveries?limit=1")
+      .get("/api/v1/admin/email-deliveries?limit=1")
       .set("Authorization", auth(actor))
       .expect(200);
     expect(result.body.data.items[0]).toMatchObject({
@@ -77,13 +77,13 @@ describe("email deliveries with mocked provider", () => {
     });
   });
   test("delivery logs remain admin-only and pagination is validated", async () => {
-    await request(app).get("/api/admin/email-deliveries").expect(401);
+    await request(app).get("/api/v1/admin/email-deliveries").expect(401);
     for (const role of ["user", "trainer"]) {
       actor.role = role;
-      await request(app).get("/api/admin/email-deliveries").set("Authorization", auth(actor)).expect(403);
+      await request(app).get("/api/v1/admin/email-deliveries").set("Authorization", auth(actor)).expect(403);
     }
     actor.role = "admin";
-    await request(app).get("/api/admin/email-deliveries?page=0").set("Authorization", auth(actor)).expect(400);
+    await request(app).get("/api/v1/admin/email-deliveries?page=0").set("Authorization", auth(actor)).expect(400);
   });
 });
 

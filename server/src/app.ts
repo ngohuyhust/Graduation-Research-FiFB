@@ -33,7 +33,9 @@ export function createApp() {
   app.use(express.json({ limit: "1mb" }));
   app.use(
     morgan(":method :url :status :res[content-length] - :response-time ms :request-id", {
-      skip: () => env.nodeEnv === "test",
+      // Render goi health lien tuc; chi ghi log khi health loi.
+      skip: (req, res) =>
+        env.nodeEnv === "test" || (res.statusCode < 400 && /^\/api(\/v1)?\/health$/.test((req as Request).originalUrl)),
       stream: { write: (message) => logger.info(message.trim(), { type: "http" }) },
     }),
   );

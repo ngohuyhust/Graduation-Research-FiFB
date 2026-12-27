@@ -49,6 +49,33 @@ describe("refresh token rotation with in-memory sessions", () => {
       .expect(401);
   });
 
+  test("concurrent refreshes with the same token succeed only once", async () => {
+    const path = "/api/v1/auth/mobile";
+    const login = await request(app)
+      .post(path + "/login")
+      .send(credentials)
+      .expect(200);
+    const { refreshToken } = login.body.data;
+    // Hold both reads until each request has seen the still-valid session.
+    let waiting = 0;
+    let release;
+    const bothRead = new Promise((resolve) => (release = resolve));
+    db.query.mockImplementation(async () => {
+      if (++waiting === 2) release();
+      await bothRead;
+      return { rows: [user] };
+    });
+    const responses = await Promise.all(
+      [1, 2].map(() =>
+        request(app)
+          .post(path + "/refresh")
+          .send({ refreshToken }),
+      ),
+    );
+    db.query.mockResolvedValue({ rows: [user] });
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 401]);
+  });
+
   test("web clients rotate the HTTP-only cookie and cannot reuse it", async () => {
     const login = await request(app).post("/api/v1/auth/login").send(credentials).expect(200);
     const cookie = login.headers["set-cookie"][0].split(";")[0];

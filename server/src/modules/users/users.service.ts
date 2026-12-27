@@ -42,7 +42,7 @@ export async function updateUserStatus(
   status: UserStatus,
   requestMeta: { ipAddress?: string; userAgent?: string } = {},
 ) {
-  const user = await db.withTransaction(async (client) => {
+  const { user, notification } = await db.withTransaction(async (client) => {
     const updated = await usersRepository.setStatus(client, targetUserId, status);
     if (!updated.user) throw new AppError(codes.NOT_FOUND, "User not found", 404);
     await auditRepository.createAudit(client, {
@@ -55,7 +55,7 @@ export async function updateUserStatus(
       ipAddress: requestMeta.ipAddress,
       userAgent: requestMeta.userAgent,
     });
-    await notificationsRepository.createNotification(client, {
+    const notification = await notificationsRepository.createNotification(client, {
       recipientId: targetUserId,
       actorId: actor.userId,
       type: `account_${status}`,
@@ -63,7 +63,8 @@ export async function updateUserStatus(
       isImportant: true,
       metadata: { userId: targetUserId },
     });
-    return updated.user;
+    return { user: updated.user, notification };
   });
+  await notificationsRepository.publishNotification(notification);
   return { user: publicUser(user) };
 }

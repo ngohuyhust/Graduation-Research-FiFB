@@ -87,12 +87,20 @@ export async function getRedisClient(): Promise<RedisClient | null> {
   if (connecting) return connecting;
 
   if (env.upstashRedisUrl && env.upstashRedisToken) {
-    redisClient = createUpstashAdapter(new Redis({ url: env.upstashRedisUrl, token: env.upstashRedisToken }));
+    // Tra ve chuoi nhu Redis TCP; mac dinh Upstash tu JSON.parse lam auth.repository parse lan hai va loi.
+    redisClient = createUpstashAdapter(
+      new Redis({ url: env.upstashRedisUrl, token: env.upstashRedisToken, automaticDeserialization: false }),
+    );
     return redisClient;
   }
 
   if (!env.redisUrl) return null;
-  const client = createClient({ url: env.redisUrl });
+  // Lan ket noi dau that bai thi bao loi ngay; chi tu ket noi lai khi da tung ket noi duoc.
+  let connected = false;
+  const client = createClient({
+    url: env.redisUrl,
+    socket: { reconnectStrategy: (retries) => (connected ? Math.min(retries * 50, 500) : false) },
+  });
   tcpClient = client;
   client.on("error", (error) => {
     logger.error("Redis error", { error });
@@ -100,6 +108,7 @@ export async function getRedisClient(): Promise<RedisClient | null> {
   connecting = (async () => {
     try {
       await client.connect();
+      connected = true;
       redisClient = createTcpAdapter(client);
       return redisClient;
     } catch (error) {

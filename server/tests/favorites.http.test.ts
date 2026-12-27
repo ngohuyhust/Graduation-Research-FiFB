@@ -42,12 +42,15 @@ describe("Express favorites", () => {
     await request(app).get(path).set("Authorization", token(actor)).expect(403);
   });
   test("list, idempotent add and delete preserve identity and response contract", async () => {
-    const list = await request(app).get("/api/favorites?page=2&limit=5").set("Authorization", token(actor)).expect(200);
+    const list = await request(app)
+      .get("/api/v1/favorites?page=2&limit=5")
+      .set("Authorization", token(actor))
+      .expect(200);
     expect(repository.list).toHaveBeenCalledWith(userId, { page: 2, limit: 5 });
     expect(list.body.data).toEqual({ items: [{ id: exerciseId }], page: 2, limit: 5, total: 1, totalPages: 1 });
     for (let i = 0; i < 2; i++) {
       const added = await request(app)
-        .post("/api/favorites")
+        .post("/api/v1/favorites")
         .set("Authorization", token(actor))
         .send({ exerciseId, userId: exerciseId })
         .expect(201);
@@ -59,7 +62,7 @@ describe("Express favorites", () => {
     }
     expect(repository.add).toHaveBeenCalledWith(expect.anything(), userId, exerciseId);
     const deleted = await request(app)
-      .delete(`/api/favorites/${exerciseId}`)
+      .delete(`/api/v1/favorites/${exerciseId}`)
       .set("Authorization", token(actor))
       .expect(204);
     expect(deleted.text).toBe("");
@@ -67,18 +70,18 @@ describe("Express favorites", () => {
   });
   test("inactive exercise and invalid inputs do not insert", async () => {
     await request(app)
-      .post("/api/favorites")
+      .post("/api/v1/favorites")
       .set("Authorization", token(actor))
       .send({ exerciseId: "bad" })
       .expect(400);
     jest.mocked(exerciseRepository.ensureActive).mockResolvedValue(false);
-    await request(app).post("/api/favorites").set("Authorization", token(actor)).send({ exerciseId }).expect(400);
-    await request(app).get("/api/favorites?limit=101").set("Authorization", token(actor)).expect(400);
-    await request(app).delete("/api/favorites/bad").set("Authorization", token(actor)).expect(400);
+    await request(app).post("/api/v1/favorites").set("Authorization", token(actor)).send({ exerciseId }).expect(400);
+    await request(app).get("/api/v1/favorites?limit=101").set("Authorization", token(actor)).expect(400);
+    await request(app).delete("/api/v1/favorites/bad").set("Authorization", token(actor)).expect(400);
     expect(repository.add).not.toHaveBeenCalled();
   });
   test.each(["get", "post", "delete"])("%s retains account and role guards", async (method) => {
-    const path = method === "delete" ? `/api/favorites/${exerciseId}` : "/api/favorites";
+    const path = method === "delete" ? `/api/v1/favorites/${exerciseId}` : "/api/v1/favorites";
     await request(app)[method](path).expect(401);
     actor.status = "locked";
     await request(app)[method](path).set("Authorization", token(actor)).expect(403);

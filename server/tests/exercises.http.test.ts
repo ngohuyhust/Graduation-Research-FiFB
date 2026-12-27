@@ -13,7 +13,7 @@ const repository = require("../src/modules/exercises/exercises.repository");
 const users = require("../src/modules/users/users.repository");
 const jwt = require("../src/modules/auth/jwt.service");
 const { createAudit } = require("../src/modules/audit/audit.repository");
-const { createNotification } = require("../src/modules/notifications/notifications.repository");
+const { createNotification, publishNotification } = require("../src/modules/notifications/notifications.repository");
 const { getRedisClient } = require("../src/redis/client");
 const { invalidateByPrefix } = require("../src/utils/cache");
 const id = "6ce85d13-eec0-4aa3-9b8f-905fa1fcd8fb";
@@ -42,7 +42,7 @@ describe("Express exercise HTTP contract", () => {
   });
 
   test("public list preserves filters and pagination", async () => {
-    const response = await request(app).get("/api/exercises?keyword=%20Push%20&page=2&limit=5").expect(200);
+    const response = await request(app).get("/api/v1/exercises?keyword=%20Push%20&page=2&limit=5").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ keyword: "Push", page: 2, limit: 5 }, false);
     expect(response.body).toEqual({
       success: true,
@@ -58,7 +58,7 @@ describe("Express exercise HTTP contract", () => {
   });
 
   test("invalid query and ID preserve validation envelope", async () => {
-    for (const path of ["/api/exercises?limit=101", "/api/exercises/not-a-uuid"]) {
+    for (const path of ["/api/v1/exercises?limit=101", "/api/v1/exercises/not-a-uuid"]) {
       const response = await request(app).get(path).set("X-Request-Id", "bad-input").expect(400);
       expect(response.body).toMatchObject({
         success: false,
@@ -66,7 +66,7 @@ describe("Express exercise HTTP contract", () => {
         requestId: "bad-input",
       });
     }
-    const response = await request(app).get("/api/exercises/bad-id").expect(400);
+    const response = await request(app).get("/api/v1/exercises/bad-id").expect(400);
     expect(response.body.error.details.fieldErrors.id).toBeDefined();
     expect(repository.list).not.toHaveBeenCalled();
   });
@@ -82,19 +82,19 @@ describe("Express exercise HTTP contract", () => {
 
   test("detail returns exercise or standard 404", async () => {
     repository.findActiveById.mockResolvedValueOnce({ id }).mockResolvedValueOnce(null);
-    const found = await request(app).get(`/api/exercises/${id}`).expect(200);
+    const found = await request(app).get(`/api/v1/exercises/${id}`).expect(200);
     expect(found.body.data).toEqual({ exercise: { id } });
-    const missing = await request(app).get(`/api/exercises/${id}`).expect(404);
+    const missing = await request(app).get(`/api/v1/exercises/${id}`).expect(404);
     expect(missing.body.error).toMatchObject({ code: "NOT_FOUND", message: "Exercise not found" });
   });
 
   test("writes enforce token, role, active status and verified email", async () => {
-    await request(app).post("/api/exercises").send({ name: "Push up" }).expect(401);
+    await request(app).post("/api/v1/exercises").send({ name: "Push up" }).expect(401);
     jwt.verifyAccessToken.mockImplementationOnce(() => {
       throw new Error("expired");
     });
     await request(app)
-      .post("/api/exercises")
+      .post("/api/v1/exercises")
       .set("Authorization", "Bearer expired")
       .send({ name: "Push up" })
       .expect(401);
@@ -105,14 +105,14 @@ describe("Express exercise HTTP contract", () => {
     ]) {
       login(role as string, overrides);
       await request(app)
-        .post("/api/exercises")
+        .post("/api/v1/exercises")
         .set("Authorization", "Bearer token")
         .send({ name: "Push up" })
         .expect(403);
     }
     login("trainer");
     await request(app)
-      .patch(`/api/exercises/${id}`)
+      .patch(`/api/v1/exercises/${id}`)
       .set("Authorization", "Bearer token")
       .send({ name: "Push up" })
       .expect(403);
@@ -126,7 +126,7 @@ describe("Express exercise HTTP contract", () => {
     login(role);
     repository.create.mockResolvedValue({ id });
     const response = await request(app)
-      .post("/api/exercises")
+      .post("/api/v1/exercises")
       .set("Authorization", "Bearer token")
       .send({ name: " Push up " })
       .expect(201);
@@ -147,7 +147,7 @@ describe("Express exercise HTTP contract", () => {
 
   test("invalid body never reaches a write", async () => {
     login();
-    await request(app).post("/api/exercises").set("Authorization", "Bearer token").send({ name: " " }).expect(400);
+    await request(app).post("/api/v1/exercises").set("Authorization", "Bearer token").send({ name: " " }).expect(400);
     expect(repository.create).not.toHaveBeenCalled();
   });
 
@@ -156,7 +156,7 @@ describe("Express exercise HTTP contract", () => {
     repository.findById.mockResolvedValue({ id, name: "Old" });
     repository.update.mockResolvedValue({ id, name: "New" });
     const response = await request(app)
-      .patch(`/api/exercises/${id}`)
+      .patch(`/api/v1/exercises/${id}`)
       .set("Authorization", "Bearer token")
       .send({ name: "New" })
       .expect(200);
@@ -171,12 +171,13 @@ describe("Express exercise HTTP contract", () => {
 
   test("admin list/review/deactivate routes use the exercises service", async () => {
     login();
-    await request(app).get("/api/admin/exercises?status=pending").set("Authorization", "Bearer token").expect(200);
+    await request(app).get("/api/v1/admin/exercises?status=pending").set("Authorization", "Bearer token").expect(200);
     expect(repository.list).toHaveBeenCalledWith({ status: "pending", page: 1, limit: 20 }, true);
     repository.findById.mockResolvedValue({ id, status: "pending", created_by: "trainer" });
     repository.setReviewStatus.mockResolvedValue({ id, status: "active" });
+    createNotification.mockResolvedValue({ id: "notification", recipient_id: "trainer" });
     const reviewed = await request(app)
-      .patch(`/api/admin/exercises/${id}/review`)
+      .patch(`/api/v1/admin/exercises/${id}/review`)
       .set("Authorization", "Bearer token")
       .set("User-Agent", "migration-test")
       .send({ status: "approved" })
@@ -186,13 +187,14 @@ describe("Express exercise HTTP contract", () => {
       expect.anything(),
       expect.objectContaining({ recipientId: "trainer", type: "exercise_active" }),
     );
+    expect(publishNotification).toHaveBeenCalledWith({ id: "notification", recipient_id: "trainer" });
     expect(createAudit).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ userAgent: "migration-test", action: "exercise.active" }),
     );
     repository.update.mockResolvedValue({ id, status: "inactive" });
     const deactivated = await request(app)
-      .patch(`/api/admin/exercises/${id}/deactivate`)
+      .patch(`/api/v1/admin/exercises/${id}/deactivate`)
       .set("Authorization", "Bearer token")
       .expect(200);
     expect(deactivated.body.message).toBe("Exercise deactivated");
@@ -202,29 +204,29 @@ describe("Express exercise HTTP contract", () => {
   test("review retains validation and conflict checks", async () => {
     login();
     await request(app)
-      .patch(`/api/admin/exercises/${id}/review`)
+      .patch(`/api/v1/admin/exercises/${id}/review`)
       .set("Authorization", "Bearer token")
       .send({ status: "rejected" })
       .expect(400);
     repository.findById.mockResolvedValue({ id, status: "active" });
     await request(app)
-      .patch(`/api/admin/exercises/${id}/review`)
+      .patch(`/api/v1/admin/exercises/${id}/review`)
       .set("Authorization", "Bearer token")
       .send({ status: "approved" })
       .expect(409);
     expect(repository.setReviewStatus).not.toHaveBeenCalled();
     login("trainer");
-    await request(app).get("/api/admin/exercises").set("Authorization", "Bearer token").expect(403);
+    await request(app).get("/api/v1/admin/exercises").set("Authorization", "Bearer token").expect(403);
   });
 
   test("list cache retains key, TTL, MISS/HIT and JSON envelope", async () => {
     const redis = { get: jest.fn().mockResolvedValue(null), set: jest.fn().mockResolvedValue("OK") };
     getRedisClient.mockResolvedValue(redis);
-    const miss = await request(app).get("/api/exercises").expect(200);
+    const miss = await request(app).get("/api/v1/exercises").expect(200);
     expect(miss.headers["x-cache"]).toBe("MISS");
-    expect(redis.set).toHaveBeenCalledWith("exercises:/api/exercises", JSON.stringify(miss.body), { EX: 300 });
+    expect(redis.set).toHaveBeenCalledWith("exercises:/api/v1/exercises", JSON.stringify(miss.body), { EX: 300 });
     redis.get.mockResolvedValue(JSON.stringify(miss.body));
-    const hit = await request(app).get("/api/exercises").expect(200);
+    const hit = await request(app).get("/api/v1/exercises").expect(200);
     expect(hit.headers["x-cache"]).toBe("HIT");
     expect(hit.body).toEqual(miss.body);
     expect(repository.list).toHaveBeenCalledTimes(1);
@@ -232,10 +234,10 @@ describe("Express exercise HTTP contract", () => {
 
   test("cache outage does not prevent reads; validation failures are not cached", async () => {
     getRedisClient.mockRejectedValueOnce(new Error("offline"));
-    await request(app).get("/api/exercises").expect(200);
+    await request(app).get("/api/v1/exercises").expect(200);
     const redis = { get: jest.fn().mockResolvedValue(null), set: jest.fn() };
     getRedisClient.mockResolvedValue(redis);
-    await request(app).get("/api/exercises?limit=0").expect(400);
+    await request(app).get("/api/v1/exercises?limit=0").expect(400);
     expect(redis.set).not.toHaveBeenCalled();
   });
 });

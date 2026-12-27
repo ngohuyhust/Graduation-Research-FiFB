@@ -39,7 +39,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
   });
 
   test.each(kinds)("public %s list preserves response without Redis", async (kind) => {
-    const response = await request(app).get(`/api/exercise-taxonomy/${kind}`).expect(200);
+    const response = await request(app).get(`/api/v1/exercise-taxonomy/${kind}`).expect(200);
     expect(response.headers["x-cache"]).toBeUndefined();
     expect(repository.list).toHaveBeenCalledWith(kind);
     expect(response.body).toEqual({
@@ -52,7 +52,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
   test.each(kinds)("admin can create %s with trimmed name and cache invalidation", async (kind) => {
     login();
     const response = await request(app)
-      .post(`/api/exercise-taxonomy/${kind}`)
+      .post(`/api/v1/exercise-taxonomy/${kind}`)
       .set("Authorization", "Bearer token")
       .send({ name: " Chest ", extra: true })
       .expect(201);
@@ -106,7 +106,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
   );
 
   test.each(kinds)("%s writes enforce authentication and authorization", async (kind) => {
-    const path = `/api/exercise-taxonomy/${kind}`;
+    const path = `/api/v1/exercise-taxonomy/${kind}`;
     await request(app).post(path).send({ name: "Chest" }).expect(401);
     for (const [role, overrides] of [
       ["user", {}],
@@ -126,7 +126,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
     async (body) => {
       login();
       const response = await request(app)
-        .post("/api/exercise-taxonomy/bodyParts")
+        .post("/api/v1/exercise-taxonomy/bodyParts")
         .set("Authorization", "Bearer token")
         .set("X-Request-Id", "taxonomy-input")
         .send(body)
@@ -147,7 +147,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
   test.each(kinds)("%s cache retains per-route key, 900-second TTL and HIT/MISS", async (kind) => {
     const redis = { get: jest.fn().mockResolvedValue(null), set: jest.fn().mockResolvedValue("OK") };
     getRedisClient.mockResolvedValue(redis);
-    const path = `/api/exercise-taxonomy/${kind}`;
+    const path = `/api/v1/exercise-taxonomy/${kind}`;
     const miss = await request(app).get(path).expect(200);
     expect(miss.headers["x-cache"]).toBe("MISS");
     expect(redis.set).toHaveBeenCalledWith(`taxonomy:${path}`, JSON.stringify(miss.body), { EX: 900 });
@@ -161,9 +161,9 @@ describe("Express exercise taxonomy HTTP contract", () => {
 
   test("unknown taxonomy paths remain 404 for both GET and POST", async () => {
     for (const path of [
-      "/api/exercise-taxonomy",
-      "/api/exercise-taxonomy/unknown",
-      "/api/exercise-taxonomy/bodyParts/extra",
+      "/api/v1/exercise-taxonomy",
+      "/api/v1/exercise-taxonomy/unknown",
+      "/api/v1/exercise-taxonomy/bodyParts/extra",
     ]) {
       for (const method of ["get", "post"]) {
         const response = await request(app)[method](path).expect(404);
@@ -178,7 +178,7 @@ describe("Express exercise taxonomy HTTP contract", () => {
     login();
     repository.create.mockRejectedValue(new AppError("CONFLICT", "Taxonomy conflict", 409));
     const response = await request(app)
-      .post("/api/exercise-taxonomy/muscles")
+      .post("/api/v1/exercise-taxonomy/muscles")
       .set("Authorization", "Bearer token")
       .send({ name: "Chest" })
       .expect(409);

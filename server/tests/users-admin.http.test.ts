@@ -57,7 +57,7 @@ describe("Users and admin HTTP contracts", () => {
 
   test("me wins over :id, is available to members, and sanitizes profile", async () => {
     actor.role = "user";
-    const response = await request(app).get("/api/users/me").set("Authorization", token()).expect(200);
+    const response = await request(app).get("/api/v1/users/me").set("Authorization", token()).expect(200);
     expect(repository.findById).toHaveBeenCalledTimes(1);
     expect(response.body).toMatchObject({
       success: true,
@@ -70,7 +70,7 @@ describe("Users and admin HTTP contracts", () => {
   test("profile patch uses authenticated ID, trims fields and cannot change role/status", async () => {
     actor.role = "trainer";
     const response = await request(app)
-      .patch("/api/users/me")
+      .patch("/api/v1/users/me")
       .set("Authorization", token())
       .send({ id, fullName: " New Name ", role: "admin", status: "disabled", password_hash: "hacked" })
       .expect(200);
@@ -82,22 +82,25 @@ describe("Users and admin HTTP contracts", () => {
     });
   });
 
-  test.each(["/api/users", "/api/admin/users"])("%s keeps filtering, pagination and sanitized rows", async (path) => {
-    const response = await request(app)
-      .get(path)
-      .query({ page: 2, limit: 5, role: "trainer", status: "locked", keyword: " Member " })
-      .set("Authorization", token())
-      .expect(200);
-    expect(repository.listUsers).toHaveBeenCalledWith({
-      page: 2,
-      limit: 5,
-      role: "trainer",
-      status: "locked",
-      keyword: "Member",
-    });
-    expect(response.body.data).toMatchObject({ page: 2, limit: 5, total: 1, totalPages: 1 });
-    expect(response.body.data.items[0].password_hash).toBeUndefined();
-  });
+  test.each(["/api/v1/users", "/api/v1/admin/users"])(
+    "%s keeps filtering, pagination and sanitized rows",
+    async (path) => {
+      const response = await request(app)
+        .get(path)
+        .query({ page: 2, limit: 5, role: "trainer", status: "locked", keyword: " Member " })
+        .set("Authorization", token())
+        .expect(200);
+      expect(repository.listUsers).toHaveBeenCalledWith({
+        page: 2,
+        limit: 5,
+        role: "trainer",
+        status: "locked",
+        keyword: "Member",
+      });
+      expect(response.body.data).toMatchObject({ page: 2, limit: 5, total: 1, totalPages: 1 });
+      expect(response.body.data.items[0].password_hash).toBeUndefined();
+    },
+  );
 
   test.each(["/api", "/api/v1"])("%s exposes the core template catalog only to admins", async (prefix) => {
     const { ruleVersion } = require("../src/modules/recommendations/recommendation.rules");
@@ -168,16 +171,16 @@ describe("Users and admin HTTP contracts", () => {
   });
 
   test("admin can fetch user detail; missing users and profile updates return 404", async () => {
-    const found = await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(200);
+    const found = await request(app).get(`/api/v1/users/${id}`).set("Authorization", token()).expect(200);
     expect(found.body.data.user.password_hash).toBeUndefined();
     expect(found.body.data.user.id).toBe(id);
     repository.findById.mockImplementation(async (requestedId) => (requestedId === actorId ? actor : null));
-    await request(app).get(`/api/users/${id}`).set("Authorization", token()).expect(404);
+    await request(app).get(`/api/v1/users/${id}`).set("Authorization", token()).expect(404);
     repository.updateProfile.mockResolvedValue(null);
-    await request(app).patch("/api/users/me").set("Authorization", token()).send({ fullName: "Name" }).expect(404);
+    await request(app).patch("/api/v1/users/me").set("Authorization", token()).send({ fullName: "Name" }).expect(404);
   });
 
-  test.each(["/api/users", "/api/admin/users"])(
+  test.each(["/api/v1/users", "/api/v1/admin/users"])(
     "%s status update shares transaction, audit metadata and notification",
     async (path) => {
       const response = await request(app)
@@ -233,7 +236,7 @@ describe("Users and admin HTTP contracts", () => {
   test("status change for missing user has no audit or notification", async () => {
     repository.setStatus.mockResolvedValue({ oldUser: null, user: null });
     await request(app)
-      .patch(`/api/admin/users/${id}/status`)
+      .patch(`/api/v1/admin/users/${id}/status`)
       .set("Authorization", token())
       .send({ status: "disabled" })
       .expect(404);
@@ -242,15 +245,15 @@ describe("Users and admin HTTP contracts", () => {
   });
 
   test.each([
-    ["get", "/api/users/me"],
-    ["patch", "/api/users/me"],
-    ["get", "/api/users"],
-    ["get", `/api/users/${id}`],
-    ["patch", `/api/users/${id}/status`],
-    ["get", "/api/admin/users"],
-    ["patch", `/api/admin/users/${id}/status`],
-    ["get", "/api/admin/audit-logs"],
-    ["get", "/api/admin/email-deliveries"],
+    ["get", "/api/v1/users/me"],
+    ["patch", "/api/v1/users/me"],
+    ["get", "/api/v1/users"],
+    ["get", `/api/v1/users/${id}`],
+    ["patch", `/api/v1/users/${id}/status`],
+    ["get", "/api/v1/admin/users"],
+    ["patch", `/api/v1/admin/users/${id}/status`],
+    ["get", "/api/v1/admin/audit-logs"],
+    ["get", "/api/v1/admin/email-deliveries"],
   ])("%s %s enforces token, active account and verified email", async (method, path) => {
     await request(app)[method](path).expect(401);
     await request(app)[method](path).set("Authorization", "Bearer invalid").expect(401);
@@ -264,16 +267,16 @@ describe("Users and admin HTTP contracts", () => {
   test.each(["user", "trainer"])("%s cannot access user administration or any admin endpoint", async (role) => {
     actor.role = role;
     for (const path of [
-      "/api/users",
-      `/api/users/${id}`,
-      "/api/admin/users",
-      "/api/admin/audit-logs",
-      "/api/admin/email-deliveries",
-      "/api/admin/exercises",
+      "/api/v1/users",
+      `/api/v1/users/${id}`,
+      "/api/v1/admin/users",
+      "/api/v1/admin/audit-logs",
+      "/api/v1/admin/email-deliveries",
+      "/api/v1/admin/exercises",
     ]) {
       await request(app).get(path).set("Authorization", token()).expect(403);
     }
-    for (const path of [`/api/users/${id}/status`, `/api/admin/users/${id}/status`]) {
+    for (const path of [`/api/v1/users/${id}/status`, `/api/v1/admin/users/${id}/status`]) {
       await request(app).patch(path).set("Authorization", token()).send({ status: "active" }).expect(403);
     }
     expect(repository.listUsers).not.toHaveBeenCalled();
@@ -281,14 +284,14 @@ describe("Users and admin HTTP contracts", () => {
   });
 
   test.each([
-    ["get", "/api/users?limit=101", undefined],
-    ["get", "/api/users/invalid-id", undefined],
-    ["patch", "/api/users/me", { weight: -1 }],
-    ["patch", `/api/users/${id}/status`, { status: "deleted" }],
-    ["get", "/api/admin/users?page=0", undefined],
-    ["patch", "/api/admin/users/bad-id/status", { status: "active" }],
-    ["get", "/api/admin/audit-logs?actorId=bad-id", undefined],
-    ["get", "/api/admin/email-deliveries?limit=0", undefined],
+    ["get", "/api/v1/users?limit=101", undefined],
+    ["get", "/api/v1/users/invalid-id", undefined],
+    ["patch", "/api/v1/users/me", { weight: -1 }],
+    ["patch", `/api/v1/users/${id}/status`, { status: "deleted" }],
+    ["get", "/api/v1/admin/users?page=0", undefined],
+    ["patch", "/api/v1/admin/users/bad-id/status", { status: "active" }],
+    ["get", "/api/v1/admin/audit-logs?actorId=bad-id", undefined],
+    ["get", "/api/v1/admin/email-deliveries?limit=0", undefined],
   ])("%s %s preserves validation errors", async (method, path, body) => {
     const response = await request(app)
       [method](path)
@@ -319,7 +322,7 @@ describe("Users and admin HTTP contracts", () => {
     audit.listAuditLogs.mockResolvedValue({ items: [{ id: "audit-id" }] });
     email.list.mockResolvedValue({ items: [{ id: "delivery-id" }] });
     const logs = await request(app)
-      .get(`/api/admin/audit-logs?actorId=${actorId}&entityType=app_user&action=user.locked`)
+      .get(`/api/v1/admin/audit-logs?actorId=${actorId}&entityType=app_user&action=user.locked`)
       .set("Authorization", token())
       .expect(200);
     expect(audit.listAuditLogs).toHaveBeenCalledWith({
@@ -331,7 +334,7 @@ describe("Users and admin HTTP contracts", () => {
     });
     expect(logs.body).toEqual({ success: true, data: { items: [{ id: "audit-id" }] }, message: "OK" });
     const deliveries = await request(app)
-      .get("/api/admin/email-deliveries?page=2&limit=10")
+      .get("/api/v1/admin/email-deliveries?page=2&limit=10")
       .set("Authorization", token())
       .expect(200);
     expect(email.list).toHaveBeenCalledWith({ page: 2, limit: 10 });
@@ -341,8 +344,8 @@ describe("Users and admin HTTP contracts", () => {
   test("authentication looks up the user before route validation", async () => {
     actor.role = "user";
     // The favorites POST schema requires an exerciseId, so no database write occurs.
-    await request(app).post("/api/favorites").expect(401);
-    await request(app).post("/api/favorites").set("Authorization", token()).send({}).expect(400);
+    await request(app).post("/api/v1/favorites").expect(401);
+    await request(app).post("/api/v1/favorites").set("Authorization", token()).send({}).expect(400);
     expect(repository.findById).toHaveBeenCalledWith(actorId);
   });
 });

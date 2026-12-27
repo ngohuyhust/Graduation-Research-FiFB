@@ -158,7 +158,9 @@ export async function refresh(refreshToken: string, reqMeta: RequestMeta) {
     if (!session) throw new AppError(codes.UNAUTHENTICATED, "Invalid refresh token", 401);
     if (session.status !== "active") throw new AppError(codes.FORBIDDEN, "Account is not active", 403);
     if (!session.email_verified_at) throw new AppError(codes.FORBIDDEN, "Email verification required", 403);
-    await authRepository.revokeSessionByHash(client, currentHash);
+    // Chi mot request xoa duoc session; request dong thoi dung cung token bi tu choi.
+    const revoked = await authRepository.revokeSessionByHash(client, currentHash);
+    if (!revoked) throw new AppError(codes.UNAUTHENTICATED, "Invalid refresh token", 401);
     return createTokenPair(client, { id: session.user_id, role: session.role, status: session.status }, reqMeta);
   });
 }

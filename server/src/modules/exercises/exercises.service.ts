@@ -64,7 +64,7 @@ export async function reviewExercise(
   decision: ReviewDecision,
   requestMeta: { ipAddress?: string; userAgent?: string } = {},
 ) {
-  const exercise = await db.withTransaction(async (client: PoolClient) => {
+  const { exercise, notification } = await db.withTransaction(async (client: PoolClient) => {
     const oldExercise = await repository.findById(client, id);
     if (!oldExercise) throw new AppError(codes.NOT_FOUND, "Exercise not found", 404);
     if (!["pending", "rejected"].includes(oldExercise.status)) {
@@ -72,17 +72,17 @@ export async function reviewExercise(
     }
     const status = decision.status === "approved" ? "active" : "rejected";
     const updated = await repository.setReviewStatus(client, id, actor, status, decision.rejectionReason);
-    if (oldExercise.created_by) {
-      await notificationsRepository.createNotification(client, {
-        recipientId: oldExercise.created_by,
-        actorId: actor.userId,
-        type: `exercise_${status}`,
-        title: `Exercise ${status}`,
-        content: decision.rejectionReason || null,
-        isImportant: true,
-        metadata: { exerciseId: id },
-      });
-    }
+    const notification = oldExercise.created_by
+      ? await notificationsRepository.createNotification(client, {
+          recipientId: oldExercise.created_by,
+          actorId: actor.userId,
+          type: `exercise_${status}`,
+          title: `Exercise ${status}`,
+          content: decision.rejectionReason || null,
+          isImportant: true,
+          metadata: { exerciseId: id },
+        })
+      : null;
     await auditRepository.createAudit(client, {
       actorId: actor.userId,
       action: `exercise.${status}`,
@@ -93,8 +93,9 @@ export async function reviewExercise(
       ipAddress: requestMeta.ipAddress,
       userAgent: requestMeta.userAgent,
     });
-    return updated;
+    return { exercise: updated, notification };
   });
+  if (notification) await notificationsRepository.publishNotification(notification);
   await cache.invalidateByPrefix("exercises:");
   return { exercise };
 }

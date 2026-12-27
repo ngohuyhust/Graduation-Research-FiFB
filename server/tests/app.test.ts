@@ -68,16 +68,16 @@ describe("app", () => {
     });
   });
 
-  test("malformed JSON retains the server error envelope", async () => {
+  test("malformed JSON returns a 400 validation envelope", async () => {
     const response = await request(app)
       .post("/api/v1/auth/login")
       .set("Content-Type", "application/json")
       .set("X-Request-Id", "invalid-json")
       .send("{")
-      .expect(500);
+      .expect(400);
     expect(response.body).toEqual({
       success: false,
-      error: { code: "SERVER_ERROR", message: expect.any(String), details: null },
+      error: { code: "VALIDATION_ERROR", message: "Malformed JSON body", details: null },
       requestId: "invalid-json",
     });
   });

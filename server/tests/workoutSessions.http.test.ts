@@ -142,7 +142,7 @@ describe("Express workout sessions", () => {
   });
   test("create and update use actor identity and invalidate statistics", async () => {
     const created = await request(app)
-      .post("/api/workout-sessions")
+      .post("/api/v1/workout-sessions")
       .set("Authorization", auth(actor))
       .send({ title: " Push ", workoutPlanId: id, userId: id })
       .expect(201);
@@ -150,7 +150,7 @@ describe("Express workout sessions", () => {
     expect(repo.findOwnedPlan).toHaveBeenCalledWith(userId, id);
     expect(repo.create).toHaveBeenCalledWith(userId, { title: "Push", workoutPlanId: id });
     await request(app)
-      .patch(`/api/workout-sessions/${id}`)
+      .patch(`/api/v1/workout-sessions/${id}`)
       .set("Authorization", auth(actor))
       .send({ notes: null, completed: true })
       .expect(200);
@@ -160,7 +160,7 @@ describe("Express workout sessions", () => {
   });
   test("logging preserves zero weight and defaults set number", async () => {
     const res = await request(app)
-      .post(`/api/workout-sessions/${id}/logs`)
+      .post(`/api/v1/workout-sessions/${id}/logs`)
       .set("Authorization", auth(actor))
       .send({ exerciseId: id, actualWeightKg: 0 })
       .expect(201);
@@ -171,14 +171,14 @@ describe("Express workout sessions", () => {
   test("missing owned plan/session and inactive exercise prevent writes", async () => {
     repo.findOwnedPlan.mockResolvedValue(null);
     await request(app)
-      .post("/api/workout-sessions")
+      .post("/api/v1/workout-sessions")
       .set("Authorization", auth(actor))
       .send({ title: "Push", workoutPlanId: id })
       .expect(404);
     expect(repo.create).not.toHaveBeenCalled();
     repo.ensureActiveExercise.mockResolvedValue(false);
     await request(app)
-      .post(`/api/workout-sessions/${id}/logs`)
+      .post(`/api/v1/workout-sessions/${id}/logs`)
       .set("Authorization", auth(actor))
       .send({ exerciseId: id, actualReps: 5 })
       .expect(400);
@@ -186,29 +186,32 @@ describe("Express workout sessions", () => {
     repo.ensureActiveExercise.mockResolvedValue(true);
     repo.addLog.mockResolvedValue(null);
     await request(app)
-      .post(`/api/workout-sessions/${id}/logs`)
+      .post(`/api/v1/workout-sessions/${id}/logs`)
       .set("Authorization", auth(actor))
       .send({ exerciseId: id, actualReps: 5 })
       .expect(404);
     repo.detail.mockResolvedValue(null);
     repo.update.mockResolvedValue(null);
-    await request(app).get(`/api/workout-sessions/${id}`).set("Authorization", auth(actor)).expect(404);
+    await request(app).get(`/api/v1/workout-sessions/${id}`).set("Authorization", auth(actor)).expect(404);
     await request(app)
-      .patch(`/api/workout-sessions/${id}`)
+      .patch(`/api/v1/workout-sessions/${id}`)
       .set("Authorization", auth(actor))
       .send({ title: "Changed" })
       .expect(404);
     expect(redis.del).not.toHaveBeenCalled();
   });
   test("static stats route, cache TTL/hit and progression response remain intact", async () => {
-    const stats = await request(app).get("/api/workout-sessions/stats").set("Authorization", auth(actor)).expect(200);
+    const stats = await request(app)
+      .get("/api/v1/workout-sessions/stats")
+      .set("Authorization", auth(actor))
+      .expect(200);
     expect(stats.body.data).toMatchObject({ totalSessions: 1, totalVolumeKg: 100, currentStreak: 0 });
     expect(redis.set).toHaveBeenCalledWith(`stats:${userId}`, JSON.stringify(stats.body.data), { EX: 1800 });
     redis.get.mockResolvedValue(JSON.stringify(stats.body.data));
-    await request(app).get("/api/workout-sessions/stats").set("Authorization", auth(actor)).expect(200);
+    await request(app).get("/api/v1/workout-sessions/stats").set("Authorization", auth(actor)).expect(200);
     expect(repo.stats).toHaveBeenCalledTimes(1);
     const progression = await request(app)
-      .get(`/api/workout-sessions/progression/${id}`)
+      .get(`/api/v1/workout-sessions/progression/${id}`)
       .set("Authorization", auth(actor))
       .expect(200);
     expect(progression.body.data).toEqual({
@@ -218,27 +221,27 @@ describe("Express workout sessions", () => {
       personalRecord: null,
     });
     repo.progression.mockResolvedValue(null);
-    await request(app).get(`/api/workout-sessions/progression/${id}`).set("Authorization", auth(actor)).expect(404);
+    await request(app).get(`/api/v1/workout-sessions/progression/${id}`).set("Authorization", auth(actor)).expect(404);
   });
   test("list pagination, validation and role/account guards", async () => {
-    await request(app).get("/api/workout-sessions").expect(401);
+    await request(app).get("/api/v1/workout-sessions").expect(401);
     actor.role = "admin";
-    await request(app).get("/api/workout-sessions").set("Authorization", auth(actor)).expect(403);
+    await request(app).get("/api/v1/workout-sessions").set("Authorization", auth(actor)).expect(403);
     actor.role = "trainer";
-    await request(app).get("/api/workout-sessions?page=2&limit=10").set("Authorization", auth(actor)).expect(200);
+    await request(app).get("/api/v1/workout-sessions?page=2&limit=10").set("Authorization", auth(actor)).expect(200);
     expect(repo.list).toHaveBeenCalledWith(userId, { page: 2, limit: 10 });
-    await request(app).patch(`/api/workout-sessions/${id}`).set("Authorization", auth(actor)).send({}).expect(400);
+    await request(app).patch(`/api/v1/workout-sessions/${id}`).set("Authorization", auth(actor)).send({}).expect(400);
     await request(app)
-      .post(`/api/workout-sessions/${id}/logs`)
+      .post(`/api/v1/workout-sessions/${id}/logs`)
       .set("Authorization", auth(actor))
       .send({ exerciseId: id })
       .expect(400);
-    await request(app).get("/api/workout-sessions/progression/bad").set("Authorization", auth(actor)).expect(400);
+    await request(app).get("/api/v1/workout-sessions/progression/bad").set("Authorization", auth(actor)).expect(400);
     actor.status = "locked";
-    await request(app).get("/api/workout-sessions/stats").set("Authorization", auth(actor)).expect(403);
+    await request(app).get("/api/v1/workout-sessions/stats").set("Authorization", auth(actor)).expect(403);
     actor.status = "active";
     actor.email_verified_at = null;
-    await request(app).get("/api/workout-sessions/stats").set("Authorization", auth(actor)).expect(403);
+    await request(app).get("/api/v1/workout-sessions/stats").set("Authorization", auth(actor)).expect(403);
   });
 });
 
