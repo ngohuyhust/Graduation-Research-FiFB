@@ -16152,9 +16152,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "token": {
+                  "email": {
                     "type": "string",
-                    "minLength": 20
+                    "format": "email",
+                    "maxLength": 320
+                  },
+                  "otp": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
                   },
                   "newPassword": {
                     "type": "string",
@@ -16162,7 +16167,7 @@
                     "maxLength": 128
                   }
                 },
-                "required": ["token", "newPassword"],
+                "required": ["email", "otp", "newPassword"],
                 "additionalProperties": false
               }
             }

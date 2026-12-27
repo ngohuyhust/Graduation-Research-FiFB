@@ -320,6 +320,16 @@ describe("migrated PostgreSQL and Redis backend", () => {
     expect(await repository.findSessionByHash(db, hash)).toBeNull();
   });
 
+  test("password reset codes work once and stop after five attempts in real Redis", async () => {
+    const code = { userId, tokenHash: hash, expiresAt: new Date(Date.now() + 60_000) };
+    await repository.createPasswordResetOtp(db, code);
+    const results = await Promise.all([1, 2].map(() => repository.consumePasswordResetOtp(db, userId, hash)));
+    expect(results.sort()).toEqual([false, true]);
+    await repository.createPasswordResetOtp(db, code);
+    for (let i = 0; i < 5; i++) expect(await repository.consumePasswordResetOtp(db, userId, "wrong")).toBe(false);
+    expect(await repository.consumePasswordResetOtp(db, userId, hash)).toBe(false);
+  });
+
   test("session snapshots and retry keys survive edits, deletion and completion", async () => {
     let planId: string | undefined, sessionId: string | undefined;
     try {

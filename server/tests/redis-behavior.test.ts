@@ -21,6 +21,10 @@ describe("auth storage through the real Upstash client", () => {
   function run([name, key, value]: string[]) {
     if (name.toLowerCase() === "set") return store.set(key, String(value)) && "OK";
     if (name.toLowerCase() === "get") return store.get(key) ?? null;
+    if (name.toLowerCase() === "incr") {
+      store.set(key, String(Number(store.get(key) ?? 0) + 1));
+      return Number(store.get(key));
+    }
     if (name.toLowerCase() === "del") return Number(store.delete(key));
     return 1;
   }
@@ -54,11 +58,19 @@ describe("auth storage through the real Upstash client", () => {
 
   const expiresAt = new Date(Date.now() + 60_000);
 
-  test("verification and reset tokens can be read back", async () => {
+  test("verification tokens can be read back", async () => {
     await repository.createVerificationToken(db, { userId: "user", tokenHash: "otp", expiresAt });
     expect(await repository.findVerificationToken(db, "otp")).toMatchObject({ user_id: "user" });
-    await repository.createPasswordResetToken(db, { userId: "user", tokenHash: "reset", expiresAt });
-    expect(await repository.findPasswordResetToken(db, "reset")).toMatchObject({ user_id: "user" });
+  });
+
+  test("concurrent use of a reset code succeeds once and guesses stop after five attempts", async () => {
+    const code = { userId: "user", tokenHash: "code", expiresAt };
+    await repository.createPasswordResetOtp(db, code);
+    const results = await Promise.all([1, 2].map(() => repository.consumePasswordResetOtp(db, "user", "code")));
+    expect(results.sort()).toEqual([false, true]);
+    await repository.createPasswordResetOtp(db, code);
+    await Promise.all([1, 2, 3, 4, 5].map(() => repository.consumePasswordResetOtp(db, "user", "wrong")));
+    expect(await repository.consumePasswordResetOtp(db, "user", "code")).toBe(false);
   });
 
   test("a session can be read back and revoked exactly once", async () => {

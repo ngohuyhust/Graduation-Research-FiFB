@@ -19,13 +19,13 @@ enum AuthMode {
   forgot(
     '/forgot-password',
     'Reset your password',
-    'We will email you a link to reset your password.',
-    'Send reset link',
+    'We will email you a six-digit code.',
+    'Send code',
   ),
   reset(
     '/reset-password',
     'Choose a new password',
-    'Use at least eight characters.',
+    'If an account exists for this email, we sent it a six-digit code.',
     'Save password',
   );
 
@@ -39,11 +39,10 @@ class AuthPage extends StatefulWidget {
     required this.auth,
     required this.mode,
     this.initialEmail = '',
-    this.resetToken = '',
   });
   final AuthController auth;
   final AuthMode mode;
-  final String initialEmail, resetToken;
+  final String initialEmail;
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
@@ -51,7 +50,6 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   final form = GlobalKey<FormState>();
   late final email = TextEditingController(text: widget.initialEmail);
-  late final token = TextEditingController(text: widget.resetToken);
   final password = TextEditingController();
   final name = TextEditingController();
   final phone = TextEditingController();
@@ -70,7 +68,7 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   void dispose() {
-    for (final controller in [email, token, password, name, phone, otp]) {
+    for (final controller in [email, password, name, phone, otp]) {
       controller.dispose();
     }
     super.dispose();
@@ -98,7 +96,7 @@ class _AuthPageState extends State<AuthPage> {
         case AuthMode.forgot:
           await repo.requestReset(email.text);
         case AuthMode.reset:
-          await repo.resetPassword(token.text.trim(), password.text);
+          await repo.resetPassword(email.text, otp.text, password.text);
         case AuthMode.login:
           break;
       }
@@ -106,12 +104,14 @@ class _AuthPageState extends State<AuthPage> {
     if (!mounted || !success) return;
     if (mode == AuthMode.register) {
       navigate('/verify-email?email=${Uri.encodeComponent(email.text.trim())}');
+    } else if (mode == AuthMode.forgot) {
+      navigate(
+        '/reset-password?email=${Uri.encodeComponent(email.text.trim())}',
+      );
     } else {
       setState(
         () => notice = switch (mode) {
           AuthMode.verify => 'Email verified. You can now sign in.',
-          AuthMode.forgot =>
-            'If an account exists for this email, a reset link has been sent.',
           _ => 'Password updated. You can now sign in.',
         },
       );
@@ -195,19 +195,18 @@ class _AuthPageState extends State<AuthPage> {
                               name,
                               autofillHints: const [AutofillHints.name],
                             ),
-                          if (mode != AuthMode.reset)
-                            field(
-                              'Email',
-                              email,
-                              keyboard: TextInputType.emailAddress,
-                              autofillHints: const [AutofillHints.email],
-                              validator: (value) =>
-                                  RegExp(
-                                    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                                  ).hasMatch(value?.trim() ?? '')
-                                  ? null
-                                  : 'Enter a valid email address.',
-                            ),
+                          field(
+                            'Email',
+                            email,
+                            keyboard: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            validator: (value) =>
+                                RegExp(
+                                  r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                                ).hasMatch(value?.trim() ?? '')
+                                ? null
+                                : 'Enter a valid email address.',
+                          ),
                           if (mode == AuthMode.register)
                             field(
                               'Phone',
@@ -217,7 +216,7 @@ class _AuthPageState extends State<AuthPage> {
                                 AutofillHints.telephoneNumber,
                               ],
                             ),
-                          if (mode == AuthMode.verify)
+                          if (mode == AuthMode.verify || mode == AuthMode.reset)
                             field(
                               'Verification code',
                               otp,
@@ -230,9 +229,6 @@ class _AuthPageState extends State<AuthPage> {
                                   ? null
                                   : 'Enter the six-digit code.',
                             ),
-                          if (mode == AuthMode.reset &&
-                              widget.resetToken.isEmpty)
-                            field('Reset token from your email link', token),
                           if (hasPassword)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 16),
@@ -341,8 +337,19 @@ class _AuthPageState extends State<AuthPage> {
                             TextButton(
                               onPressed: widget.auth.busy
                                   ? null
-                                  : () => navigate('/reset-password'),
-                              child: const Text('I have a reset token'),
+                                  : () => navigate(
+                                      '/reset-password?email=${Uri.encodeComponent(email.text.trim())}',
+                                    ),
+                              child: const Text('I already have a code'),
+                            ),
+                          if (mode == AuthMode.reset)
+                            TextButton(
+                              onPressed: widget.auth.busy
+                                  ? null
+                                  : () => navigate(
+                                      '/forgot-password?email=${Uri.encodeComponent(email.text.trim())}',
+                                    ),
+                              child: const Text('Send a new code'),
                             ),
                         ],
                       ),

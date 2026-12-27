@@ -64,6 +64,6 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ## FiFB project rules
 
-- **API contract.** Before changing Express routes, read [03-api-contract.md](Document/Express-Refactor/03-api-contract.md).
+- **API contract.** Before changing Express routes, read [03-api-contract.md](Document/Design/03-api-contract.md).
 - **Database migrations.** Add a new versioned SQL file under `server/flyway/sql/` for schema changes and leave applied migrations intact. Run Flyway `migrate` and `validate` against an isolated database or test schema using the setup in the README.
 - **Verification by affected area.** Use the existing CI checks that cover the change. For Flutter, run `flutter analyze` and `flutter test` from `mobile/`. For Express and TypeScript, run `npm run typecheck` from `server/` and the relevant Jest tests, including `npm test -- --ci tests/contract` for HTTP changes. For changes to live workout persistence, verify that resuming a session restores saved sets and retrying a save does not duplicate them.

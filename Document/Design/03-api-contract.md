@@ -1,10 +1,8 @@
-# 03. API contract phải giữ nguyên
+# 03. API contract
 
-Bảng route và đầu vào dưới đây được trích từ metadata của ứng dụng Nest tại commit `08c81cd`, không chép tay, sau đó bỏ 19 route của các module trainer, certificate, review, connection và chat đã xóa khỏi server. Phần mô tả `data` lấy từ service và repository. Ý nghĩa nghiệp vụ chi tiết xem [API.md](../API.md).
+Bảng route, quyền, đầu vào và response của API. Ý nghĩa nghiệp vụ chi tiết xem [API.md](../API.md).
 
-**Quy tắc:** trong đợt refactor, client không được nhận ra khác biệt. Ngoại lệ duy nhất là mã lỗi 409, xem mục 5.
-
-**Khi sửa route Express về sau:**
+**Khi sửa route Express:**
 
 - Kiểm tra app Flutter vẫn gọi đúng qua `/api/v1`. Web client cũ không thuộc phạm vi nghiệm thu.
 - Giữ các route chung ở `/api`; route chỉ có ở v1 thì để dưới `/api/v1`.
@@ -16,7 +14,7 @@ Bảng route và đầu vào dưới đây được trích từ metadata của �
 | Prefix | Client | Route |
 |---|---|---|
 | `/api/v1` | Flutter (iOS, Android, Web) | Tất cả 72 route |
-| `/api` | Web client cũ. Giữ lại theo quyết định ngày 27/12/2026, xem P5 | 59 route có bản "cả hai" |
+| `/api` | Web client cũ. | 59 route có bản "cả hai" |
 
 - 13 route **v1** phải trả 404 khi gọi qua `/api`.
 - Phiên bản lạ như `/api/v2/...` trả 404.
@@ -117,7 +115,7 @@ Cột "OK" là status khi thành công. Field không có chữ "bắt buộc" l�
 | POST | `/auth/logout` | cả hai | public | 204 | rỗng, xóa cookie | — |
 | GET | `/auth/me` | cả hai | đăng nhập | 200 | `{ user: PublicUser }` | OK |
 | POST | `/auth/verify-email` | cả hai | public | 200 | `{ user: PublicUser }` · limiter auth | Email verified |
-| POST | `/auth/request-password-reset` | cả hai | public | 200 | `null` · limiter auth | If the email exists, a reset link has been sent |
+| POST | `/auth/request-password-reset` | cả hai | public | 200 | `null` · limiter auth | If the email exists, a reset code has been sent |
 | POST | `/auth/reset-password` | cả hai | public | 204 | rỗng · limiter auth | — |
 | POST | `/auth/change-password` | cả hai | đăng nhập | 204 | rỗng | — |
 | POST | `/auth/mobile/login` | **v1** | public | 200 | `{ accessToken, refreshToken, expiresAt }` · limiter auth · `Cache-Control: no-store` | Logged in |
@@ -155,7 +153,8 @@ body của POST `/auth/request-password-reset`:
 
 body của POST `/auth/reset-password`:
 
-- `token` **bắt buộc**: string (20–∞ ký tự)
+- `email` **bắt buộc**: string (email, 0–320 ký tự)
+- `otp` **bắt buộc**: string (^\d{6}$)
 - `newPassword` **bắt buộc**: string (8–128 ký tự)
 
 body của POST `/auth/change-password`:
@@ -515,13 +514,10 @@ Handshake gửi access token trong `auth.token`. Server kiểm tra token, trạn
 |---|---|---|
 | Server → user | `notification:new`, `notification:count` | Thông báo, số chưa đọc |
 
-## 5. Điểm bất thường có sẵn
+## 5. Điểm cần nhớ
 
-| Hiện tượng | Xử lý |
-|---|---|
-| `ConflictException` trả 409 nhưng `code` là `SERVER_ERROR` | **Sửa trước khi ghi baseline**, task P0-C1 |
-| JSON sai cú pháp trả 500 thay vì 400 | Đã sửa sau khi merge (FIX-01): trả 400 `VALIDATION_ERROR` |
-| Socket `notification:*` được phát trước khi transaction commit | Đã sửa sau khi merge (FIX-02) |
-| Accept và dismiss recommendation trả 201 thay vì 200 | Giữ nguyên |
-| Hai yêu cầu refresh đồng thời dùng cùng một token có thể cùng thành công vì việc đọc và thu hồi token là hai thao tác riêng trên bản Nest | Đã sửa sau khi merge (FIX-03): yêu cầu thứ hai nhận 401 |
-| Khi có cấu hình `REDIS_URL` nhưng không kết nối được Redis ngay từ lúc khởi động, `/api/health` bị treo và `SIGTERM` không tắt được server. Bản Nest cũng gặp lỗi này. | Đã sửa sau khi merge (FIX-04) |
+- Accept và dismiss recommendation trả 201, không phải 200.
+- Mã đặt lại mật khẩu sống 5 phút (`PASSWORD_RESET_TTL_MINUTES`), dùng một lần, hết hiệu lực sau 5 lần nhập hoặc khi yêu cầu mã mới. Mã sai và email không tồn tại trả cùng một lỗi 400.
+- JSON sai cú pháp trả 400 `VALIDATION_ERROR`.
+- Hai yêu cầu refresh đồng thời dùng cùng một token: chỉ một yêu cầu thành công, yêu cầu còn lại nhận 401.
+- Socket `notification:*` chỉ phát sau khi transaction commit.

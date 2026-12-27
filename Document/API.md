@@ -44,9 +44,9 @@ password reset and `/auth/me` are shared with Web. Device listing and per-device
 management are follow-up work.
 
 - `app_users.password_hash` stores bcrypt password hashes.
-- Refresh/session/reset token hashes and email verification OTP hashes are stored in Redis when enabled.
+- Refresh/session token hashes and the email verification and password reset OTP hashes are stored in Redis when enabled.
 - If `REDIS_DISABLED=true`, the backend uses an in-memory fallback for local development only.
-- The auth store persists hashes for opaque refresh/reset tokens and verification OTPs.
+- The auth store persists hashes for opaque refresh tokens and for verification and password reset OTPs.
 - Register creates `status = pending_verification`, sends verification email through Resend after the account transaction commits, and activates the account after verification.
 
 Use access tokens as:
@@ -107,8 +107,8 @@ Responses with HTTP 204 have an empty body.
 | POST   | `/auth/logout`                 | Guest         | Revoke refresh token.                                   |
 | GET    | `/auth/me`                     | Authenticated | Return current user.                                    |
 | POST   | `/auth/change-password`        | Authenticated | Change password and revoke sessions.                    |
-| POST   | `/auth/request-password-reset` | Guest         | Send reset email if account exists.                     |
-| POST   | `/auth/reset-password`         | Guest         | Reset password by token.                                |
+| POST   | `/auth/request-password-reset` | Guest         | Email a six-digit code if the account exists.           |
+| POST   | `/auth/reset-password`         | Guest         | Reset password with `{ email, otp, newPassword }`.      |
 
 Register body:
 

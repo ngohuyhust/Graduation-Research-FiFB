@@ -2,6 +2,10 @@
 import { z } from "zod";
 
 const password = z.string().min(8).max(128);
+const otp = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, "OTP must be 6 digits");
 const fitnessGoal = z.enum(["lose_weight", "gain_muscle", "increase_strength"]);
 const gender = z.enum(["male", "female"]);
 
@@ -29,13 +33,14 @@ export type MobileRefreshPayload = z.infer<typeof mobileRefreshSchema>;
 export const logoutSchema = refreshSchema;
 export const verifyEmailSchema = z.object({
   email: z.string().trim().email().max(320),
-  otp: z
-    .string()
-    .trim()
-    .regex(/^\d{6}$/, "OTP must be 6 digits"),
+  otp,
 });
 export const requestPasswordResetSchema = z.object({ email: z.string().email() });
-export const resetPasswordSchema = z.object({ token: z.string().min(20), newPassword: password });
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().email().max(320),
+  otp,
+  newPassword: password,
+});
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: password });
 
 export type RegisterPayload = z.infer<typeof registerSchema>;

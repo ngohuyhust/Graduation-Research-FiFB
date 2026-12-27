@@ -160,11 +160,11 @@ class AuthRepository {
     );
   }
 
-  Future<void> resetPassword(String token, String password) async {
+  Future<void> resetPassword(String email, String otp, String password) async {
     await api.send(
       'POST',
       '/auth/reset-password',
-      body: {'token': token, 'newPassword': password},
+      body: {'email': email.trim(), 'otp': otp.trim(), 'newPassword': password},
     );
   }
 }

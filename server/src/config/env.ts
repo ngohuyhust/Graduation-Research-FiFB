@@ -38,7 +38,7 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: optionalTrimmed.default("15m"),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
   REFRESH_COOKIE_SAME_SITE: z.enum(["strict", "lax", "none"]).default("lax"),
-  PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(30),
+  PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().positive().default(5),
   EMAIL_VERIFICATION_TTL_HOURS: z.coerce.number().int().positive().default(24),
   BCRYPT_ROUNDS: z.coerce.number().int().min(8).max(15).default(12),
   AUTH_DEBUG_LOGIN: z.preprocess((value) => {

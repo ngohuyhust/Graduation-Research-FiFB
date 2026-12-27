@@ -1,6 +1,6 @@
 # 02. Quy ước viết code
 
-Các ví dụ dùng feature `favorites`. Tên file giữ như hiện tại, chỉ thay `*.controller.ts` bằng `*.routes.ts`.
+Các ví dụ dùng feature `favorites`.
 
 ## 1. Database
 
@@ -14,7 +14,7 @@ export const db = {
 };
 ```
 
-`QueryExecutor` chuyển nguyên từ `database.service.ts` sang file này. Mọi nơi gọi `db.query(...)` hoặc `db.withTransaction(...)`, không tách hàm ra khỏi object, để test mock được.
+`QueryExecutor` cũng nằm trong file này. Mọi nơi gọi `db.query(...)` hoặc `db.withTransaction(...)`, không tách hàm ra khỏi object, để test mock được.
 
 ## 2. Repository
 
@@ -31,12 +31,11 @@ export async function contains(userId: string, exerciseId: string) {
 }
 
 export async function add(client: QueryExecutor, userId: string, exerciseId: string) {
-  /* giữ nguyên SQL cũ, chạy bằng client.query */
+  /* chạy SQL bằng client.query */
 }
 ```
 
-- Giữ nguyên câu SQL, thứ tự tham số và giá trị trả về.
-- Hàm chạy trong transaction nhận `client` ở vị trí như hiện tại.
+- Hàm chạy trong transaction nhận `client`.
 - Hàm nội bộ của file thì không `export`.
 
 ## 3. Service
@@ -93,7 +92,6 @@ favoritesRoutes.delete("/:id", requireAuth, requireRole("user", "trainer"), asyn
 - Mỗi route ghi rõ middleware quyền của nó. Không dùng `router.use(requireAuth)`.
 - Thứ tự: limiter auth → `requireAuth` → `requireRole` → cache → handler.
 - Trong handler, `parse` theo thứ tự body → query → params, trước khi gọi service. Dùng biến do `parse` trả về, không đọc lại `req.body`.
-- Khi contract test hoặc kiểm thử trực tiếp trên Nest cho thấy thứ tự khác, giữ thứ tự của Nest để trả cùng lỗi khi nhiều đầu vào cùng sai.
 - Mọi handler async đều bọc bằng `asyncHandler`.
 - Đặt path cố định trước path có tham số: `/stats`, `/today`, `/me` đứng trước `/:id`.
 - Handler không chứa `if` nghiệp vụ.
@@ -118,21 +116,17 @@ export async function get(userId: string, client: QueryExecutor = db) {}
 
 4. Không gọi API ngoài (Resend, LLM) trong transaction.
 
-Danh sách chỗ phải soát nằm trong [04-data-and-transactions.md](04-data-and-transactions.md).
+Danh sách transaction nằm trong [04-data-and-transactions.md](04-data-and-transactions.md).
 
 ## 6. Lỗi
 
-Chỉ ném `AppError(code, message, status, details?)`. Bảng đổi, giữ nguyên `message`:
+Chỉ ném `AppError(code, message, status, details?)`:
 
-| Nest | Thay bằng |
+| Trường hợp | Viết |
 |---|---|
-| `NotFoundException(m)` | `new AppError(codes.NOT_FOUND, m, 404)` |
-| `ConflictException(m)` | `new AppError(codes.CONFLICT, m, 409)` |
-| `BadRequestException(m)` | `new AppError(codes.VALIDATION_ERROR, m, 400)` |
-
-`BadRequestException` hiện trả mã `VALIDATION_ERROR`, nên không đổi thành `BAD_REQUEST`.
-
-Với F08 và F09, khi chuyển `NotFoundException(m)` sang `AppError`, giữ HTTP 404 và mã `NOT_FOUND`. Trả thông báo nghiệp vụ `m` thay vì `Route not found: ...` như filter Nest trước đây.
+| Không tìm thấy | `new AppError(codes.NOT_FOUND, m, 404)` |
+| Xung đột trạng thái | `new AppError(codes.CONFLICT, m, 409)` |
+| Đầu vào sai | `new AppError(codes.VALIDATION_ERROR, m, 400)` |
 
 ## 7. Import và mock
 
@@ -142,12 +136,5 @@ usersRepository.findById(id);
 ```
 
 - Import cả module bằng `import * as`. Không dùng `const { findById } = require(...)`, vì tham chiếu bị chốt sớm và `jest.spyOn` không có tác dụng.
-- Khi chuyển một file, đổi luôn các `require` nội bộ trong file đó thành `import` để có type. File chưa tới lượt thì chưa sửa.
 - `jest.spyOn` không chặn được lời gọi giữa hai hàm **trong cùng một file**. Cần mock thì mock ở tầng dưới (repository hoặc `db`), không tách file chỉ để test.
 - Tránh import vòng: service được gọi repository của feature khác; repository không gọi service.
-
-## 8. Quy tắc commit
-
-- Mỗi task một commit, tên theo mẫu `refactor(favorites): …` hoặc `test(favorites): …`.
-- Không sửa SQL, đổi tên field hay dọn code không liên quan trong commit chuyển đổi.
-- Thấy lỗi có sẵn thì ghi vào mục 5 của [03-api-contract.md](03-api-contract.md), không sửa kèm.

@@ -208,10 +208,13 @@ exports[`POST /auth/reset-password no bearer token 1`] = `
       "code": "VALIDATION_ERROR",
       "details": {
         "fieldErrors": {
+          "email": [
+            "Required",
+          ],
           "newPassword": [
             "Required",
           ],
-          "token": [
+          "otp": [
             "Required",
           ],
         },

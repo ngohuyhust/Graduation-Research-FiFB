@@ -113,7 +113,7 @@ describe("Auth HTTP contract", () => {
     ["login", { email: "invalid", password: "password123" }],
     ["verify-email", { email: user.email, otp: "12345" }],
     ["request-password-reset", { email: "invalid" }],
-    ["reset-password", { token: "short", newPassword: "short" }],
+    ["reset-password", { email: "invalid", otp: "12", newPassword: "short" }],
   ])("%s invalid body preserves validation envelope", async (path, body) => {
     const response = await request(app)
       .post(`/api/v1/auth/${path}`)
@@ -264,15 +264,15 @@ describe("Auth HTTP contract", () => {
     expect(response.body).toEqual({
       success: true,
       data: null,
-      message: "If the email exists, a reset link has been sent",
+      message: "If the email exists, a reset code has been sent",
     });
     expect(service.requestPasswordReset).toHaveBeenCalledWith(user.email);
     const reset = await request(app)
       .post("/api/v1/auth/reset-password")
-      .send({ token: "a".repeat(32), newPassword: "new-password" })
+      .send({ email: user.email, otp: "123456", newPassword: "new-password" })
       .expect(204);
     expect(reset.text).toBe("");
-    expect(service.resetPassword).toHaveBeenCalledWith("a".repeat(32), "new-password");
+    expect(service.resetPassword).toHaveBeenCalledWith(user.email, "123456", "new-password");
   });
 
   test("service rejection preserves error envelope and does not issue cookies", async () => {
