@@ -4942,8 +4942,7 @@
                   },
                   "visibility": {
                     "type": "string",
-                    "enum": ["private", "trainer_visible", "public"],
-                    "default": "private"
+                    "enum": ["private", "trainer_visible", "public"]
                   },
                   "items": {
                     "type": "array",
@@ -5014,8 +5013,7 @@
                       "required": ["weekday", "dayNumber"],
                       "additionalProperties": false
                     },
-                    "maxItems": 7,
-                    "default": []
+                    "maxItems": 7
                   },
                   "status": {
                     "type": "string",
@@ -6423,8 +6421,7 @@
                     "items": {
                       "type": "string",
                       "minLength": 1
-                    },
-                    "default": []
+                    }
                   },
                   "status": {
                     "type": "string",
@@ -6439,32 +6436,28 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "equipmentIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "targetMuscleIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "secondaryMuscleIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   }
                 },
                 "additionalProperties": false

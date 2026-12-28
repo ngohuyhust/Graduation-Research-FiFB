@@ -80,9 +80,10 @@ uses a bottom bar on phones and a rail/sidebar on larger screens. Account detail
 and logout work. Weeks 5–6 add onboarding, an editable training profile, exercise
 search/filtering, exercise details and favorites. Weeks 7–8 add the Flutter plan
 editor, archive/restore and a weekly scheduled Today Workout preview. Weeks 9–10
-now include the first live logger, rest timer, session history/resume and durable
-single-change retry. Apply V5 before running this version. Full offline recording
-and Admin business screens remain pending.
+include the live logger, rest timer, session history/resume and a durable queue for
+sets recorded offline; starting a session still needs the server. The app also has
+workout recommendations and Admin screens for exercise review, accounts, audit logs,
+program templates and exercise taxonomy. Apply migrations through V8 before running it.
 
 See [Flutter setup and checks](mobile/README.md). Flutter Web runs on port 5174;
 add that origin to the backend CORS settings. Native apps use secure token storage,

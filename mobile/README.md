@@ -16,14 +16,17 @@ The first weeks 9–10 slice starts a selected day from Home and provides a live
 logger, one-tap set copy, edit/delete, previous completed results, instructions,
 rest countdown, pause/resume, completion, and session history/reopen in Workout.
 Submitted changes are persisted before sending and retried with stable keys.
-Only one pending change is supported; full offline workout recording remains pending.
+Multiple new sets can wait offline in an existing session; starting a session still
+needs the server (see Live workout recovery). The app also includes workout
+recommendations and Admin screens for exercise review, accounts, audit logs,
+program templates and exercise taxonomy.
 
 Use Flutter **3.47.7** (Dart 3.13.5), matching CI. Commit `pubspec.lock` for reproducible installs.
 The workspace SDK used during development is at `../tmp/sdk/flutter`; it is ignored by Git.
 
 ## Run
 
-Start the Nest backend and apply pending Flyway migrations, including V5. Add
+Start the Express backend and apply Flyway migrations through V8. Add
 `http://localhost:5174` to `CORS_ORIGIN` in `server/.env`. To send verification/reset
 links to Flutter Web, set `FRONTEND_URL=http://localhost:5174` and restart the server.
 Email delivery requires the existing Resend settings.
