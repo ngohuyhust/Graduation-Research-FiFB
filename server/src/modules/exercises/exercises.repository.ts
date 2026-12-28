@@ -149,11 +149,10 @@ export async function ensureActive(client: QueryExecutor, id: string) {
 export async function create(client: QueryExecutor, actor: Actor, payload: ExercisePayload, source: string) {
   const status = source === "trainer_submission" ? "pending" : payload.status || "active";
   const result = await client.query<ExerciseRow>(
-    `INSERT INTO exercises (external_id, source, name, gif_url, instructions, status, created_by, raw_data)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO exercises (source, name, gif_url, instructions, status, created_by, raw_data)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
     [
-      payload.externalId || null,
       source,
       payload.name,
       payload.gifUrl || null,
@@ -169,15 +168,14 @@ export async function create(client: QueryExecutor, actor: Actor, payload: Exerc
 export async function update(client: QueryExecutor, id: string, payload: ExerciseUpdate) {
   const result = await client.query<ExerciseRow>(
     `UPDATE exercises
-       SET external_id = COALESCE($2, external_id), name = COALESCE($3, name), gif_url = COALESCE($4, gif_url),
-           instructions = COALESCE($5, instructions),
-           status = COALESCE($6, status),
-           raw_data = COALESCE($7, raw_data),
+       SET name = COALESCE($2, name), gif_url = COALESCE($3, gif_url),
+           instructions = COALESCE($4, instructions),
+           status = COALESCE($5, status),
+           raw_data = COALESCE($6, raw_data),
            updated_at = now()
        WHERE id = $1 RETURNING *`,
     [
       id,
-      payload.externalId,
       payload.name,
       payload.gifUrl,
       payload.instructions ? JSON.stringify(payload.instructions) : null,

@@ -33,7 +33,6 @@ query của GET `/exercises`, GET `/admin/exercises`:
 
 body của POST `/exercises`:
 
-- `externalId`: string (0–120 ký tự)
 - `name` **bắt buộc**: string (1–200 ký tự)
 - `gifUrl`: string (uri)
 - `instructions`: array<string (1–∞ ký tự)> (mặc định [])
@@ -46,7 +45,6 @@ body của POST `/exercises`:
 
 body của PATCH `/exercises/:id`:
 
-- `externalId`: string (0–120 ký tự)
 - `name`: string (1–200 ký tự)
 - `gifUrl`: string (uri)
 - `instructions`: array<string (1–∞ ký tự)>
@@ -66,3 +64,4 @@ body của PATCH `/admin/exercises/:id/review`:
 
 - `rejected` bắt buộc có `rejectionReason`.
 - **PATCH:** field bỏ qua thì giữ nguyên. Mỗi mảng `bodyPartIds`, `equipmentIds`, `targetMuscleIds`, `secondaryMuscleIds` gửi lên thay toàn bộ nhóm đó và không ảnh hưởng nhóm khác; `[]` xóa hết nhóm.
+- `id` do server sinh. `externalId` là mã nguồn do script import và migration ghi; API chỉ trả về, gửi lên thì bị bỏ qua.

@@ -76,8 +76,8 @@ describe("exercise publication", () => {
       .send({ name: "Push up", status: "active" })
       .expect(201);
     expect(insert.mock.calls[0][0]).toContain("INSERT INTO exercises");
-    expect(insert.mock.calls[0][1][1]).toBe("trainer_submission");
-    expect(insert.mock.calls[0][1][5]).toBe("pending");
+    expect(insert.mock.calls[0][1][0]).toBe("trainer_submission");
+    expect(insert.mock.calls[0][1][4]).toBe("pending");
     expect(response.body.data.exercise.status).toBe("pending");
   });
 

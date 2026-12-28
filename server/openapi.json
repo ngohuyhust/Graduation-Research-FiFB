@@ -5847,10 +5847,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalId": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,
@@ -6403,10 +6399,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalId": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,

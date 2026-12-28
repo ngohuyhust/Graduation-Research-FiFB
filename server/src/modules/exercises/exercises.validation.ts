@@ -2,7 +2,6 @@
 import { z } from "zod";
 
 export const exercisePayloadSchema = z.object({
-  externalId: z.string().trim().max(120).optional(),
   name: z.string().trim().min(1).max(200),
   gifUrl: z.string().url().optional(),
   instructions: z.array(z.string().trim().min(1)).default([]),
