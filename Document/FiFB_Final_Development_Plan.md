@@ -688,7 +688,7 @@ plans do not appear. Starting/completing sessions is still weeks 9–10 work.
 Backend changes require Flyway V4 (`V4__workout_plan_schedule.sql`). Existing plans
 default to no schedule. Updates validate that all scheduled days have exercises
 and roll back invalid replacements. Plan detail now includes exercise names and
-availability; descriptions can be cleared. API details are in `Document/API.md`.
+availability; descriptions can be cleared. API details are in `Document/Design/features/workoutPlans/api.md`.
 
 Verification for this checkpoint: 280 backend unit/HTTP tests and 31 Flutter
 unit/widget tests pass. Backend lint, type checks, production build and formatting
