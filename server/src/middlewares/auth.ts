@@ -11,20 +11,20 @@ export interface Actor {
 }
 
 export async function authenticate(request: Request) {
+  const [scheme, token] = (request.headers.authorization || "").split(" ");
+  if (scheme !== "Bearer" || !token) {
+    throw new AppError(codes.UNAUTHENTICATED, "Missing bearer token", 401);
+  }
+  let payload: jwtService.AccessTokenPayload;
   try {
-    const [scheme, token] = (request.headers.authorization || "").split(" ");
-    if (scheme !== "Bearer" || !token) {
-      throw new AppError(codes.UNAUTHENTICATED, "Missing bearer token", 401);
-    }
-    const payload = jwtService.verifyAccessToken(token);
-    const user = await usersRepository.findById(payload.sub);
-    if (!user) throw new AppError(codes.UNAUTHENTICATED, "Invalid token subject", 401);
-    request.auth = { userId: user.id, role: user.role, status: user.status };
-    request.user = user;
-  } catch (error) {
-    if (error instanceof AppError) throw error;
+    payload = jwtService.verifyAccessToken(token);
+  } catch {
     throw new AppError(codes.UNAUTHENTICATED, "Invalid or expired token", 401);
   }
+  const user = await usersRepository.findById(payload.sub);
+  if (!user) throw new AppError(codes.UNAUTHENTICATED, "Invalid token subject", 401);
+  request.auth = { userId: user.id, role: user.role, status: user.status };
+  request.user = user;
   if (request.auth.status !== "active") {
     throw new AppError(codes.FORBIDDEN, "Account is not active", 403);
   }

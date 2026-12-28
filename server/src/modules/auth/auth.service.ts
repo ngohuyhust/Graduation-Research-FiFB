@@ -73,17 +73,19 @@ async function createTokenPair(client: PoolClient, user: TokenUser, reqMeta: Req
 }
 
 export async function register(payload: RegisterPayload) {
-  const result = await db.withTransaction(async (client: PoolClient) => {
+  return db.withTransaction(async (client: PoolClient) => {
     const email = sanitizeEmail(payload.email);
     const existing = await usersRepository.findByEmail(email, client);
     if (existing) throw new AppError(codes.CONFLICT, "Email is already registered", 409);
 
-    const user = await usersRepository.createUser(client, {
-      ...payload,
-      email,
-      passwordHash: await hashPassword(payload.password),
-      status: "pending_verification",
-    });
+    const passwordHash = await hashPassword(payload.password);
+    const user = await usersRepository
+      .createUser(client, { ...payload, email, passwordHash, status: "pending_verification" })
+      .catch((error) => {
+        // Hai yeu cau dang ky cung email chay dong thoi.
+        if (error?.code === "23505") throw new AppError(codes.CONFLICT, "Email is already registered", 409);
+        throw error;
+      });
 
     if (payload.role === "trainer") {
       await client.query(`INSERT INTO trainer_profiles (trainer_id) VALUES ($1)`, [user.id]);
@@ -106,10 +108,19 @@ export async function register(payload: RegisterPayload) {
       metadata: { userId: user.id },
     };
 
-    return { user, verificationEmail };
+    // Gui truoc khi commit: email loi thi rollback, khong de lai tai khoan khong the xac minh.
+    try {
+      await emailDeliveries.sendEmail(null, verificationEmail);
+    } catch (error) {
+      logger.error("Verification email failed", { error });
+      throw new AppError(
+        codes.SERVICE_UNAVAILABLE,
+        "Could not send the verification email. Please try again later.",
+        503,
+      );
+    }
+    return { user };
   });
-  await emailDeliveries.sendEmail(null, result.verificationEmail);
-  return { user: result.user };
 }
 
 export async function login(payload: LoginPayload, reqMeta: RequestMeta) {
@@ -177,6 +188,7 @@ export async function verifyEmail(email: string, otp: string) {
     if (!record) throw new AppError(codes.BAD_REQUEST, "Invalid or expired verification code", 400);
     await authRepository.markVerificationUsed(client, record.id);
     const user = await usersRepository.markVerified(client, record.user_id);
+    if (!user) throw new AppError(codes.BAD_REQUEST, "Invalid or expired verification code", 400);
     return { user };
   });
 }
@@ -201,7 +213,12 @@ export async function requestPasswordReset(email: string) {
       metadata: { userId: user.id },
     };
   });
-  await emailDeliveries.sendEmail(null, resetEmail);
+  // Khong bao loi ra ngoai, vi chi email da dang ky moi di toi buoc nay.
+  try {
+    await emailDeliveries.sendEmail(null, resetEmail);
+  } catch (error) {
+    logger.error("Password reset email failed", { error });
+  }
 }
 
 export async function resetPassword(email: string, otp: string, newPassword: string) {
@@ -219,7 +236,7 @@ export async function changePassword(userId: string, currentPassword: string, ne
   return db.withTransaction(async (client: PoolClient) => {
     const user = await usersRepository.findAuthById(userId, client);
     const ok = user && (await bcrypt.compare(currentPassword, user.password_hash));
-    if (!ok) throw new AppError(codes.UNAUTHENTICATED, "Current password is incorrect", 401);
+    if (!ok) throw new AppError(codes.BAD_REQUEST, "Current password is incorrect", 400);
     await usersRepository.updatePassword(client, userId, await hashPassword(newPassword));
     await authRepository.revokeUserSessions(client, userId);
   });

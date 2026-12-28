@@ -7,5 +7,6 @@ const codes = {
   CONFLICT: "CONFLICT",
   SERVER_ERROR: "SERVER_ERROR",
   BAD_REQUEST: "BAD_REQUEST",
+  SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
 } as const;
 export = codes;

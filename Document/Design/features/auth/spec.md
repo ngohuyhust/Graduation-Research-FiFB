@@ -6,7 +6,7 @@ Lan tải FiFB lần đầu. App cần biết cô là ai để lần sau mở đ
 
 ## Lần theo mã khi đăng nhập bằng email trên iPhone
 
-[auth_page.dart · submit](../../../../mobile/lib/auth/auth_page.dart#L82) → [auth_controller.dart · login](../../../../mobile/lib/auth/auth_controller.dart#L46) → [auth_repository.dart · login](../../../../mobile/lib/auth/auth_repository.dart#L52) → [POST /auth/mobile/login](../../../../server/src/modules/auth/auth.routes.ts) → [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L115) → [UsersRepository.findByEmail](../../../../server/src/modules/users/users.repository.ts#L37)
+[auth_page.dart · submit](../../../../mobile/lib/auth/auth_page.dart#L82) → [auth_controller.dart · login](../../../../mobile/lib/auth/auth_controller.dart#L46) → [auth_repository.dart · login](../../../../mobile/lib/auth/auth_repository.dart#L52) → [POST /auth/mobile/login](../../../../server/src/modules/auth/auth.routes.ts) → [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L126) → [UsersRepository.findByEmail](../../../../server/src/modules/users/users.repository.ts#L37)
 
 submit đọc email.text và password.text sau khi form hợp lệ. AuthController.login chạy qua run để quản lý busy, lỗi và thông báo giao diện. AuthRepository.login bỏ khoảng trắng đầu cuối email, gửi JSON qua ApiClient.send. Khi backend đã cấp cặp token, _saveTokens giữ access token trong bộ nhớ và ghi refresh token vào kho an toàn của thiết bị. currentUser gọi GET /auth/me, lấy vai trò rồi AuthController cập nhật user để router chọn màn. Trên trình duyệt, nhánh login của route Express ghi cookie HTTP-only, nên phần lưu refresh token khác với native.
 
@@ -35,7 +35,7 @@ sequenceDiagram
 2. **Biên giới điện thoại–server.** `AuthRepository.register` bỏ khoảng trắng ở tên, email, số điện thoại và đặt `role: 'user'`. Nó giữ nguyên mật khẩu người dùng nhập. `ApiClient.send` ghép base URL với `/auth/register`, mã hóa map thành JSON, đặt Content-Type và chờ phản hồi. Endpoint đăng ký dùng chung; ba endpoint riêng cho native là login, refresh và logout. [Payload Dart](../../../../mobile/lib/auth/auth_repository.dart#L128) · [Mã hóa request và giải mã response](../../../../mobile/lib/core/api_client.dart#L19)
 3. **Kiểm tra ngay cửa vào.** [Route đăng ký](../../../../server/src/modules/auth/auth.routes.ts) gọi `registerSchema.parse(req.body)`. Mật khẩu 7 ký tự không đạt mức tối thiểu 8. Middleware xử lý lỗi trả 400 trước khi service được gọi. [Validator](../../../../server/src/modules/auth/auth.validation.ts)
 4. **Những dữ liệu có chủ sở hữu khác nhau.** Trong `AuthService.register`, email được chuẩn hóa lần nữa vì backend còn phục vụ web. `UsersRepository.findByEmail` kiểm tra trùng; nếu có dòng, service dừng với 409. Nếu chưa có, bcrypt tạo password hash, `createUser` lưu tài khoản ở PostgreSQL với trạng thái pending_verification. Service tạo OTP sáu chữ số và giao bản băm gắn với email cho `AuthRepository.createVerificationToken`. AuthRepository dùng Redis có thời hạn hoặc Map local theo cấu hình. Callback nhận cùng một SQL client, nhưng giao dịch PostgreSQL chỉ hoàn tác các lệnh chạy trên kết nối SQL đó. [Service đăng ký](../../../../server/src/modules/auth/auth.service.ts) · [Kho phiên và OTP](../../../../server/src/modules/auth/auth.repository.ts) · [Giao dịch SQL](../../../../server/src/db/pool.ts)
-5. **Điểm gửi thư và nhánh lỗi.** Callback giao dịch trả `user` và `verificationEmail`. Sau khi giao dịch hoàn tất, service mới chờ `sendEmail`. Nếu Resend báo lỗi ở đây, API có thể báo đăng ký thất bại dù tài khoản đã tồn tại. Nếu thành công, route gọi `publicUser` để loại trường nội bộ. Trên Flutter, `submit` chỉ chuyển sang `/verify-email?email=...` sau khi thao tác trả thành công và widget vẫn còn trên màn hình. [Gửi và ghi kết quả thư](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) · [Lọc dữ liệu trả cho màn hình](../../../../server/src/modules/users/users.presenter.ts) · [Nhánh điều hướng sau khi gửi](../../../../mobile/lib/auth/auth_page.dart#L104)
+5. **Điểm gửi thư và nhánh lỗi.** Service chờ `sendEmail` ngay trong callback, trước khi giao dịch commit. Nếu Resend báo lỗi, giao dịch bị hủy, tài khoản không được lưu và API trả 503 để người dùng thử lại. Nếu thành công, giao dịch commit rồi route gọi `publicUser` để loại trường nội bộ. Trên Flutter, `submit` chỉ chuyển sang `/verify-email?email=...` sau khi thao tác trả thành công và widget vẫn còn trên màn hình. [Gửi và ghi kết quả thư](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) · [Lọc dữ liệu trả cho màn hình](../../../../server/src/modules/users/users.presenter.ts) · [Nhánh điều hướng sau khi gửi](../../../../mobile/lib/auth/auth_page.dart#L104)
 
 ```mermaid
 sequenceDiagram
@@ -59,15 +59,18 @@ sequenceDiagram
     else Email mới
         S->>PG: createUser với passwordHash
         S->>OTP: createVerificationToken với hash và hạn dùng
-        S->>PG: Kết thúc giao dịch SQL
         S->>Mail: sendEmail
         alt Gửi thành công
+            S->>PG: COMMIT
             S-->>C: user
             C-->>API: data.user đã qua publicUser
             API-->>UI: submit mở màn xác minh
         else Nhà cung cấp báo lỗi
             Mail-->>S: Lỗi gửi thư
-            Note over S,PG: Dòng tài khoản đã được ghi trước bước này
+            S->>PG: ROLLBACK, không lưu tài khoản
+            S-->>C: Lỗi 503
+            C-->>API: API báo tạm thời không gửi được email
+            API-->>UI: Hiện lỗi, giữ form để thử lại
         end
     end
 ```
@@ -80,7 +83,7 @@ Flutter có màn đăng ký, xác minh, đăng nhập và đặt lại mật kh�
 
 1. Lan nhập email, điện thoại và mật khẩu. Server chuẩn hóa email, kiểm tra trùng, băm mật khẩu và tạo tài khoản chờ xác minh. Flutter đăng ký vai trò User.
 
-2. Server lưu dấu kiểm tra mã có thời hạn rồi gửi mã OTP sáu số qua email. Lan nhập đúng email và mã để xác minh. Việc gửi thư xảy ra sau khi tài khoản đã được ghi, nên lỗi gửi thư có thể đi cùng một tài khoản đã tồn tại.
+2. Server lưu dấu kiểm tra mã có thời hạn rồi gửi mã OTP sáu số qua email. Lan nhập đúng email và mã để xác minh. Thư được gửi trước khi lưu hẳn tài khoản, nên gửi lỗi thì không có tài khoản nào được tạo và Lan có thể đăng ký lại.
 
 3. Khi đăng nhập thành công trên điện thoại, access token được giữ trong bộ nhớ và đi kèm yêu cầu API. Refresh token được lưu an toàn trên thiết bị (Keychain trên iOS). Khi cần, app dùng refresh token để đổi lấy bộ token mới.
 

@@ -9,7 +9,7 @@ Bảng chỉ ghi kết quả **riêng** của tính năng này. Lỗi token, quy
 | Endpoint | Khi gửi | Status | `code` | `message` |
 |---|---|---|---|---|
 | `POST /auth/register` | Email đã đăng ký | 409 | `CONFLICT` | Email is already registered |
-| | Không gửi được email xác minh | 500 | `SERVER_ERROR` | Xem [G1](../../05-error-mapping.md#7-hành-vi-cần-sửa) |
+| | Không gửi được email xác minh | 503 | `SERVICE_UNAVAILABLE` | Could not send the verification email. Please try again later. Tài khoản không được tạo, gửi lại được |
 | `POST /auth/login`<br>`POST /auth/mobile/login` | Email không tồn tại hoặc sai mật khẩu | 401 | `UNAUTHENTICATED` | Invalid email or password |
 | | Đúng mật khẩu, tài khoản không active | 403 | `FORBIDDEN` | Account status is `<status>`, ví dụ `pending_verification` |
 | | Đúng mật khẩu, tài khoản active nhưng chưa xác minh email | 403 | `FORBIDDEN` | Email verification required |
@@ -23,9 +23,9 @@ Bảng chỉ ghi kết quả **riêng** của tính năng này. Lỗi token, quy
 | `POST /auth/verify-email` | Mã sai, hết hạn hoặc đã dùng | 400 | `BAD_REQUEST` | Invalid or expired verification code |
 | | Mã không đủ 6 chữ số | 400 | `VALIDATION_ERROR` | Zod, `fieldErrors.otp: ["OTP must be 6 digits"]` |
 | `POST /auth/request-password-reset` | Email không tồn tại | 200 | — | Cùng response với khi gửi thành công |
-| | Không gửi được email | 500 | `SERVER_ERROR` | Xem [G2](../../05-error-mapping.md#7-hành-vi-cần-sửa) |
+| | Không gửi được email | 200 | — | Cùng response với khi gửi thành công. Lỗi chỉ nằm trong log |
 | `POST /auth/reset-password` | Mã sai, hết hạn, đã dùng, quá 5 lần nhập, hoặc email không tồn tại | 400 | `BAD_REQUEST` | Invalid or expired reset code |
-| `POST /auth/change-password` | Sai mật khẩu hiện tại | 401 | `UNAUTHENTICATED` | Current password is incorrect |
+| `POST /auth/change-password` | Sai mật khẩu hiện tại | 400 | `BAD_REQUEST` | Current password is incorrect |
 
 ### Ví dụ: đăng ký thiếu và sai field
 
