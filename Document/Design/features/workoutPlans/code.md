@@ -71,34 +71,34 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 ### [workoutPlans.validation.ts](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts)
 
-- [workoutItemSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
+- [workoutItemSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
   - `exerciseId` — `z.string().uuid()`
-  - `dayNumber` — `z.number().int().positive().default(1)`
-  - `sortOrder` — `z.number().int().positive().default(1)`
-  - `sets` — `z.number().int().positive().optional()`
-  - `reps` — `z.number().int().positive().optional()`
-  - `durationSeconds` — `z.number().int().positive().optional()`
-  - `restSeconds` — `z.number().int().min(0).optional()`
+  - `dayNumber` — `z.number().int().positive().max(MAX_INT).default(1)`
+  - `sortOrder` — `z.number().int().positive().max(MAX_INT).default(1)`
+  - `sets` — `z.number().int().positive().max(MAX_INT).optional()`
+  - `reps` — `z.number().int().positive().max(MAX_INT).optional()`
+  - `durationSeconds` — `z.number().int().positive().max(MAX_INT).optional()`
+  - `restSeconds` — `z.number().int().min(0).max(MAX_INT).optional()`
   - `note` — `z.string().trim().min(1).max(1000).optional()`
 
-- [scheduleSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L15) — Ràng buộc của từng trường bên dưới.
+- [scheduleSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L16) — Ràng buộc của từng trường bên dưới.
   - `weekday` — `z.number().int().min(1).max(7)`
-  - `dayNumber` — `z.number().int().positive()`
+  - `dayNumber` — `z.number().int().positive().max(MAX_INT)`
 
-- [todayQuerySchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L28) — Ràng buộc của từng trường bên dưới.
+- [todayQuerySchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L29) — Ràng buộc của từng trường bên dưới.
   - `weekday` — `z.coerce.number().int().min(1).max(7)`
 
-- [workoutPlanSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L30) — Ràng buộc của từng trường bên dưới.
+- [workoutPlanSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L31) — Ràng buộc của từng trường bên dưới.
   - `title` — `z.string().trim().min(1).max(200)`
   - `description` — `z.string().trim().max(2000).optional()`
   - `visibility` — `z.enum(["private", "trainer_visible", "public"]).default("private")`
   - `items` — `z.array(workoutItemSchema).default([])`
   - `schedule` — `scheduleSchema.default([])`
 
-- [workoutPlanUpdateSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L38) — Khai báo trong file: `workoutPlanUpdateSchema = workoutPlanSchema.partial().extend({ status: z.enum(["active", "archived"]).optional(), items: z.array(workoutItemSchema).optional(), })`.
+- [workoutPlanUpdateSchema](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L39) — Khai báo trong file: `workoutPlanUpdateSchema = workoutPlanSchema.partial().extend({ status: z.enum(["active", "archived"]).optional(), items: z.array(workoutItemSchema).optional(), })`.
 
-- [WorkoutItem](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L43) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutItemSchema`.
+- [WorkoutItem](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L44) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutItemSchema`.
 
-- [WorkoutPlanPayload](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L44) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutPlanSchema`.
+- [WorkoutPlanPayload](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L45) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutPlanSchema`.
 
-- [WorkoutPlanUpdate](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L45) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutPlanUpdateSchema`.
+- [WorkoutPlanUpdate](../../../../server/src/modules/workoutPlans/workoutPlans.validation.ts#L46) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `workoutPlanUpdateSchema`.

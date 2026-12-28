@@ -24,17 +24,17 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 - [AuditPayload](../../../../server/src/modules/audit/audit.repository.ts#L3) — Khai báo trong file: `export interface AuditPayload { actorId?: string; action: string; entityType: string; entityId?: string | number; oldValues?: unknown; newValues?: unknown; ipAddress?: string; userAgent?: string; }`.
 
 
-- [AuditRepository.createAudit(client, payload)](../../../../server/src/modules/audit/audit.repository.ts#L14) — Dùng client của giao dịch đang mở nếu có, còn lại dùng `db`. Ghép tám giá trị vào INSERT, đổi mã đối tượng sang chuỗi và lưu hai ảnh chụp trước/sau để truy lại thay đổi. Được gọi từ [ExercisesService.updateExercise](../../../../server/src/modules/exercises/exercises.service.ts#L41), [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L61), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
+- [AuditRepository.createAudit(client, payload)](../../../../server/src/modules/audit/audit.repository.ts#L14) — Dùng client của giao dịch đang mở nếu có, còn lại dùng `db`. Ghép tám giá trị vào INSERT, đổi mã đối tượng sang chuỗi và lưu hai ảnh chụp trước/sau để truy lại thay đổi. Được gọi từ [ExercisesService.updateExercise](../../../../server/src/modules/exercises/exercises.service.ts#L52), [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L72), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
 
 - [AuditRepository.listAuditLogs({ page, limit, action, entityType, actorId })](../../../../server/src/modules/audit/audit.repository.ts#L32) — Tính số dòng cần bỏ qua từ page và limit. Mỗi bộ lọc thêm một tham số SQL. Cùng điều kiện được dùng để đếm và lấy trang dữ liệu, nối email người thao tác bằng LEFT JOIN rồi sắp mới nhất trước. Được gọi từ [AuditService.listAuditLogs](../../../../server/src/modules/audit/audit.service.ts#L5).
 
 ### [audit.validation.ts](../../../../server/src/modules/audit/audit.validation.ts)
 
-- [auditQuerySchema](../../../../server/src/modules/audit/audit.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
-  - `page` — `z.coerce.number().int().positive().default(1)`
+- [auditQuerySchema](../../../../server/src/modules/audit/audit.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
+  - `page` — `z.coerce.number().int().positive().max(MAX_INT).default(1)`
   - `limit` — `z.coerce.number().int().positive().max(100).default(20)`
   - `action` — `z.string().optional()`
   - `entityType` — `z.string().optional()`
   - `actorId` — `z.string().uuid().optional()`
 
-- [AuditQuery](../../../../server/src/modules/audit/audit.validation.ts#L12) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `auditQuerySchema`.
+- [AuditQuery](../../../../server/src/modules/audit/audit.validation.ts#L13) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `auditQuerySchema`.

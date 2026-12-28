@@ -1,5 +1,6 @@
 // Khai bao schema validate input cho module workoutSessions.
 import { z } from "zod";
+import { MAX_INT } from "../../utils/validators/commonSchemas";
 
 export const createSessionSchema = z
   .object({
@@ -7,7 +8,7 @@ export const createSessionSchema = z
     title: z.string().trim().min(1).max(200),
     notes: z.string().trim().max(2000).optional(),
     clientOperationId: z.string().uuid().optional(),
-    dayNumber: z.number().int().positive().max(2147483647).optional(),
+    dayNumber: z.number().int().positive().max(MAX_INT).optional(),
   })
   .refine(
     (value) => value.dayNumber === undefined || value.workoutPlanId !== undefined,
@@ -27,10 +28,10 @@ export const updateSessionSchema = z
 export const exerciseLogSchema = z
   .object({
     exerciseId: z.string().uuid(),
-    setNumber: z.number().int().positive().default(1),
-    actualReps: z.number().int().positive().optional(),
+    setNumber: z.number().int().positive().max(MAX_INT).default(1),
+    actualReps: z.number().int().positive().max(MAX_INT).optional(),
     actualWeightKg: z.number().min(0).max(100000).optional(),
-    durationSeconds: z.number().int().positive().optional(),
+    durationSeconds: z.number().int().positive().max(MAX_INT).optional(),
     note: z.string().trim().max(1000).optional(),
     clientOperationId: z.string().uuid().optional(),
     restEndsAt: z.string().datetime().nullable().optional(),

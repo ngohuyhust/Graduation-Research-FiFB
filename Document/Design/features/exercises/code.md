@@ -68,7 +68,7 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 ### [exercises.validation.ts](../../../../server/src/modules/exercises/exercises.validation.ts)
 
-- [exercisePayloadSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
+- [exercisePayloadSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
   - `name` — `z.string().trim().min(1).max(200)`
   - `gifUrl` — `z.string().url().optional()`
   - `instructions` — `z.array(z.string().trim().min(1)).default([])`
@@ -79,10 +79,10 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
   - `targetMuscleIds` — `z.array(z.string().uuid()).default([])`
   - `secondaryMuscleIds` — `z.array(z.string().uuid()).default([])`
 
-- [exerciseUpdateSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L16) — Khai báo trong file: `exerciseUpdateSchema = exercisePayloadSchema.partial()`.
+- [exerciseUpdateSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L17) — Khai báo trong file: `exerciseUpdateSchema = exercisePayloadSchema.partial()`.
 
-- [exerciseQuerySchema](../../../../server/src/modules/exercises/exercises.validation.ts#L18) — Ràng buộc của từng trường bên dưới.
-  - `page` — `z.coerce.number().int().positive().default(1)`
+- [exerciseQuerySchema](../../../../server/src/modules/exercises/exercises.validation.ts#L19) — Ràng buộc của từng trường bên dưới.
+  - `page` — `z.coerce.number().int().positive().max(MAX_INT).default(1)`
   - `limit` — `z.coerce.number().int().positive().max(100).default(20)`
   - `keyword` — `z.string().trim().max(120).optional()`
   - `bodyPart` — `z.string().trim().max(120).optional()`
@@ -91,17 +91,17 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
   - `secondaryMuscle` — `z.string().trim().max(120).optional()`
   - `status` — `z.enum(["pending", "active", "inactive", "rejected"]).optional()`
 
-- [reviewDecisionSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L29) — Ràng buộc của từng trường bên dưới.
+- [reviewDecisionSchema](../../../../server/src/modules/exercises/exercises.validation.ts#L30) — Ràng buộc của từng trường bên dưới.
   - `status` — `z.enum(["approved", "rejected"])`
   - `rejectionReason` — `z.string().trim().min(1).max(1000).optional()`
 
-- [ExercisePayload](../../../../server/src/modules/exercises/exercises.validation.ts#L40) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exercisePayloadSchema`.
+- [ExercisePayload](../../../../server/src/modules/exercises/exercises.validation.ts#L41) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exercisePayloadSchema`.
 
-- [ExerciseUpdate](../../../../server/src/modules/exercises/exercises.validation.ts#L41) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseUpdateSchema`.
+- [ExerciseUpdate](../../../../server/src/modules/exercises/exercises.validation.ts#L42) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseUpdateSchema`.
 
-- [ExerciseQuery](../../../../server/src/modules/exercises/exercises.validation.ts#L42) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseQuerySchema`.
+- [ExerciseQuery](../../../../server/src/modules/exercises/exercises.validation.ts#L43) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseQuerySchema`.
 
-- [ReviewDecision](../../../../server/src/modules/exercises/exercises.validation.ts#L43) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `reviewDecisionSchema`.
+- [ReviewDecision](../../../../server/src/modules/exercises/exercises.validation.ts#L44) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `reviewDecisionSchema`.
 
 ### [exercises.types.ts](../../../../server/src/modules/exercises/exercises.types.ts)
 

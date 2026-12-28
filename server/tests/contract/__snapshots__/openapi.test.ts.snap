@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`OpenAPI matches the 72 routes and the Nest baseline 1`] = `"0bb721d072bb218b150267926b30fc4a36c09775c055b36ce106ebc233683d90"`;
+exports[`OpenAPI matches the 72 routes and the Nest baseline 1`] = `"1856235dadcfe30cd11e85cb888dd34780952e6fe98a7196d8d96129f4bbb5f1"`;
 
 exports[`legacy health 1`] = `
 {

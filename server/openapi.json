@@ -3708,6 +3708,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -4024,32 +4025,38 @@
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sortOrder": {
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sets": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "reps": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "durationSeconds": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "restSeconds": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "note": {
                           "type": "string",
@@ -4075,7 +4082,8 @@
                         "dayNumber": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         }
                       },
                       "required": ["weekday", "dayNumber"],
@@ -4957,32 +4965,38 @@
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sortOrder": {
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sets": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "reps": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "durationSeconds": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "restSeconds": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "note": {
                           "type": "string",
@@ -5007,7 +5021,8 @@
                         "dayNumber": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         }
                       },
                       "required": ["weekday", "dayNumber"],
@@ -5576,6 +5591,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -6733,6 +6749,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -7657,6 +7674,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -8472,6 +8490,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -10218,12 +10237,14 @@
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "minimum": 0,
+                    "maximum": 2147483647,
                     "default": 1
                   },
                   "actualReps": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "actualWeightKg": {
                     "type": "number",
@@ -10233,7 +10254,8 @@
                   "durationSeconds": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "note": {
                     "type": "string",
@@ -10557,12 +10579,14 @@
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "minimum": 0,
+                    "maximum": 2147483647,
                     "default": 1
                   },
                   "actualReps": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "actualWeightKg": {
                     "type": "number",
@@ -10572,7 +10596,8 @@
                   "durationSeconds": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "note": {
                     "type": "string",
@@ -11442,6 +11467,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -17856,6 +17882,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -18749,6 +18776,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -19364,6 +19392,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -19681,6 +19710,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },

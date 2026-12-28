@@ -22,7 +22,7 @@ Field không có chữ "bắt buộc" là tùy chọn.
 
 query của GET `/exercises`, GET `/admin/exercises`:
 
-- `page`: integer (> 0, mặc định 1)
+- `page`: integer (> 0, ≤ 2147483647, mặc định 1)
 - `limit`: integer (> 0, ≤ 100, mặc định 20)
 - `keyword`: string (0–120 ký tự)
 - `bodyPart`: string (0–120 ký tự)

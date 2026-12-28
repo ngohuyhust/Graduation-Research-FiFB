@@ -1,5 +1,6 @@
 // Khai bao schema validate input cho module users.
 import { z } from "zod";
+import { MAX_INT } from "../../utils/validators/commonSchemas";
 
 const fitnessGoal = z.enum(["lose_weight", "gain_muscle", "increase_strength"]);
 const gender = z.enum(["male", "female"]);
@@ -16,7 +17,7 @@ export const updateProfileSchema = z.object({
 });
 
 export const usersQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: z.coerce.number().int().positive().max(MAX_INT).default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   role: z.enum(["user", "trainer", "admin"]).optional(),
   status: z.enum(["active", "locked", "disabled", "pending_verification"]).optional(),
