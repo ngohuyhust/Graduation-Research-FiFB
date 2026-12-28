@@ -21,7 +21,7 @@ Field không có chữ "bắt buộc" là tùy chọn.
 
 query của GET `/workout-plans`:
 
-- `page`: integer (> 0, mặc định 1)
+- `page`: integer (> 0, ≤ 2147483647, mặc định 1)
 - `limit`: integer (> 0, ≤ 100, mặc định 20)
 
 body của POST `/workout-plans`:
@@ -29,8 +29,8 @@ body của POST `/workout-plans`:
 - `title` **bắt buộc**: string (1–200 ký tự)
 - `description`: string (0–2000 ký tự)
 - `visibility`: "private" \| "trainer_visible" \| "public" (mặc định "private")
-- `items`: array<{ exerciseId: string (uuid); dayNumber?: integer (> 0, mặc định 1); sortOrder?: integer (> 0, mặc định 1); sets?: integer (> 0); reps?: integer (> 0); durationSeconds?: integer (> 0); restSeconds?: integer (≥ 0); note?: string (1–1000 ký tự) }> (mặc định [])
-- `schedule`: array<{ weekday: integer (≥ 1, ≤ 7); dayNumber: integer (> 0) }> (tối đa 7 phần tử, mặc định [])
+- `items`: array<{ exerciseId: string (uuid); dayNumber?: integer (> 0, ≤ 2147483647, mặc định 1); sortOrder?: integer (> 0, ≤ 2147483647, mặc định 1); sets?: integer (> 0, ≤ 2147483647); reps?: integer (> 0, ≤ 2147483647); durationSeconds?: integer (> 0, ≤ 2147483647); restSeconds?: integer (≥ 0, ≤ 2147483647); note?: string (1–1000 ký tự) }> (mặc định [])
+- `schedule`: array<{ weekday: integer (≥ 1, ≤ 7); dayNumber: integer (> 0, ≤ 2147483647) }> (tối đa 7 phần tử, mặc định [])
 
 query của GET `/workout-plans/today`:
 
@@ -41,8 +41,8 @@ body của PATCH `/workout-plans/:id`:
 - `title`: string (1–200 ký tự)
 - `description`: string (0–2000 ký tự)
 - `visibility`: "private" \| "trainer_visible" \| "public"
-- `items`: array<{ exerciseId: string (uuid); dayNumber?: integer (> 0, mặc định 1); sortOrder?: integer (> 0, mặc định 1); sets?: integer (> 0); reps?: integer (> 0); durationSeconds?: integer (> 0); restSeconds?: integer (≥ 0); note?: string (1–1000 ký tự) }>
-- `schedule`: array<{ weekday: integer (≥ 1, ≤ 7); dayNumber: integer (> 0) }> (tối đa 7 phần tử)
+- `items`: array<{ exerciseId: string (uuid); dayNumber?: integer (> 0, ≤ 2147483647, mặc định 1); sortOrder?: integer (> 0, ≤ 2147483647, mặc định 1); sets?: integer (> 0, ≤ 2147483647); reps?: integer (> 0, ≤ 2147483647); durationSeconds?: integer (> 0, ≤ 2147483647); restSeconds?: integer (≥ 0, ≤ 2147483647); note?: string (1–1000 ký tự) }>
+- `schedule`: array<{ weekday: integer (≥ 1, ≤ 7); dayNumber: integer (> 0, ≤ 2147483647) }> (tối đa 7 phần tử)
 - `status`: "active" \| "archived"
 
 ## Ràng buộc và lưu ý

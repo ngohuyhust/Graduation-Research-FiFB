@@ -6,7 +6,7 @@ Lan tìm một bài để tập chân. Trainer cũng có thể đề xuất bài
 
 ## Lần theo mã khi tìm bài từ Explore
 
-[exercise_library.dart · load](../../../../mobile/lib/exercises/exercise_library.dart#L56) → [exercise_repository.dart · list](../../../../mobile/lib/exercises/exercise_repository.dart#L43) → [GET /exercises](../../../../server/src/modules/exercises/exercises.routes.ts) → [ExercisesService.listExercises](../../../../server/src/modules/exercises/exercises.service.ts#L20) → [ExercisesRepository.list](../../../../server/src/modules/exercises/exercises.repository.ts#L66)
+[exercise_library.dart · load](../../../../mobile/lib/exercises/exercise_library.dart#L56) → [exercise_repository.dart · list](../../../../mobile/lib/exercises/exercise_repository.dart#L43) → [GET /exercises](../../../../server/src/modules/exercises/exercises.routes.ts) → [ExercisesService.listExercises](../../../../server/src/modules/exercises/exercises.service.ts#L31) → [ExercisesRepository.list](../../../../server/src/modules/exercises/exercises.repository.ts#L66)
 
 load chuyển từ khóa, bộ lọc và số trang vào ExerciseRepository.list. Repository Dart ghép query và giải mã data.items thành đối tượng bài. Ở server, list nhận cờ admin mặc định false; từ khóa thành điều kiện ILIKE, mỗi bộ lọc phân loại thành EXISTS để kiểm tra quan hệ ngay trong SQL. Kết quả được đưa qua camelExercise rồi paginate. Khi người dùng đổi tìm kiếm liên tiếp, màn hình kiểm tra yêu cầu nào còn là lần tải hiện tại trước khi đưa kết quả lên màn.
 

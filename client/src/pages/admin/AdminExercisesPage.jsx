@@ -16,7 +16,6 @@ import { useAsync } from "../../hooks/useAsync";
 import { asItems, asPagination } from "../../utils/format";
 
 const emptyForm = {
-  externalId: "",
   name: "",
   status: "active",
   gifUrl: "",
@@ -74,7 +73,6 @@ export default function AdminExercisesPage() {
         }
       }
       await exerciseApi.create({
-        externalId: form.externalId || undefined,
         name: form.name,
         gifUrl: form.gifUrl || undefined,
         instructions: form.instructionsText
@@ -134,13 +132,6 @@ export default function AdminExercisesPage() {
       />
       {showCreate && (
         <form className="panel mb-6 grid gap-4 md:grid-cols-2" onSubmit={create}>
-          <FormField label="External ID">
-            <input
-              className="input"
-              value={form.externalId}
-              onChange={(event) => setForm({ ...form, externalId: event.target.value })}
-            />
-          </FormField>
           <FormField label="Status">
             <select
               className="input"

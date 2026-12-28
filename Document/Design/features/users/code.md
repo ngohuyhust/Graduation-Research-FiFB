@@ -38,19 +38,19 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 - [UsersRepository.createUser(client, user)](../../../../server/src/modules/users/users.repository.ts#L12) — INSERT tài khoản với mật khẩu đã băm và các trường đăng ký. Được gọi từ [AuthService.register](../../../../server/src/modules/auth/auth.service.ts#L75).
 
-- [UsersRepository.findByEmail(email, client)](../../../../server/src/modules/users/users.repository.ts#L37) — Tra theo email phục vụ đăng ký, đăng nhập và khôi phục. Được gọi từ [AuthService.register](../../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L115), [AuthService.requestPasswordReset](../../../../server/src/modules/auth/auth.service.ts#L184).
+- [UsersRepository.findByEmail(email, client)](../../../../server/src/modules/users/users.repository.ts#L37) — Tra theo email phục vụ đăng ký, đăng nhập và khôi phục. Được gọi từ [AuthService.register](../../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L126), [AuthService.requestPasswordReset](../../../../server/src/modules/auth/auth.service.ts#L196).
 
 - [UsersRepository.findById(id, client)](../../../../server/src/modules/users/users.repository.ts#L45) — Tra tài khoản theo mã để service đọc thông tin. Được gọi từ [UsersService.getUserById](../../../../server/src/modules/users/users.service.ts#L33).
 
-- [UsersRepository.findAuthById(id, client)](../../../../server/src/modules/users/users.repository.ts#L53) — Lấy dữ liệu tài khoản cần cho kiểm tra xác thực. Được gọi từ [AuthService.changePassword](../../../../server/src/modules/auth/auth.service.ts#L218).
+- [UsersRepository.findAuthById(id, client)](../../../../server/src/modules/users/users.repository.ts#L53) — Lấy dữ liệu tài khoản cần cho kiểm tra xác thực. Được gọi từ [AuthService.changePassword](../../../../server/src/modules/auth/auth.service.ts#L235).
 
 - [UsersRepository.updateProfile(id, payload)](../../../../server/src/modules/users/users.repository.ts#L61) — Ghi các trường hồ sơ theo ID người dùng. Được gọi từ [UsersService.updateOwnProfile](../../../../server/src/modules/users/users.service.ts#L17).
 
-- [UsersRepository.updatePassword(client, id, passwordHash)](../../../../server/src/modules/users/users.repository.ts#L90) — Thay bản băm mật khẩu của đúng tài khoản. Được gọi từ [AuthService.resetPassword](../../../../server/src/modules/auth/auth.service.ts#L207), [AuthService.changePassword](../../../../server/src/modules/auth/auth.service.ts#L218).
+- [UsersRepository.updatePassword(client, id, passwordHash)](../../../../server/src/modules/users/users.repository.ts#L90) — Thay bản băm mật khẩu của đúng tài khoản. Được gọi từ [AuthService.resetPassword](../../../../server/src/modules/auth/auth.service.ts#L224), [AuthService.changePassword](../../../../server/src/modules/auth/auth.service.ts#L235).
 
-- [UsersRepository.markVerified(client, id)](../../../../server/src/modules/users/users.repository.ts#L97) — Ghi thời điểm xác minh email và cập nhật trạng thái tài khoản. Được gọi từ [AuthService.verifyEmail](../../../../server/src/modules/auth/auth.service.ts#L174).
+- [UsersRepository.markVerified(client, id)](../../../../server/src/modules/users/users.repository.ts#L97) — Ghi thời điểm xác minh email và cập nhật trạng thái tài khoản. Được gọi từ [AuthService.verifyEmail](../../../../server/src/modules/auth/auth.service.ts#L185).
 
-- [UsersRepository.touchLastLogin(id)](../../../../server/src/modules/users/users.repository.ts#L107) — Ghi lại thời điểm đăng nhập thành công. Được gọi từ [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L115).
+- [UsersRepository.touchLastLogin(id)](../../../../server/src/modules/users/users.repository.ts#L107) — Ghi lại thời điểm đăng nhập thành công. Được gọi từ [AuthService.login](../../../../server/src/modules/auth/auth.service.ts#L126).
 
 - [UsersRepository.listUsers({ page, limit, role, status, keyword })](../../../../server/src/modules/users/users.repository.ts#L111) — Ghép điều kiện lọc theo tham số, đếm và lấy một trang người dùng. Được gọi từ [UsersService.listUsers](../../../../server/src/modules/users/users.service.ts#L23).
 
@@ -58,11 +58,11 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 ### [users.validation.ts](../../../../server/src/modules/users/users.validation.ts)
 
-- [fitnessGoal](../../../../server/src/modules/users/users.validation.ts#L4) — Khai báo trong file: `fitnessGoal = z.enum(["lose_weight", "gain_muscle", "increase_strength"])`.
+- [fitnessGoal](../../../../server/src/modules/users/users.validation.ts#L5) — Khai báo trong file: `fitnessGoal = z.enum(["lose_weight", "gain_muscle", "increase_strength"])`.
 
-- [gender](../../../../server/src/modules/users/users.validation.ts#L5) — Khai báo trong file: `gender = z.enum(["male", "female"])`.
+- [gender](../../../../server/src/modules/users/users.validation.ts#L6) — Khai báo trong file: `gender = z.enum(["male", "female"])`.
 
-- [updateProfileSchema](../../../../server/src/modules/users/users.validation.ts#L7) — Ràng buộc của từng trường bên dưới.
+- [updateProfileSchema](../../../../server/src/modules/users/users.validation.ts#L8) — Ràng buộc của từng trường bên dưới.
   - `fullName` — `z.string().trim().min(1).max(120).optional()`
   - `phone` — `z.string().trim().min(1).max(40).optional()`
   - `avatarUrl` — `z.string().url().optional()`
@@ -72,21 +72,21 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
   - `height` — `z.number().positive().max(300).optional()`
   - `experienceLevel` — `z.enum(["beginner", "intermediate", "advanced"]).optional()`
 
-- [usersQuerySchema](../../../../server/src/modules/users/users.validation.ts#L18) — Ràng buộc của từng trường bên dưới.
-  - `page` — `z.coerce.number().int().positive().default(1)`
+- [usersQuerySchema](../../../../server/src/modules/users/users.validation.ts#L19) — Ràng buộc của từng trường bên dưới.
+  - `page` — `z.coerce.number().int().positive().max(MAX_INT).default(1)`
   - `limit` — `z.coerce.number().int().positive().max(100).default(20)`
   - `role` — `z.enum(["user", "trainer", "admin"]).optional()`
   - `status` — `z.enum(["active", "locked", "disabled", "pending_verification"]).optional()`
   - `keyword` — `z.string().trim().max(120).optional()`
 
-- [statusSchema](../../../../server/src/modules/users/users.validation.ts#L26) — Ràng buộc của từng trường bên dưới.
+- [statusSchema](../../../../server/src/modules/users/users.validation.ts#L27) — Ràng buộc của từng trường bên dưới.
   - `status` — `z.enum(["active", "locked", "disabled", "pending_verification"])`
 
-- [UpdateProfile](../../../../server/src/modules/users/users.validation.ts#L28) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `updateProfileSchema`.
+- [UpdateProfile](../../../../server/src/modules/users/users.validation.ts#L29) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `updateProfileSchema`.
 
-- [UsersQuery](../../../../server/src/modules/users/users.validation.ts#L29) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `usersQuerySchema`.
+- [UsersQuery](../../../../server/src/modules/users/users.validation.ts#L30) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `usersQuerySchema`.
 
-- [UserStatus](../../../../server/src/modules/users/users.validation.ts#L30) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `statusSchema`.
+- [UserStatus](../../../../server/src/modules/users/users.validation.ts#L31) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `statusSchema`.
 
 ### [users.types.ts](../../../../server/src/modules/users/users.types.ts)
 

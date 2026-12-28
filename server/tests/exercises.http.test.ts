@@ -145,6 +145,18 @@ describe("Express exercise HTTP contract", () => {
     expect(invalidateByPrefix).toHaveBeenCalledWith("exercises:");
   });
 
+  test("create and update ignore externalId", async () => {
+    login();
+    repository.create.mockResolvedValue({ id });
+    repository.findById.mockResolvedValue({ id });
+    repository.update.mockResolvedValue({ id });
+    const body = { name: "Push up", externalId: "fifb-core:1" };
+    await request(app).post("/api/v1/exercises").set("Authorization", "Bearer token").send(body).expect(201);
+    await request(app).patch(`/api/v1/exercises/${id}`).set("Authorization", "Bearer token").send(body).expect(200);
+    expect(repository.create.mock.calls[0][2]).not.toHaveProperty("externalId");
+    expect(repository.update.mock.calls[0][2]).not.toHaveProperty("externalId");
+  });
+
   test("invalid body never reaches a write", async () => {
     login();
     await request(app).post("/api/v1/exercises").set("Authorization", "Bearer token").send({ name: " " }).expect(400);

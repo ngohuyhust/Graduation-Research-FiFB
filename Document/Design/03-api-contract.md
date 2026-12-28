@@ -84,11 +84,14 @@ Flutter Web gọi thêm `/auth/login`, `/auth/refresh`, `/auth/logout` thay cho 
 | Sai role | 403 | `FORBIDDEN` | Insufficient role |
 | Origin không được phép | 403 | `FORBIDDEN` | Origin is not allowed by CORS |
 | JSON sai cú pháp | 400 | `VALIDATION_ERROR` | Malformed JSON body |
+| Body lớn hơn 1 MB | 413 | `PAYLOAD_TOO_LARGE` | Request body is too large |
+| Charset hoặc kiểu nén không được hỗ trợ | 415 | `UNSUPPORTED_MEDIA_TYPE` | Nêu rõ giá trị không được hỗ trợ |
 | Dữ liệu sai theo Zod | 400 | `VALIDATION_ERROR` | Request validation failed, `details` có `formErrors` và `fieldErrors` |
 | ID sai ở 7 route recommendation/điều chỉnh buổi tập có `:id` | 400 | `VALIDATION_ERROR` | Validation failed (uuid is expected), `details: null` |
 | Không có route | 404 | `NOT_FOUND` | Route not found: METHOD /path |
 | Vượt rate limit | 429 | `RATE_LIMITED` | Tùy limiter |
 | Lỗi ngoài dự kiến | 500 | `SERVER_ERROR` | Ở production là "Internal server error" |
+| Đăng ký nhưng không gửi được email | 503 | `SERVICE_UNAVAILABLE` | Could not send the verification email. Please try again later. |
 
 - Quyền được kiểm tra theo đúng thứ tự trong bảng, từ token tới role, rồi mới validate dữ liệu.
 - **Quyền "đăng nhập"** nghĩa là mọi role, nhưng tài khoản phải active và đã xác minh email.

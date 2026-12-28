@@ -3708,6 +3708,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -4024,32 +4025,38 @@
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sortOrder": {
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sets": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "reps": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "durationSeconds": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "restSeconds": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "note": {
                           "type": "string",
@@ -4075,7 +4082,8 @@
                         "dayNumber": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         }
                       },
                       "required": ["weekday", "dayNumber"],
@@ -4942,8 +4950,7 @@
                   },
                   "visibility": {
                     "type": "string",
-                    "enum": ["private", "trainer_visible", "public"],
-                    "default": "private"
+                    "enum": ["private", "trainer_visible", "public"]
                   },
                   "items": {
                     "type": "array",
@@ -4958,32 +4965,38 @@
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sortOrder": {
                           "type": "integer",
                           "exclusiveMinimum": true,
                           "minimum": 0,
+                          "maximum": 2147483647,
                           "default": 1
                         },
                         "sets": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "reps": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "durationSeconds": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "restSeconds": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         },
                         "note": {
                           "type": "string",
@@ -5008,14 +5021,14 @@
                         "dayNumber": {
                           "type": "integer",
                           "exclusiveMinimum": true,
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 2147483647
                         }
                       },
                       "required": ["weekday", "dayNumber"],
                       "additionalProperties": false
                     },
-                    "maxItems": 7,
-                    "default": []
+                    "maxItems": 7
                   },
                   "status": {
                     "type": "string",
@@ -5578,6 +5591,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -5849,10 +5863,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalId": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,
@@ -6405,10 +6415,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "externalId": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
                   "name": {
                     "type": "string",
                     "minLength": 1,
@@ -6423,8 +6429,7 @@
                     "items": {
                       "type": "string",
                       "minLength": 1
-                    },
-                    "default": []
+                    }
                   },
                   "status": {
                     "type": "string",
@@ -6439,32 +6444,28 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "equipmentIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "targetMuscleIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   },
                   "secondaryMuscleIds": {
                     "type": "array",
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    },
-                    "default": []
+                    }
                   }
                 },
                 "additionalProperties": false
@@ -6748,6 +6749,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -7672,6 +7674,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -8487,6 +8490,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -10233,12 +10237,14 @@
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "minimum": 0,
+                    "maximum": 2147483647,
                     "default": 1
                   },
                   "actualReps": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "actualWeightKg": {
                     "type": "number",
@@ -10248,7 +10254,8 @@
                   "durationSeconds": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "note": {
                     "type": "string",
@@ -10572,12 +10579,14 @@
                     "type": "integer",
                     "exclusiveMinimum": true,
                     "minimum": 0,
+                    "maximum": 2147483647,
                     "default": 1
                   },
                   "actualReps": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "actualWeightKg": {
                     "type": "number",
@@ -10587,7 +10596,8 @@
                   "durationSeconds": {
                     "type": "integer",
                     "exclusiveMinimum": true,
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 2147483647
                   },
                   "note": {
                     "type": "string",
@@ -11457,6 +11467,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -14840,6 +14851,39 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Standard error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["success", "error", "requestId"],
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "error": {
+                      "type": "object",
+                      "required": ["code", "message"],
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      }
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "tags": ["Auth"]
@@ -17838,6 +17882,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -18731,6 +18776,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -19346,6 +19392,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },
@@ -19663,6 +19710,7 @@
               "type": "integer",
               "exclusiveMinimum": true,
               "minimum": 0,
+              "maximum": 2147483647,
               "default": 1
             }
           },

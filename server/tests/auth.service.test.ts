@@ -3,7 +3,7 @@ const users = require("../src/modules/users/users.repository");
 jest.mock("../src/db/pool", () => ({ withTransaction: jest.fn() }));
 jest.mock("bcryptjs", () => ({ hash: jest.fn(), compare: jest.fn() }));
 jest.mock("../src/modules/emailDeliveries/emailDeliveries.repository");
-jest.mock("../src/utils/logger", () => ({ logger: { warn: jest.fn() } }));
+jest.mock("../src/utils/logger", () => ({ logger: { warn: jest.fn(), error: jest.fn() } }));
 
 jest.mock("../src/modules/auth/auth.repository");
 const service = require("../src/modules/auth/auth.service");
@@ -36,7 +36,7 @@ describe("Auth service", () => {
   });
 
   test.each(["user", "trainer"])(
-    "%s registration hashes password and OTP and sends email after the transaction",
+    "%s registration hashes password and OTP and sends email before the commit",
     async (role) => {
       let committed = false;
       withTransaction.mockImplementation(async (callback) => {
@@ -45,7 +45,7 @@ describe("Auth service", () => {
         return result;
       });
       sendEmail.mockImplementation(async () => {
-        expect(committed).toBe(true);
+        expect(committed).toBe(false);
       });
       const result = await service.register({
         email: " TEST@example.com ",
@@ -87,6 +87,30 @@ describe("Auth service", () => {
     await expect(service.register({ email: user.email })).rejects.toMatchObject({ statusCode: 409 });
     expect(users.createUser).not.toHaveBeenCalled();
     expect(repository.createVerificationToken).not.toHaveBeenCalled();
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  test("a failed verification email fails the transaction so no account is saved", async () => {
+    let committed = false;
+    withTransaction.mockImplementation(async (callback) => {
+      const result = await callback(client);
+      committed = true;
+      return result;
+    });
+    sendEmail.mockRejectedValue(new Error("Resend rejected the email (429)"));
+    await expect(service.register({ email: user.email, password: "password123" })).rejects.toMatchObject({
+      statusCode: 503,
+      code: "SERVICE_UNAVAILABLE",
+      message: "Could not send the verification email. Please try again later.",
+    });
+    expect(committed).toBe(false);
+  });
+
+  test("a concurrent registration for the same email conflicts without sending email", async () => {
+    users.createUser.mockRejectedValue(Object.assign(new Error("duplicate key"), { code: "23505" }));
+    await expect(service.register({ email: user.email, password: "password123" })).rejects.toMatchObject({
+      statusCode: 409,
+    });
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
@@ -169,6 +193,18 @@ describe("Auth service", () => {
     expect(repository.markVerificationUsed).not.toHaveBeenCalled();
   });
 
+  test("a code for an account that was never saved is rejected", async () => {
+    repository.findVerificationToken.mockResolvedValue({ id: "otp-id", user_id: user.id });
+    users.markVerified.mockResolvedValue(null);
+    await expect(service.verifyEmail(user.email, "123456")).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  test("password reset request hides an email failure", async () => {
+    users.findByEmail.mockResolvedValue(user);
+    sendEmail.mockRejectedValue(new Error("offline"));
+    await expect(service.requestPasswordReset(user.email)).resolves.toBeUndefined();
+  });
+
   test("password reset request is silent for unknown email", async () => {
     users.findByEmail.mockResolvedValue(null);
     await expect(service.requestPasswordReset(user.email)).resolves.toBeUndefined();
@@ -240,7 +276,10 @@ describe("Auth service", () => {
   test("incorrect current password leaves credentials and sessions intact", async () => {
     users.findAuthById.mockResolvedValue(user);
     bcrypt.compare.mockResolvedValue(false);
-    await expect(service.changePassword(user.id, "wrong", "new-password")).rejects.toMatchObject({ statusCode: 401 });
+    await expect(service.changePassword(user.id, "wrong", "new-password")).rejects.toMatchObject({
+      statusCode: 400,
+      code: "BAD_REQUEST",
+    });
     expect(users.updatePassword).not.toHaveBeenCalled();
     expect(repository.revokeUserSessions).not.toHaveBeenCalled();
   });

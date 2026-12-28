@@ -10,9 +10,9 @@ Bảng chỉ ghi kết quả **riêng** của tính năng này. Lỗi token, quy
 |---|---|---|---|---|
 | `GET /exercises`<br>`GET /admin/exercises` | — | — | — | Chỉ có lỗi chung |
 | `GET /exercises/:id` | Không có bài tập, hoặc bài không active | 404 | `NOT_FOUND` | Exercise not found |
-| `POST /exercises` | `externalId` trùng, hoặc ID taxonomy không tồn tại | 500 | `SERVER_ERROR` | Xem [G3](../../05-error-mapping.md#7-hành-vi-cần-sửa) |
+| `POST /exercises` | ID phân loại đúng dạng UUID nhưng không tồn tại | 400 | `VALIDATION_ERROR` | Invalid taxonomy selection |
 | `PATCH /exercises/:id` | Không có bài tập | 404 | `NOT_FOUND` | Exercise not found |
-| | `externalId` trùng, hoặc ID taxonomy không tồn tại | 500 | `SERVER_ERROR` | Xem [G3](../../05-error-mapping.md#7-hành-vi-cần-sửa) |
+| | ID phân loại đúng dạng UUID nhưng không tồn tại | 400 | `VALIDATION_ERROR` | Invalid taxonomy selection |
 | `PATCH /admin/exercises/:id/review` | `rejected` mà thiếu `rejectionReason` | 400 | `VALIDATION_ERROR` | Zod, "Rejection reason is required" |
 | | Không có bài tập | 404 | `NOT_FOUND` | Exercise not found |
 | | Bài đang `active` hoặc `inactive` | 409 | `CONFLICT` | Only pending or rejected exercises can be reviewed |

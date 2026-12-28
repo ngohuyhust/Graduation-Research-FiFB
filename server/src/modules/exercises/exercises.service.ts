@@ -17,6 +17,17 @@ function hasMappingPayload(payload: ExerciseUpdate) {
   );
 }
 
+async function saveMappings(client: PoolClient, id: string, payload: ExerciseUpdate) {
+  try {
+    await repository.replaceMappings(client, id, payload);
+  } catch (error) {
+    // Khoa ngoai: ID phan loai khong ton tai.
+    if (error && typeof error === "object" && "code" in error && error.code === "23503")
+      throw new AppError(codes.VALIDATION_ERROR, "Invalid taxonomy selection", 400);
+    throw error;
+  }
+}
+
 export async function listExercises(filters: ExerciseQuery, admin = false) {
   const result = await repository.list(filters, admin);
   return paginate({ items: result.rows, page: filters.page, limit: filters.limit, total: result.total });
@@ -31,7 +42,7 @@ export async function getActiveExercise(id: string) {
 export async function createExercise(actor: Actor, payload: ExercisePayload, source: string) {
   const exercise = await db.withTransaction(async (client: PoolClient) => {
     const created = await repository.create(client, actor, payload, source);
-    await repository.replaceMappings(client, created.id, payload);
+    await saveMappings(client, created.id, payload);
     return created;
   });
   await cache.invalidateByPrefix("exercises:");
@@ -43,7 +54,7 @@ export async function updateExercise(actor: Actor, id: string, payload: Exercise
     const oldExercise = await repository.findById(client, id);
     if (!oldExercise) throw new AppError(codes.NOT_FOUND, "Exercise not found", 404);
     const updated = await repository.update(client, id, payload);
-    if (hasMappingPayload(payload)) await repository.replaceMappings(client, id, payload);
+    if (hasMappingPayload(payload)) await saveMappings(client, id, payload);
     await auditRepository.createAudit(client, {
       actorId: actor.userId,
       action: "exercise.update",

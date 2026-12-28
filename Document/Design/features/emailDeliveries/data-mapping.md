@@ -10,4 +10,4 @@ Bảng chỉ ghi kết quả **riêng** của tính năng này. Lỗi token, quy
 |---|---|---|---|---|
 | `GET /admin/email-deliveries` | — | — | — | Chỉ có lỗi chung |
 
-Lỗi gửi email không xuất hiện ở route này mà ở route đã gọi gửi: [đăng ký và quên mật khẩu](../auth/data-mapping.md), xem G1 và G2 trong [danh sách cần sửa](../../05-error-mapping.md#7-hành-vi-cần-sửa).
+Lỗi gửi email không xuất hiện ở route này mà ở route đã gọi gửi: [đăng ký và quên mật khẩu](../auth/data-mapping.md), đăng ký trả 503, còn quên mật khẩu vẫn trả 200.

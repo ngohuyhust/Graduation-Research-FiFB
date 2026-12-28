@@ -25,17 +25,17 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 - [EmailDeliveriesRepository.logDelivery(_client, payload)](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Tạo dòng nhật ký với mã tăng theo độ dài mảng và thời điểm hiện tại. Trả chính đối tượng vừa thêm để bên gửi cập nhật tiếp. Được gọi từ [EmailDeliveriesRepository.sendEmail](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts).
 
-- [EmailDeliveriesRepository.sendEmail(client, { to, subject, html, text, templateKey, metadata, notificationId })](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Thiếu cấu hình thì ghi failed và ném lỗi. Nếu đủ, ghi pending trước khi gửi; thành công cập nhật sent, sent_at và mã nhà cung cấp, lỗi thì ghi failed cùng lý do rồi ném tiếp. Gọi [EmailDeliveriesRepository.logDelivery](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts), [EmailDeliveriesRepository.sendWithResend](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts). Được gọi từ [AuthService.register](../../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.requestPasswordReset](../../../../server/src/modules/auth/auth.service.ts#L184).
+- [EmailDeliveriesRepository.sendEmail(client, { to, subject, html, text, templateKey, metadata, notificationId })](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Thiếu cấu hình thì ghi failed và ném lỗi. Nếu đủ, ghi pending trước khi gửi; thành công cập nhật sent, sent_at và mã nhà cung cấp, lỗi thì ghi failed cùng lý do rồi ném tiếp. Gọi [EmailDeliveriesRepository.logDelivery](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts), [EmailDeliveriesRepository.sendWithResend](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts). Được gọi từ [AuthService.register](../../../../server/src/modules/auth/auth.service.ts#L75), [AuthService.requestPasswordReset](../../../../server/src/modules/auth/auth.service.ts#L196).
 
 - [EmailDeliveriesRepository.listDeliveries()](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts) — Sao chép mảng rồi đảo thứ tự để Admin thấy lần gửi mới nhất trước. Được gọi từ [EmailDeliveriesService.list](../../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5).
 
 ### [emailDeliveries.validation.ts](../../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts)
 
-- [deliveryQuerySchema](../../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
-  - `page` — `z.coerce.number().int().positive().default(1)`
+- [deliveryQuerySchema](../../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
+  - `page` — `z.coerce.number().int().positive().max(MAX_INT).default(1)`
   - `limit` — `z.coerce.number().int().positive().max(100).default(20)`
 
-- [DeliveryQuery](../../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts#L9) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `deliveryQuerySchema`.
+- [DeliveryQuery](../../../../server/src/modules/emailDeliveries/emailDeliveries.validation.ts#L10) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `deliveryQuerySchema`.
 
 ### [emailDeliveries.types.ts](../../../../server/src/modules/emailDeliveries/emailDeliveries.types.ts)
 

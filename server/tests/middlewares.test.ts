@@ -48,6 +48,13 @@ test.each([
   expect(handler).not.toHaveBeenCalled();
 });
 
+test("a database failure is a server error, not an invalid token", async () => {
+  mockFindById.mockRejectedValue(new Error("database offline"));
+  const response = await request(app).get(url).set("Authorization", bearer).expect(500);
+  expect(response.body.error.code).toBe("SERVER_ERROR");
+  expect(handler).not.toHaveBeenCalled();
+});
+
 const read = () => request(app).get(url).set("Authorization", bearer);
 
 test("miss stores the authorized response with the original URL and TTL", async () => {

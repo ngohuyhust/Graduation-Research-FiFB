@@ -30,9 +30,9 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 - [NotificationPayload](../../../../server/src/modules/notifications/notifications.repository.ts#L5) — Khai báo trong file: `export interface NotificationPayload { recipientId: string; actorId?: string | null; type: string; title: string; content?: string | null; actionUrl?: string; isImportant?: boolean; metadata?: Record<string, unknown>; }`.
 
 
-- [NotificationsRepository.createNotification(client, payload)](../../../../server/src/modules/notifications/notifications.repository.ts#L16) — INSERT bằng client được truyền vào hoặc DB mặc định. Chỉ ghi DB và trả dòng vừa tạo, chưa phát sự kiện. Được gọi từ [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L61), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
+- [NotificationsRepository.createNotification(client, payload)](../../../../server/src/modules/notifications/notifications.repository.ts#L16) — INSERT bằng client được truyền vào hoặc DB mặc định. Chỉ ghi DB và trả dòng vừa tạo, chưa phát sự kiện. Được gọi từ [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L72), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
 
-- [NotificationsRepository.publishNotification(notification)](../../../../server/src/modules/notifications/notifications.repository.ts#L37) — Bên gọi dùng sau khi giao dịch commit. Phát notification:new, đếm lại số chưa đọc rồi phát notification:count. Lỗi chỉ được ghi log, không làm hỏng thay đổi đã lưu. Được gọi từ [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L61), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
+- [NotificationsRepository.publishNotification(notification)](../../../../server/src/modules/notifications/notifications.repository.ts#L37) — Bên gọi dùng sau khi giao dịch commit. Phát notification:new, đếm lại số chưa đọc rồi phát notification:count. Lỗi chỉ được ghi log, không làm hỏng thay đổi đã lưu. Được gọi từ [ExercisesService.reviewExercise](../../../../server/src/modules/exercises/exercises.service.ts#L72), [UsersService.updateUserStatus](../../../../server/src/modules/users/users.service.ts#L39).
 
 - [NotificationsRepository.listMine(userId, { page, limit })](../../../../server/src/modules/notifications/notifications.repository.ts#L51) — Đếm và lấy thông báo theo recipient_id, sắp xếp mới nhất trước. Được gọi từ [NotificationsService.listMine](../../../../server/src/modules/notifications/notifications.service.ts#L5).
 
@@ -42,8 +42,8 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 ### [notifications.validation.ts](../../../../server/src/modules/notifications/notifications.validation.ts)
 
-- [notificationQuerySchema](../../../../server/src/modules/notifications/notifications.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
-  - `page` — `z.coerce.number().int().positive().default(1)`
+- [notificationQuerySchema](../../../../server/src/modules/notifications/notifications.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
+  - `page` — `z.coerce.number().int().positive().max(MAX_INT).default(1)`
   - `limit` — `z.coerce.number().int().positive().max(100).default(20)`
 
-- [NotificationQuery](../../../../server/src/modules/notifications/notifications.validation.ts#L9) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `notificationQuerySchema`.
+- [NotificationQuery](../../../../server/src/modules/notifications/notifications.validation.ts#L10) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `notificationQuerySchema`.

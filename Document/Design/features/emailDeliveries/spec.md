@@ -8,7 +8,7 @@ Khi Lan đăng ký nhưng chưa thấy thư, Admin cần biết FiFB đã gọi 
 
 [AdminEmailDeliveriesPage.jsx · AdminEmailDeliveriesPage](../../../../client/src/pages/admin/AdminEmailDeliveriesPage.jsx#L12) → [adminApi.js · emailDeliveries](../../../../client/src/api/adminApi.js#L13) → [GET /admin/email-deliveries](../../../../server/src/modules/admin/admin.routes.ts) → [EmailDeliveriesService.list](../../../../server/src/modules/emailDeliveries/emailDeliveries.service.ts#L5) → [EmailDeliveriesRepository.listDeliveries](../../../../server/src/modules/emailDeliveries/emailDeliveries.repository.ts)
 
-useAsync yêu cầu 50 lần gửi gần nhất. listDeliveries sao chép rồi đảo mảng, list cắt theo page và limit và trả items cùng tổng. DataTable đọc bản ghi để vẽ trạng thái. Có một chi tiết khi dò giao diện: cột người nhận đọc row.to nhưng logDelivery đặt tên trường recipient_email, nên dòng có địa chỉ vẫn có thể hiện dấu gạch. Gửi email là đường khác: AuthService.register gọi sendEmail sau giao dịch đăng ký. logDelivery trả tham chiếu đến chính phần tử trong mảng nên việc gán pending.status sau khi Resend trả về cũng đổi dòng Admin đọc lại.
+useAsync yêu cầu 50 lần gửi gần nhất. listDeliveries sao chép rồi đảo mảng, list cắt theo page và limit và trả items cùng tổng. DataTable đọc bản ghi để vẽ trạng thái. Có một chi tiết khi dò giao diện: cột người nhận đọc row.to nhưng logDelivery đặt tên trường recipient_email, nên dòng có địa chỉ vẫn có thể hiện dấu gạch. Gửi email là đường khác: AuthService.register gọi sendEmail trước khi giao dịch đăng ký commit. logDelivery trả tham chiếu đến chính phần tử trong mảng nên việc gán pending.status sau khi Resend trả về cũng đổi dòng Admin đọc lại.
 
 ```mermaid
 sequenceDiagram

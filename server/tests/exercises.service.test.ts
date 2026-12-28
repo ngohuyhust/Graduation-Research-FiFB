@@ -22,6 +22,23 @@ describe("exercises service", () => {
     expect(repository.replaceMappings).toHaveBeenCalledWith(expect.anything(), "exercise-id", { name: "Push up" });
   });
 
+  test.each(["create", "update"])("%s rejects taxonomy IDs that do not exist", async (action) => {
+    repository.create.mockResolvedValue({ id: "exercise-id" });
+    repository.findById.mockResolvedValue({ id: "exercise-id" });
+    repository.replaceMappings.mockRejectedValueOnce(Object.assign(new Error("foreign key"), { code: "23503" }));
+    const payload = { name: "Push up", equipmentIds: ["missing-id"] };
+    const actor = { userId: "admin-id", role: "admin" };
+    const result =
+      action === "create"
+        ? service.createExercise(actor, payload, "admin")
+        : service.updateExercise(actor, "exercise-id", payload);
+    await expect(result).rejects.toMatchObject({
+      statusCode: 400,
+      code: "VALIDATION_ERROR",
+      message: "Invalid taxonomy selection",
+    });
+  });
+
   test("review rejects active exercises as invalid state transition", async () => {
     repository.findById.mockResolvedValue({ id: "exercise-id", status: "active" });
 

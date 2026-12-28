@@ -25,7 +25,7 @@ Field không có chữ "bắt buộc" là tùy chọn.
 
 query của GET `/workout-sessions`:
 
-- `page`: integer (> 0, mặc định 1)
+- `page`: integer (> 0, ≤ 2147483647, mặc định 1)
 - `limit`: integer (> 0, ≤ 100, mặc định 20)
 
 body của POST `/workout-sessions`:
@@ -47,10 +47,10 @@ body của PATCH `/workout-sessions/:id`:
 body của POST `/workout-sessions/:id/logs`, PUT `/workout-sessions/:id/logs/:logId`:
 
 - `exerciseId` **bắt buộc**: string (uuid)
-- `setNumber`: integer (> 0, mặc định 1)
-- `actualReps`: integer (> 0)
+- `setNumber`: integer (> 0, ≤ 2147483647, mặc định 1)
+- `actualReps`: integer (> 0, ≤ 2147483647)
 - `actualWeightKg`: number (≥ 0, ≤ 100000)
-- `durationSeconds`: integer (> 0)
+- `durationSeconds`: integer (> 0, ≤ 2147483647)
 - `note`: string (0–1000 ký tự)
 - `clientOperationId`: string (uuid)
 - `restEndsAt`: string (date-time, nullable)

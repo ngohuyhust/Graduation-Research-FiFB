@@ -82,6 +82,27 @@ describe("app", () => {
     });
   });
 
+  test("a body over 1 MB returns a 413 envelope", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .set("X-Request-Id", "large-body")
+      .send({ email: "a".repeat(1024 * 1024) })
+      .expect(413);
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large", details: null },
+      requestId: "large-body",
+    });
+  });
+
+  test.each([
+    [{ "Content-Type": "application/json; charset=foo" }, 'unsupported charset "FOO"'],
+    [{ "Content-Type": "application/json", "Content-Encoding": "foo" }, 'unsupported content encoding "foo"'],
+  ])("an unsupported body format returns 415 %#", async (headers, message) => {
+    const response = await request(app).post("/api/v1/auth/login").set(headers).send("{}").expect(415);
+    expect(response.body.error).toEqual({ code: "UNSUPPORTED_MEDIA_TYPE", message, details: null });
+  });
+
   test("unknown route uses standard error envelope", async () => {
     const response = await request(app).get("/api/missing").expect(404);
     expect(response.body.success).toBe(false);

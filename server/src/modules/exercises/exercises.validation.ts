@@ -1,8 +1,8 @@
 // Khai bao schema validate input cho module exercises.
 import { z } from "zod";
+import { MAX_INT } from "../../utils/validators/commonSchemas";
 
 export const exercisePayloadSchema = z.object({
-  externalId: z.string().trim().max(120).optional(),
   name: z.string().trim().min(1).max(200),
   gifUrl: z.string().url().optional(),
   instructions: z.array(z.string().trim().min(1)).default([]),
@@ -17,7 +17,7 @@ export const exercisePayloadSchema = z.object({
 export const exerciseUpdateSchema = exercisePayloadSchema.partial();
 
 export const exerciseQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: z.coerce.number().int().positive().max(MAX_INT).default(1),
   limit: z.coerce.number().int().positive().max(100).default(20),
   keyword: z.string().trim().max(120).optional(),
   bodyPart: z.string().trim().max(120).optional(),

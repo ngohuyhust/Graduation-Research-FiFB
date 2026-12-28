@@ -26,7 +26,7 @@ Tài liệu cho người viết client Flutter và người sửa backend Expres
 | Field | Kiểu | Cách dùng |
 |---|---|---|
 | HTTP status | số | Quyết định luồng xử lý: refresh token, cho thử lại, báo lỗi. |
-| `error.code` | string | Nhóm lỗi, một trong 8 giá trị ở mục 2. Không phân biệt được từng lỗi cụ thể. |
+| `error.code` | string | Nhóm lỗi, một trong 11 giá trị ở mục 2. Không phân biệt được từng lỗi cụ thể. |
 | `error.message` | string | Câu tiếng Anh cho người đọc. App Flutter đang hiện thẳng câu này. Không viết logic dựa vào nó. |
 | `error.details` | object \| null | Có dữ liệu khi Zod từ chối đầu vào, và khi plan bị trùng thứ tự bài tập. Còn lại là `null`. |
 | `requestId` | string | Trùng header `X-Request-Id`. Gửi kèm khi báo lỗi để tra log. |
@@ -48,13 +48,16 @@ Khi Zod từ chối, `details` có hai phần:
 | Status | `code` | Ý nghĩa | Gửi lại y nguyên có ích không? | Client nên làm |
 |---|---|---|---|---|
 | 400 | `VALIDATION_ERROR` | Đầu vào sai định dạng, hoặc sai ở vài kiểm tra nghiệp vụ | Không | Hiện lỗi theo `details`, cho sửa |
-| 400 | `BAD_REQUEST` | Đúng định dạng nhưng vi phạm nghiệp vụ, hoặc mã OTP sai | Không | Hiện `message`, cho sửa |
-| 401 | `UNAUTHENTICATED` | Thiếu token, token hỏng, hoặc sai mật khẩu | Chỉ sau khi refresh | Route cần đăng nhập: refresh một lần rồi gửi lại. Route login: báo sai thông tin |
+| 400 | `BAD_REQUEST` | Đúng định dạng nhưng vi phạm nghiệp vụ, mã OTP sai, hoặc sai mật khẩu hiện tại khi đổi mật khẩu | Không | Hiện `message`, cho sửa |
+| 401 | `UNAUTHENTICATED` | Thiếu token, token hỏng, hoặc sai thông tin đăng nhập | Chỉ sau khi refresh | Route cần đăng nhập: refresh một lần rồi gửi lại. Route login: báo sai thông tin |
 | 403 | `FORBIDDEN` | Biết là ai nhưng không được phép | Không | Hiện `message`; không refresh |
 | 404 | `NOT_FOUND` | Không có route, không có dữ liệu, hoặc dữ liệu của người khác | Không | Quay lại danh sách hoặc tải lại |
 | 409 | `CONFLICT` | Xung đột với trạng thái hiện tại | Không | Tải lại dữ liệu rồi để người dùng quyết định |
+| 413 | `PAYLOAD_TOO_LARGE` | Body lớn hơn 1 MB | Không | Giảm dữ liệu gửi lên |
+| 415 | `UNSUPPORTED_MEDIA_TYPE` | Charset hoặc kiểu nén của body không được hỗ trợ | Không | Gửi JSON UTF-8 |
 | 429 | `RATE_LIMITED` | Gửi quá nhiều | Có, sau khi chờ | Chờ số giây trong header `Retry-After` |
 | 500 | `SERVER_ERROR` | Lỗi ngoài dự kiến | Có thể | Request đọc: thử lại, giãn dần. Request ghi: chỉ tự thử lại khi có `clientOperationId` |
+| 503 | `SERVICE_UNAVAILABLE` | Dịch vụ ngoài đang lỗi. Hiện chỉ có khi đăng ký mà không gửi được email | Có, sau một lúc | Hiện `message`, giữ nguyên form để người dùng gửi lại |
 
 Dữ liệu của người khác trả 404 chứ không phải 403, để không lộ việc nó tồn tại.
 
@@ -63,7 +66,7 @@ Dữ liệu của người khác trả 404 chứ không phải 403, để không
 Server trả lỗi **đầu tiên** gặp phải, nên một request có nhiều vấn đề chỉ nhận một lỗi:
 
 ```text
-CORS (403) → đọc JSON (400) → rate limit chung (429) → rate limit auth (429)
+CORS (403) → đọc JSON (400, 413, 415) → rate limit chung (429) → rate limit auth (429)
 → token (401) → trạng thái tài khoản, email (403) → role (403)
 → validate body, query, path (400) → nghiệp vụ (400, 401, 403, 404, 409)
 ```
@@ -82,11 +85,13 @@ Các lỗi này có thể xuất hiện ở nhiều route và **không lặp l�
 |---|---|---|---|
 | Header `Origin` không nằm trong `CORS_ORIGIN` | 403 | `FORBIDDEN` | Origin is not allowed by CORS |
 | Body JSON sai cú pháp, ví dụ `{bad` | 400 | `VALIDATION_ERROR` | Malformed JSON body |
+| Body JSON lớn hơn 1 MB | 413 | `PAYLOAD_TOO_LARGE` | Request body is too large |
+| Charset hoặc `Content-Encoding` không được hỗ trợ | 415 | `UNSUPPORTED_MEDIA_TYPE` | unsupported charset "FOO", hoặc unsupported content encoding "foo" |
 | Path mã hóa sai, ví dụ `/exercises/%E0%A4%A` | 400 | `VALIDATION_ERROR` | Failed to decode param '%E0%A4%A' |
 | Path hoặc method không tồn tại, hoặc route chỉ có ở v1 mà gọi qua `/api` | 404 | `NOT_FOUND` | Route not found: GET /api/v1/nope |
 | Quá 200 request/phút (trừ `/health`) | 429 | `RATE_LIMITED` | Too many requests. Try again later. |
 | Quá 20 request/15 phút, tính chung 6 route có limiter auth | 429 | `RATE_LIMITED` | Too many auth attempts. Try again later. |
-| Lỗi không được xử lý | 500 | `SERVER_ERROR` | Production: Internal server error. Môi trường khác: message gốc của lỗi |
+| Lỗi không được xử lý, gồm cả khi database lỗi lúc kiểm tra token | 500 | `SERVER_ERROR` | Production: Internal server error. Môi trường khác: message gốc của lỗi |
 
 Hai giới hạn tính theo IP. Sáu route có limiter auth: `register`, `login`, `mobile/login`, `verify-email`, `request-password-reset`, `reset-password`.
 
@@ -112,6 +117,8 @@ Hai giới hạn tính theo IP. Sáu route có limiter auth: `register`, `login`
 | ID không phải UUID ở 7 route đánh dấu † của [recommendations](features/recommendations/data-mapping.md) | 400 | `VALIDATION_ERROR` | Validation failed (uuid is expected) | `null` |
 | Field lạ ở schema strict | 400 | `VALIDATION_ERROR` | Request validation failed | `formErrors: ["Unrecognized key(s) in object: 'a'"]` |
 | `limit=500` ở route có phân trang | 400 | `VALIDATION_ERROR` | Request validation failed | `fieldErrors.limit: ["Number must be less than or equal to 100"]` |
+
+Số nguyên không có giới hạn riêng, như `page`, `reps` hay `setNumber`, tối đa là 2147483647.
 
 Schema không strict sẽ bỏ qua field lạ, không báo lỗi.
 
@@ -172,23 +179,15 @@ Handshake lỗi phát event `connect_error`. Lỗi chỉ có `message`, không c
 
 ## 7. Hành vi cần sửa
 
-Đây là hành vi **hiện tại** của code, không phải thiết kế mong muốn. Cột "Nên trả" là đề xuất, chưa được làm.
+Đây là hành vi **hiện tại** của code, không phải thiết kế mong muốn. Cột "Nên trả" là đề xuất, chưa được làm. G1–G7 và G9 đã sửa nên không còn trong bảng.
 
 | # | Gửi | Đang trả | Hậu quả | Nên trả |
 |---|---|---|---|---|
-| G1 | `POST /auth/register` khi dịch vụ email lỗi | 500, nhưng tài khoản **đã được tạo** | Đăng ký lại nhận 409. Không có route gửi lại mã xác minh, nên tài khoản bị kẹt | 201 và có route gửi lại mã |
-| G2 | `POST /auth/request-password-reset` khi dịch vụ email lỗi | 500 nếu email tồn tại, 200 nếu không | Lộ email nào đã đăng ký | 200 cho cả hai, ghi lỗi vào log |
-| G3 | `POST` hoặc `PATCH /exercises` với `externalId` trùng, hoặc ID taxonomy không tồn tại | 500 | Lỗi của người gửi bị báo thành lỗi server | 409 khi trùng, 400 khi ID không tồn tại |
-| G4 | Body JSON lớn hơn 1 MB | 500 | Như G3 | 413 |
-| G5 | Charset hoặc `Content-Encoding` không được hỗ trợ | 500 | Như G3 | 415 |
-| G6 | Request cần đăng nhập khi database lỗi | 401 "Invalid or expired token" | Sự cố server bị hiểu là hết phiên. App có thể xóa phiên nếu gặp lúc khởi động | 500 hoặc 503 |
-| G7 | Số nguyên vượt 2147483647 ở field không có giới hạn trên, như `reps`, `sortOrder`, `setNumber` | 500 | Như G3 | 400 |
 | G8 | `POST /workout-sessions/:id/logs` với bài không active | `BAD_REQUEST` hoặc `VALIDATION_ERROR` tùy có `clientOperationId` | Một lỗi có hai mã | Một mã duy nhất |
-| G9 | `POST /auth/change-password` với mật khẩu hiện tại sai | 401 | Web client cũ hiểu là hết phiên, refresh rồi gửi lại một lần thừa | 400 |
 
 Ngoài ra, khi đã cấu hình Redis mà Redis lỗi, rate limiter trả 500 cho mọi route có giới hạn. `/health` không bị ảnh hưởng.
 
-**Mức kiểm chứng:** G1–G6, G8 và G9 đã chạy trên app Express với database giả lập, trừ phần tài khoản bị kẹt ở G1, nhánh có `clientOperationId` ở G8 và cách client phản ứng, được suy ra từ code. G7 và trường hợp Redis lỗi cũng suy ra từ code, chưa chạy.
+**Mức kiểm chứng:** G8 đã chạy trên app Express với database giả lập, trừ nhánh có `clientOperationId`. Nhánh đó và trường hợp Redis lỗi được suy ra từ code, chưa chạy.
 
 ## 8. Khi thêm hoặc đổi lỗi
 

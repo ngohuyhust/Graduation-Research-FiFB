@@ -114,7 +114,7 @@ export async function get(userId: string, db: QueryExecutor = db) {}
 export async function get(userId: string, client: QueryExecutor = db) {}
 ```
 
-4. Không gọi API ngoài (Resend, LLM) trong transaction.
+4. Không gọi API ngoài (Resend, LLM) trong transaction. Ngoại lệ duy nhất là `AuthService.register`: gửi email xác minh trước khi commit để email lỗi thì không lưu tài khoản. Đổi lại, mỗi lượt đăng ký giữ một kết nối database tối đa khoảng 10 giây.
 
 Danh sách transaction nằm trong [04-data-and-transactions.md](04-data-and-transactions.md).
 

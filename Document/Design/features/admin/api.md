@@ -17,7 +17,7 @@ Field không có chữ "bắt buộc" là tùy chọn.
 
 query của GET `/admin/users`:
 
-- `page`: integer (> 0, mặc định 1)
+- `page`: integer (> 0, ≤ 2147483647, mặc định 1)
 - `limit`: integer (> 0, ≤ 100, mặc định 20)
 - `role`: "user" \| "trainer" \| "admin"
 - `status`: "active" \| "locked" \| "disabled" \| "pending_verification"

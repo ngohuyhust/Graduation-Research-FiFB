@@ -81,39 +81,39 @@ Xem [cách gắn tiền tố](../../../../server/src/routes.ts) và [route Expre
 
 ### [workoutSessions.validation.ts](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts)
 
-- [createSessionSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L4) — Ràng buộc của từng trường bên dưới.
+- [createSessionSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L5) — Ràng buộc của từng trường bên dưới.
   - `workoutPlanId` — `z.string().uuid().optional()`
   - `title` — `z.string().trim().min(1).max(200)`
   - `notes` — `z.string().trim().max(2000).optional()`
   - `clientOperationId` — `z.string().uuid().optional()`
-  - `dayNumber` — `z.number().int().positive().max(2147483647).optional()`
+  - `dayNumber` — `z.number().int().positive().max(MAX_INT).optional()`
 
-- [updateSessionSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L17) — Ràng buộc của từng trường bên dưới.
+- [updateSessionSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L18) — Ràng buộc của từng trường bên dưới.
   - `title` — `z.string().trim().min(1).max(200).optional()`
   - `notes` — `z.string().trim().max(2000).nullable().optional()`
   - `completed` — `z.boolean().optional()`
   - `paused` — `z.boolean().optional()`
   - `restEndsAt` — `z.string().datetime().nullable().optional()`
 
-- [exerciseLogSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L27) — Ràng buộc của từng trường bên dưới.
+- [exerciseLogSchema](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L28) — Ràng buộc của từng trường bên dưới.
   - `exerciseId` — `z.string().uuid()`
-  - `setNumber` — `z.number().int().positive().default(1)`
-  - `actualReps` — `z.number().int().positive().optional()`
+  - `setNumber` — `z.number().int().positive().max(MAX_INT).default(1)`
+  - `actualReps` — `z.number().int().positive().max(MAX_INT).optional()`
   - `actualWeightKg` — `z.number().min(0).max(100000).optional()`
-  - `durationSeconds` — `z.number().int().positive().optional()`
+  - `durationSeconds` — `z.number().int().positive().max(MAX_INT).optional()`
   - `note` — `z.string().trim().max(1000).optional()`
   - `clientOperationId` — `z.string().uuid().optional()`
   - `restEndsAt` — `z.string().datetime().nullable().optional()`
 
-- [CreateSession](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L43) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `createSessionSchema`.
+- [CreateSession](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L44) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `createSessionSchema`.
 
-- [UpdateSession](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L44) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `updateSessionSchema`.
+- [UpdateSession](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L45) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `updateSessionSchema`.
 
-- [ExerciseLog](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L45) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseLogSchema`.
+- [ExerciseLog](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L46) — TypeScript suy kiểu dữ liệu đã kiểm tra từ `exerciseLogSchema`.
 
-- [exerciseParam](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L47) — Ràng buộc của từng trường bên dưới.
+- [exerciseParam](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L48) — Ràng buộc của từng trường bên dưới.
   - `exerciseId` — `z.string().uuid()`
 
-- [logParam](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L49) — Ràng buộc của từng trường bên dưới.
+- [logParam](../../../../server/src/modules/workoutSessions/workoutSessions.validation.ts#L50) — Ràng buộc của từng trường bên dưới.
   - `id` — `z.string().uuid()`
   - `logId` — `z.string().uuid()`
