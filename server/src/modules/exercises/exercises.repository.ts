@@ -209,22 +209,34 @@ export async function setReviewStatus(
   return result.rows[0] || null;
 }
 
+// Chi thay nhom co trong payload. Nhom bo qua giu nguyen, mang rong thi xoa het nhom do.
 export async function replaceMappings(client: QueryExecutor, exerciseId: string, payload: ExerciseUpdate) {
-  await client.query("DELETE FROM exercise_body_parts WHERE exercise_id = $1", [exerciseId]);
-  await client.query("DELETE FROM exercise_equipments WHERE exercise_id = $1", [exerciseId]);
-  await client.query("DELETE FROM exercise_muscles WHERE exercise_id = $1", [exerciseId]);
-  for (const id of payload.bodyPartIds || [])
-    await client.query("INSERT INTO exercise_body_parts VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
-  for (const id of payload.equipmentIds || [])
-    await client.query("INSERT INTO exercise_equipments VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
-  for (const id of payload.targetMuscleIds || [])
-    await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'target') ON CONFLICT DO NOTHING", [
+  if (payload.bodyPartIds) {
+    await client.query("DELETE FROM exercise_body_parts WHERE exercise_id = $1", [exerciseId]);
+    for (const id of payload.bodyPartIds)
+      await client.query("INSERT INTO exercise_body_parts VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
+  }
+  if (payload.equipmentIds) {
+    await client.query("DELETE FROM exercise_equipments WHERE exercise_id = $1", [exerciseId]);
+    for (const id of payload.equipmentIds)
+      await client.query("INSERT INTO exercise_equipments VALUES ($1, $2) ON CONFLICT DO NOTHING", [exerciseId, id]);
+  }
+  if (payload.targetMuscleIds) {
+    await client.query("DELETE FROM exercise_muscles WHERE exercise_id = $1 AND muscle_role = 'target'", [exerciseId]);
+    for (const id of payload.targetMuscleIds)
+      await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'target') ON CONFLICT DO NOTHING", [
+        exerciseId,
+        id,
+      ]);
+  }
+  if (payload.secondaryMuscleIds) {
+    await client.query("DELETE FROM exercise_muscles WHERE exercise_id = $1 AND muscle_role = 'secondary'", [
       exerciseId,
-      id,
     ]);
-  for (const id of payload.secondaryMuscleIds || [])
-    await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'secondary') ON CONFLICT DO NOTHING", [
-      exerciseId,
-      id,
-    ]);
+    for (const id of payload.secondaryMuscleIds)
+      await client.query("INSERT INTO exercise_muscles VALUES ($1, $2, 'secondary') ON CONFLICT DO NOTHING", [
+        exerciseId,
+        id,
+      ]);
+  }
 }

@@ -65,4 +65,4 @@ body của PATCH `/admin/exercises/:id/review`:
 ## Ràng buộc và lưu ý
 
 - `rejected` bắt buộc có `rejectionReason`.
-- **PATCH:** field bỏ qua thì giữ nguyên. Riêng `bodyPartIds`, `equipmentIds`, `targetMuscleIds`, `secondaryMuscleIds` được thay cùng nhau: gửi một mảng thì các mảng bỏ qua bị xóa, nên hãy gửi đủ cả bốn.
+- **PATCH:** field bỏ qua thì giữ nguyên. Mỗi mảng `bodyPartIds`, `equipmentIds`, `targetMuscleIds`, `secondaryMuscleIds` gửi lên thay toàn bộ nhóm đó và không ảnh hưởng nhóm khác; `[]` xóa hết nhóm.
