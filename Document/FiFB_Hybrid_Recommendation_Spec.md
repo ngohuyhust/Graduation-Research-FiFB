@@ -1,257 +1,345 @@
-# FiFB Hybrid Workout Recommendation Specification
+# FiFB Guideline-Based Workout Recommendation Specification
 
-**Active milestone** — Adapt one existing, reviewed workout program from a credible source into a complete, executable weekly plan. The source program is mandatory. Only automated library search and guideline retrieval (RAG) are deferred.
+**Status** — Agreed direction, updated 2026-12-29. Not implemented yet.
 
-## Phase 1. Adapt a preselected program
+FiFB builds each weekly plan from a program whose training parameters come from cited guidelines. The server chooses exercises with explicit rules. No scoring weights and no LLM are needed to produce a plan.
 
-The first demonstration uses a repeating two-day full-body week as a test case. Before enabling it, a reviewer must select a real program, verify authorship, professional credibility, intended population and reuse rights, then approve its FiFB exercise mappings and permitted changes. Pin the immutable program ID, version and source URL in the demo configuration. A public listing alone does not qualify a program.
+## 1. Decisions
 
-### Adaptation contract
+| Topic | Decision |
+|---|---|
+| Source of programs | FiFB writes a small set of versioned programs. Every training parameter cites a credible source (section 2) or is labelled a FiFB policy |
+| Expert review | Not required. FiFB never claims that a professional reviewed or endorsed a program |
+| Exercise choice | Hard constraints first, then a fixed order of preference. No points |
+| LLM | Optional helper for free-text preferences and explanations. It never decides sets, reps, rest or load |
+| Retrieval of guidelines at run time (RAG) | Deferred. Guidelines are read once during development and stored as rules |
+| Published routines (openGym, Boostcamp) | Test data or comparison only. Ratings and user counts are not evidence |
 
-1. Load the pinned program directly. Check publication, scope, consent, profile and feasibility under the permitted changes. If the source is missing, withdrawn or incompatible, return no match before calling the model. Never generate from a profile and exercise catalogue alone.
-2. Supply the original sessions and prescriptions, relevant user constraints and preferences, and eligible options for each editable slot. Preserve the source schedule, exercise order, mandatory slots, progression and prescriptions unless the approved version explicitly permits a particular change.
-3. The LLM judges which permitted alternatives fit the user and the rest of the routine. It returns only the change list defined in section 4.2, bound to the pinned version. An empty list preserves the original. Reject complete plans, invented slots, unsupported edits and attempts to switch programs.
-4. The server applies validated changes to a copy of the original, verifies the actual diff against the permissions, and validates the complete week under section 5. A repair may only revise the change list. If adaptation fails, offer the unchanged original only if it independently passes every check. Otherwise return no match.
-5. Preview the source title, version, link, original and adapted values, reasons, complete schedule, prescriptions and estimated duration. Save the exact validated preview on acceptance. Verify both sessions reopen and can be performed in Flutter without missing parameters.
+FiFB claims that a plan follows its cited rules and the user's constraints. It does not claim that the plan is optimal, medically safe, or proven to improve results for an individual.
 
-### Candidate sources pending review
+## 2. Credible sources
 
-See the [dated shortlist, ratings and normalization workflow](Workout_Routine_Sources.md) before selecting the pilot edition.
+A source may define a training parameter only if it is one of these:
 
-| Source | Prototype use | Limit |
+1. A guideline or position stand from a recognized professional or public health body.
+2. A peer-reviewed review or meta-analysis.
+
+Record the title, authors, year, DOI or PubMed ID, population, and the exact place where the value appears. When sources disagree, prefer the newer guideline, then the older guideline, then the review, and record the conflict. A developer checks each stored value against the source text. This is a data check, not a professional review.
+
+| ID | Source | Type |
 |---|---|---|
-| [openGym Coach](https://github.com/DuarteSantos8/openGym/blob/main/docs/AI_COACH.md) and [routine index](https://opengym.ch/routines/index.json) | Study proposal validation, user confirmation and machine-readable schedules | External IDs require explicit mapping |
-| [Twice a week, still counts](https://opengym.ch/routines/twice-a-week/) and [plan JSON](https://opengym.ch/routines/plans/twice-a-week.opengym-plan.json) | Compare two complete sessions, including timed work and rest | FiFB V8 classifies Barbell Full Squat and Barbell Deadlift as difficulty 2. The current beginner cutoff is 1. Do not silently override it |
-| [Lift Vault program search](https://liftvault.com/search/) and [Starting Strength overview](https://liftvault.com/programs/strength/starting-strength-spreadsheet/) | Examine program structure and progression | Preserve author attribution and distinguish rotations from fixed weeks |
-| [MuscleWiki API](https://api.musclewiki.com/documentation) | Evaluate structured routine and workout access through /routines/{id}/full and /workouts/{id}/full | Confirm access, payload coverage and reuse terms before importing |
+| ACSM-2026 | [Currier et al. 2026, ACSM Position Stand](https://pubmed.ncbi.nlm.nih.gov/41843416/). 137 systematic reviews, more than 30,000 participants, healthy adults aged 18 or older | Guideline |
+| ACSM-2009 | [ACSM Position Stand 2009, Progression models](https://pubmed.ncbi.nlm.nih.gov/19204579/). Updated by ACSM-2026 | Guideline |
+| IVERSEN-2021 | [Iversen et al. 2021, No Time to Lift?](https://pubmed.ncbi.nlm.nih.gov/34125411/) | Narrative review |
 
-No routine has been imported and approved for this milestone yet. Source approval is the first implementation dependency.
+The values below were checked against the PubMed abstracts on 2026-12-29. Add page or section locators from the full texts before publishing the first program.
 
-### Acceptance tests
+[Free Exercise DB](https://github.com/yuhonas/free-exercise-db/tree/f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5) supplies exercise names, instructions and equipment. It is not evidence for training parameters.
 
-- Missing or unapproved source blocks the model call. An incompatible routine never triggers free generation.
-- A full-week model response, wrong version or unauthorized substitution fails validation.
-- An empty change list preserves the original. A single permitted substitution leaves every unrelated field unchanged.
-- A failed adaptation cannot restore an excluded exercise through fallback.
-- Preview, save and reopen preserve the source version, approved changes and exact workout parameters. Repeated acceptance creates one plan.
+## 3. Rule table
 
-## Scope of the detailed specification
+"Enforced" rules can reject a plan. "Program value" rules set the prescription. "Advisory" rules only add information to the preview. The last column shows what FiFB decided beyond the source.
 
-Sections 1–9 apply to adaptation in Phase 1. Wherever they describe retrieving or ranking multiple programs and guidelines, use the single pinned program and its approved rules instead. Automated retrieval and model selection among multiple programs belong to Phase 2.
+| Rule | Source statement | FiFB value | Use | FiFB's own choice |
+|---|---|---|---|---|
+| R1 Frequency | Novices train 2–3 days a week (ACSM-2009). At least 2 sessions a week enhanced strength (ACSM-2026) | 2 or 3 days | Enforced | None |
+| R2 Rep range | Novice loads of 8–12 RM (ACSM-2009) | Perform 8–12 reps | Program value | Using reps as a target instead of measuring RM |
+| R3 Sets per exercise | 2–3 sets enhanced strength (ACSM-2026) | 3, or 2 when time is short | Program value | When to use 2 or 3 |
+| R4 Weekly minimum | At least 4 weekly sets per muscle group for time-efficient training (IVERSEN-2021) | 4 sets for each group in section 4.2 | Enforced | The groups, the counting method and rejecting plans below 4 |
+| R5 Weekly volume for growth | 10 or more weekly sets enhanced hypertrophy (ACSM-2026) | Show the current total and this reference for `build_muscle` | Advisory | None |
+| R6 Movements | At least one leg press movement, one upper-body pull and one upper-body push (IVERSEN-2021) | Required in every session | Enforced | Requiring them in every session |
+| R7 Order | Large muscle groups and multi-joint exercises first (ACSM-2009) | Fixed slot order, core last | Program value | The exact slot order |
+| R8 Rest | 1–2 minutes between sets in the 6–12 RM zone (ACSM-2009) | 90 seconds | Program value | 90 seconds within the range |
+| R9 Load increase | Increase by 2–10% when the user can exceed the target by 1–2 reps (ACSM-2009) | 2.5% by default, never above 10% | Enforced | 2.5% and the trigger in section 6.2 |
+| R10 Equipment | Machines or free weights may be chosen by goal, availability and preference (IVERSEN-2021). Equipment type did not consistently affect outcomes (ACSM-2026) | Choose by equipment and preference within a slot | Basis for section 5 | Which exercises share a slot |
+| R11 Failure | Training to momentary fatigue did not consistently affect outcomes (ACSM-2026) | Do not ask users to train to failure | Program value | None |
 
-## 1. Product decision
+**RM and reps differ.** An 8–12 RM load is one the user could lift at most 8–12 times. FiFB uses 8–12 reps as a target and does not measure or estimate RM. A user can complete 10 reps with a load that is too light, so the app asks for a challenging weight and relies on progression to adjust it.
 
-FiFB starts with a reviewed workout program, retrieves the evidence and exercise options relevant to that program, and uses an LLM to propose limited adaptations for one user. The server constructs and verifies the final plan. The user reviews the changes before saving.
+**R4 is a FiFB program rule.** It comes from a narrative review about training with limited time. It is not a biological threshold that applies to everyone.
 
-The goal is a feasible, traceable program that respects the user's circumstances. FiFB makes no claim to identify a biologically optimal plan, guarantee safety or replace a qualified professional.
+R10 supports choosing between exercises in the same role. It does not prove that any two exercises are interchangeable.
 
-The target implementation has one plan generation path. Retire template-based greedy selection and hand-weighted exercise scoring from that path, including retries and fallback. Do not give the model legacy scores, generated plans as evidence, or instructions derived from those weights. No training or fine-tuning is required.
+### FiFB policies
 
-### Initial population
+These are product decisions without a scientific source. Label them that way in code, the interface and the report.
 
-Start with healthy adults aged 18 or older who identify as beginners seeking general muscular fitness or muscle growth. Support only schedules, equipment and settings covered by reviewed program versions. Publish the supported combinations with each library release. A frequency accepted by the profile form does not guarantee program coverage.
+- Everything in the last column of the rule table.
+- The order of preference and the order of set and core reductions in section 5.
+- How exercises are assigned to roles and muscle groups.
+- Timing assumptions: 4 seconds per rep, 60 seconds to change exercise and 5 minutes to warm up. Four seconds is the slow end of the 1–2 seconds up and 1–2 seconds down in ACSM-2009.
+- A timed core set lasts 30 seconds.
+- A user who enters more than 3 days is offered the 3-day program.
 
-Require explicit confirmation of scope. Missing eligibility information prompts clarification. Unresolved limitations, injury rehabilitation requests or medical restrictions stop generation and direct the user to qualified guidance. Never infer eligibility from an empty limitations field. Do not ask a model to diagnose or interpret medical free text.
+Store the rules in one TypeScript file, with the source ID and value next to each other. Changing a value requires a new rule version.
 
-## 2. Decision ownership
+## 4. Programs
 
-| Decision | Owner | Constraint |
+### 4.1 Supported users
+
+The first release supports adults aged 18 or older who are beginners and confirm that they have no injury or medical restriction affecting exercise.
+
+| Profile | Result |
+|---|---|
+| `general_fitness`, `build_muscle`, `strength` | Supported by the same beginner programs |
+| `lose_fat` | Same programs, with a notice that FiFB provides strength training and does not predict fat loss |
+| 2 or 3 days | Matching program |
+| 4–7 days | 3-day program as an alternative. The preview says it differs from the requested days, and the button reads "Save 3-day plan" |
+| 1 day | `UNSUPPORTED_FREQUENCY` |
+| Intermediate or advanced | `OUT_OF_SCOPE` until a program for that level is published |
+| Scope not confirmed | `PROFILE_INCOMPLETE` |
+
+All goals use the same beginner programs in this release. The goal changes the explanation and the R5 information, not the prescription. Plans differ by days, time, equipment, preferences, priority muscles and logged results. State this openly in the app and the report. Separate programs per goal can follow later.
+
+Never interpret the free-text `limitations` field or treat an empty field as confirmation. Display it back to the user with the preview.
+
+### 4.2 Program structure
+
+A program has a stable ID, version, title, supported days, rule version and ordered sessions. Each session contains ordered slots. A slot has a role, allowed movement patterns in order, sets, rep range or seconds, rest, and whether it is required.
+
+| Slot | Session A | Session B |
 |---|---|---|
-| Which programs and substitutions are available | Content reviewers | Only published, versioned records |
-| Which options fit this user | TypeScript retrieval service | Explicit eligibility rules in PostgreSQL and application code |
-| Which feasible alternative best reflects preferences | LLM | Select only from supplied options and provide reasons |
-| What the actual plan contains | Server plan builder | Apply permitted changes to the immutable reference version |
-| Whether a proposal can be shown or saved | Independent validator | Recompute all enforceable constraints |
-| Whether to adopt it | User | Explicit acceptance |
+| 1 Legs | squat | single_leg, then squat |
+| 2 Push | horizontal_push | 2 days: horizontal_push. 3 days: vertical_push, then horizontal_push |
+| 3 Pull | vertical_pull, then horizontal_pull | horizontal_pull, then vertical_pull |
+| 4 Hinge | hinge | hinge |
+| 5 Core, optional | core | core |
 
-A preference can distinguish feasible options. It cannot override an exclusion, program requirement or scope restriction. When equally suitable options remain, preserve the original choice or use a stable ordering. Document tie-breaking as a product decision.
+- `full-body-2` runs A and B on Monday and Thursday.
+- `full-body-3` runs A, B and A on Monday, Wednesday and Friday.
 
-## 3. Knowledge base
+Allowing either pull pattern matters. The current templates require a vertical pull, which most home users cannot do.
 
-Keep three collections with shared source records. Use relational keys for identity and retrieval. Versioned JSONB is suitable for nested session definitions if the publishing process checks all nested references.
+R4 counts sets for four groups: legs, chest, back, and glutes with hamstrings. Count each set once, for the group of its slot. A vertical push counts for shoulders, not chest. This is FiFB's estimate of volume, since a squat or row also trains other muscles. The catalogue has no secondary muscles, so arms and shoulders are not checked. The preview must not present these totals as complete muscle volume.
 
-### 3.1 Sources and publication
+### 4.3 Coverage
 
-Each source records its ID, title, author or organization, URL or DOI, publication or revision date when available, retrieval date, precise section or table, population, evidence type, usage rights and review history. Record unknowns explicitly. Block publication when the intended use lacks clearance.
+Simulated on 2026-12-29 against the 64 exercises in [V8](../server/flyway/sql/V8__core_exercise_catalog.sql) for beginners with 60 minutes. This checks equipment and time, not training effect.
 
-Keep the source material, normalized representation and personalized output distinguishable. For each prescribed parameter record whether it came directly from the program, was derived from a cited guideline, or was added as a FiFB policy. A missing value remains unknown until a reviewed mapping resolves it.
-
-Use the lifecycle `draft → reviewed → published → withdrawn`. Publishing freezes the version. Corrections create a new version. Record reviewer identity, qualification, review scope and date. Administrative approval covers data quality only. Require documented exercise-professional review of program mappings, adjustment ranges and substitution rules before public release. This is a proposed FiFB release policy.
-
-### 3.2 Reference programs
-
-Each program version must include
-
-- Stable program ID, version, title, source references, applicable goals, experience, setting and frequency.
-- Ordered sessions, schedule constraints, recovery requirements where specified and the supported planning horizon.
-- Stable slot IDs, original exercise IDs, purpose, order, mandatory status, sets, reps or timed duration, rest and any required effort or loading instructions.
-- Explicit adaptation permissions per slot, permitted alternative IDs and prescriptions, dependencies between changes and applicable evidence or policy IDs.
-- Duration assumptions, progression instructions where supplied and publication status.
-
-Default to preserving every element. A missing permission forbids that change. A required loading instruction, multi-week phase or progression rule that cannot survive preview, storage and workout execution makes the program ineligible until the application supports it. Never silently flatten a phased program into a repeating week.
-
-### 3.3 Exercise catalogue
-
-Use stable FiFB exercise IDs. Record source and external ID, version, active and review status, required equipment, primary and secondary muscles, movement pattern, exercise type, experience suitability and timing assumptions. Distinguish verified bodyweight exercises from unknown equipment.
-
-A replacement is a directed relationship for a specific slot. Record the permitted replacement, its purpose, equipment, applicable population, replacement prescription and rationale. Shared muscles or a shared movement pattern alone cannot authorize a substitution. Never assume equivalent loads or transfer reps to timed exercises automatically.
-
-### 3.4 Training guidelines
-
-Each guideline includes an ID and version, source locator, population, training outcome, summary, applicability conditions and intended use. Separate research findings, professional guidance, FiFB policies and user preferences.
-
-Classify each rule as an enforceable constraint or advisory context. An enforceable rule must define its units, scope, calculation, missing-data behavior and tests. A population-level finding does not automatically establish an individual minimum, maximum or safety threshold. Conflicting mandatory rules block publication or generation until resolved.
-
-### 3.5 Initial source review queue
-
-| Candidate | Intended use | Review required |
+| Equipment | Current templates | New programs |
 |---|---|---|
-| [ACSM position stand on resistance training in healthy adults](https://pubmed.ncbi.nlm.nih.gov/41843416/) | Evidence on training variables and outcomes | Check population, outcome and full context before encoding a rule |
-| [ACE resistance training workouts for beginners](https://www.acefitness.org/resources/everyone/blog/8650/resistance-training-workouts-for-beginners/) | Candidate practical program material | Verify completeness, adaptation rights and slot mappings |
-| [ACE exercise library](https://www.acefitness.org/resources/everyone/exercise-library/) | Cross-check exercise metadata | Review individual entries and reuse terms |
-| [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) | Catalogue identifiers and seed data | Verify the pinned snapshot, metadata and separate media rights |
+| Full gym | Yes | Yes |
+| Dumbbells | No | Yes |
+| Dumbbells and bench | No | Yes |
+| Dumbbells, bench and bands | No | Yes |
+| Dumbbells, bench and pull-up bar | No | Yes |
+| Bands and pull-up bar | No | Yes |
+| Barbell, rack and bench | No | Yes |
+| Bands only | No | No, no pull exercise |
+| No equipment | No | No, no pull exercise |
 
-These links are a review queue. Inclusion grants no publication approval. A catalogue entry cannot establish the effectiveness of a program. A general guideline cannot establish that its authors endorsed a FiFB adaptation.
+Add `Suspended_Row` (suspension straps) and `Inverted_Row` (barbell and rack) from the same pinned Free Exercise DB snapshot. Both are listed there as beginner exercises. Users with no equipment or only bands receive `NO_MATCH` with a suggestion to add a pull-up bar with bands, straps or dumbbells.
 
-## 4. Generation workflow
+## 5. Generation
 
 ```mermaid
 flowchart TD
-    A[Profile, preferences and history] --> B{Within supported scope?}
-    B -->|No| C[Explain missing input or unsupported scope]
-    B -->|Yes| D[Retrieve published programs and applicable guidelines]
-    D --> E[Build eligible options for each slot]
-    E --> F{Any feasible program?}
-    F -->|No| G[Return no matching program]
-    F -->|Yes| H[LLM selects a program and proposes changes]
-    H --> I[Server applies changes and validates entire plan]
-    I -->|Valid| J[Save pending proposal and show preview]
-    I -->|Invalid| K[Repair once or evaluate unchanged reference]
-    K --> L{Passes the same validator?}
-    L -->|No| G
-    L -->|Yes| J
-    J --> M{User decision}
-    M -->|Dismiss| N[Close proposal]
-    M -->|Accept| O[Revalidate saved snapshot and persist atomically]
+    A[Profile] --> B{In scope?}
+    B -->|No| X[Return a problem code and what to change]
+    B -->|Yes| C[Load the published program]
+    C --> D[Remove exercises that break a hard constraint]
+    D --> E{Every required slot has an option?}
+    E -->|No| X
+    E -->|Yes| F[Take the next set and core configuration]
+    F --> G{Any combination fits the time?}
+    G -->|No, more configurations| F
+    G -->|No, none left| X
+    G -->|Yes| H[Choose the fitting combination by order of preference]
+    H --> I[Validate the whole week]
+    I -->|Invalid| X
+    I -->|Valid| J[Save and preview]
 ```
 
-### 4.1 Snapshot and retrieval
+### 5.1 Hard constraints
 
-1. Read the authenticated profile, eligibility confirmation, goal, experience, location, available equipment, frequency, time budget, priority muscles, preferences and exclusions. Distinguish omitted information from an explicitly empty list.
-2. Summarize completed workouts and explicit feedback over a documented window. Mark missing history as unknown. Recent repetition alone never penalizes an exercise. A skipped set alone does not establish dislike or excessive difficulty.
-3. Filter published programs by population, goal, experience, frequency, setting and representability. Retrieve applicable guidelines by population, goal and program tags. SQL filtering is sufficient for the initial version.
-4. For every slot, consider the original exercise and explicitly approved alternatives. Remove inactive, unreviewed, excluded, under-specified or incompatible options. A missing mandatory slot eliminates that program. Check combinations for schedule and time feasibility.
-5. Prefer direct matches, then programs requiring fewer mandatory edits. Break remaining ties using stable IDs. Limit the context to a documented number of feasible versions. Never expand eligibility to fill the candidate list.
+Keep exercises that are active, approved, within the user's difficulty level and equipment, and not disliked or excluded. Unknown equipment is not bodyweight. Do not repeat an exercise in one session.
 
-Read a consistent snapshot in a short transaction. Release database locks before calling an external provider. Recheck relevant versions before saving a pending proposal. Discard stale results.
+### 5.2 Session time
 
-### 4.2 Model contract
+Seconds = warm-up + sum of (sets × work + (sets − 1) × rest) + (exercises − 1) × change time.
 
-Send only the allowed profile fields, history summary, eligible program versions, permitted option IDs per slot, applicable guidelines and their IDs. Obtain explicit consent before sending personal context to an external provider. Exclude names, email, account IDs, tokens, raw notes and medical text. Without consent, skip the external call and evaluate an unchanged eligible reference.
+Work is 12 reps × 4 seconds, or the timed target. Double it for exercises done one side at a time.
 
-The model returns a strict Zod-validated change list. It can choose one supplied program and select a predefined option for each changed slot. Scheduling and prescription changes require server-defined options too. No arbitrary SQL, URLs, exercises, numbers or full replacement plans are accepted.
+Try these configurations in order. Use the same one for the whole week.
 
-Illustrative response using fictional IDs
+| Order | Configuration | Session time for beginner exercises in V8 |
+|---|---|---|
+| 1 | 3 sets with core | 35–43 minutes |
+| 2 | 3 sets without core | 30–37 minutes |
+| 3 | 2 sets with core | 24–29 minutes |
+| 4 | 2 sets without core | 20–25 minutes |
 
-```json
-{
-  "programId": "home-a",
-  "programVersion": 3,
-  "changes": [
-    {
-      "slotId": "day1-push",
-      "optionId": "bench-press-approved",
-      "reasonCode": "USER_EXCLUSION",
-      "evidenceIds": ["mapping-42"]
-    }
-  ]
-}
-```
+This order protects the sets of the required slots before the optional core slot. It is a FiFB policy. Every configuration reaches the R4 minimum.
 
-Reject unknown keys, duplicate slot changes, cross-program options, unsupported reason codes and ungrounded evidence IDs. An empty change list is valid when the original fits. The server resolves each option to an exact exercise and prescription, derives the before/after diff and renders explanations from verified facts. A preference-based reason must refer to an actual preference. Do not describe a user preference as a scientific finding.
+### 5.3 Search
 
-### 4.3 Worked example
+For each configuration, search combinations of exercises that fit the session time. Choose only among combinations that fit, comparing them in this order and stopping at the first difference:
 
-A beginner requests three home sessions of up to 45 minutes, has dumbbells and a bench, and excludes push-ups. A candidate program includes a horizontal push slot. Its published mapping explicitly permits a dumbbell bench press with a reviewed prescription.
+1. More exercises the user marked as liked.
+2. More exercises that target a priority muscle.
+3. More exercises kept from the same slot of the user's latest accepted plan, so the routine stays stable.
+4. Earlier movement patterns in the slot order.
+5. The fixed default order stored in the program version. Never use random UUID order.
 
-The server removes push-ups from selectable options. The model can select the approved replacement. The server checks the complete week and recalculates session time. The preview explains that the original exercise was excluded and identifies the program mapping that permits the replacement. It makes no claim that one exercise is universally superior.
+Return `TIME_BUDGET` with the shortest possible time only when no configuration has a fitting combination. Choosing a preferred exercise first and checking time afterwards is not allowed, because it can reject a user who has a valid plan. For example, with 2 sets and no core, a session with a liked one-arm row takes 22 minutes, while the same session with a two-arm row takes about 20.5.
 
-Without the bench, the approved mapping, or a feasible time budget, the server must find another authorized option or program. If none exists, return no match. Never invent a substitute.
+A depth-first search that stops when the minimum remaining time exceeds the budget is enough. Each session has at most five slots. No solver or separate service is needed.
 
-## 5. Independent validation and recovery
+### 5.4 Validation
 
-Run the same validator on model proposals, repaired responses, unchanged references and saved proposals at acceptance.
+Recompute R1, R4 and R6, equipment, exclusions, duplicates and session time from the finished plan. Validation does not reuse results from the search.
 
-| Check | Required behavior |
+A recent workout or a single "hard" rating never changes the plan by itself. "Hard" affects progression and lets the user request a swap.
+
+## 6. During a workout
+
+### 6.1 Replacing an exercise
+
+Use the hard constraints and order of preference from section 5, limited to the slot. The change applies to the current session only, so it does not alter the weekly totals of the saved plan.
+
+- Never offer the current exercise or another exercise already in the session.
+- Prefer the same movement pattern. Offer another pattern allowed by the slot only when none fits, and tell the user that the movement changes.
+- Check the time left using the formula in section 5.2 and the sets not yet logged in each slot.
+- Keep the slot's sets, rep range and rest. Clear the target weight, because loads do not transfer between exercises.
+- Switch between reps and a timed target only in the core slot.
+- For `too_hard`, offer exercises with a lower difficulty. Beginners already receive only the lowest level, so when none exists, offer other exercises in the slot, suggest a lighter load, and do not claim that they are easier.
+- In a plan the user created, use the exercise's own movement pattern and keep the user's prescription.
+
+This replaces the scoring still used by [adaptive-session.service.ts](../server/src/modules/recommendations/adaptive-session.service.ts).
+
+### 6.2 Next target
+
+Check the last completed workout against these conditions in order. Apply the first match only.
+
+| Order | Condition | Suggestion |
+|---|---|---|
+| 1 | Fewer sets than prescribed, or different loads across sets | Keep the target. Never increase |
+| 2 | Rated hard, or any set below 8 reps | Keep or slightly reduce the load |
+| 3 | Bodyweight exercise with no added load | Add reps up to 15, then keep the target |
+| 4 | Every set reached 12 reps, in two workouts in a row at the same load or in one rated easy | Increase the load by 2.5% and return to 8 reps |
+| 5 | Anything else | Keep the load and add reps |
+
+The 2–10% limit comes from R9. The 12-rep trigger, two workouts, the easy rating and the return to 8 reps are FiFB policies. If the next available weight is more than 10% heavier, keep the load and continue adding reps. The user confirms every change.
+
+Apply this table only to items with a rep range. For an item with a single rep target, which includes plans made before this release, suggest a load increase only when every prescribed set exceeds the target by at least 2 reps and the workout is not rated hard. Keep the user's rep target.
+
+### 6.3 Defects to fix with this work
+
+From the [independent review](FiFB_Independent_Review_2026-12-28.md):
+
+- **#10** A retired exercise in a saved plan can be started but not logged or replaced.
+- **#11** A load increase can be accepted after its exercise is retired.
+- **#15** Two slots with the same exercise share logged sets.
+- **#31** Time already used is subtracted more than once for repeated exercises.
+
+## 7. Data and API
+
+### Database
+
+Add a new Flyway migration. Leave V1–V8 and saved user plans unchanged.
+
+- `program_versions`: program ID and version as the key, title, days, rule version, content as JSONB, status (`draft`, `published`, `withdrawn`) and timestamps. A published version cannot be edited.
+- `workout_plan_items.reps_max` and `workout_plan_items.slot_role`, both nullable. When `reps_max` is set, `reps` is the low end of the range. Existing rows keep their meaning.
+- `session_exercise_logs.planned_item_id`, nullable. It holds the slot ID from the session snapshot, which stays the same after a replacement. Older logs without it are matched by exercise.
+- `recommendation_exercises.is_unilateral`, used for session time. Bodyweight is derived from the equipment.
+- A scope confirmation field on the training profile.
+- The two exercises in section 4.3 and a `suspension straps` equipment record.
+
+Store the program ID and version in `recommendation_runs.input`. `saved_plan_id` already links the run to the plan, so the plan needs no extra column.
+
+Session snapshots copy every column of a plan item, so new columns are kept when a workout starts or resumes. The other places must be changed explicitly:
+
+| Place | Change |
 |---|---|
-| Identity | Verify every program, slot, exercise, option and evidence reference against the supplied set and current publication state |
-| Prescription | Require positive sets, valid rest and exactly one applicable target, reps or duration in seconds. Enforce authorized option values |
-| Profile | Recheck scope, exclusions, experience, location, equipment and explicit availability |
-| Schedule | Verify distinct weekdays, session count, order and applicable recovery constraints |
-| Integrity | Preserve mandatory slots, dependencies, permitted order, progression and program-specific limits |
-| Weekly workload | Recompute applicable volume and frequency using the published counting method, including how secondary muscles are treated |
-| Duration | Recalculate each session using the actual prescription and documented assumptions |
-| Explanation | Derive changes from the constructed plan and check every reason against profile facts and applicable mappings |
+| Plan create and update API | Accept and return `repsMax` and `slotRole` |
+| Flutter plan editor | Keep both fields when saving. The editor sends all items again and the server replaces them, so a missing field would be lost |
+| Flutter live workout | Show the rep range, send `plannedItemId`, and group logged sets by slot |
+| Set creation API | Check that `plannedItemId` belongs to the session and matches the exercise |
+| Progression | Read the rep range from the slot |
 
-Estimate session seconds as the sum of active work, prescribed rest intervals, transitions and explicitly included warm-up or cooldown allowances. For rep-based work use sets × reps × documented seconds per rep. For timed work use sets × target seconds. Count rests where prescribed. Compare unrounded seconds against the budget and round only for display. Reject unsupported timing structures or missing required assumptions. Label estimates as approximate.
+Reuse `recommendation_runs`, `recommendation_feedback` and `user_exercise_preferences`. Stop using `estimated_minutes`. Remove `recommendation_templates` only after the admin screens use `program_versions`.
 
-On invalid output allow at most one repair with structured errors and the same candidate set. On timeout, refusal or failed repair, validate an unchanged retrieved program. An unchanged program containing an excluded exercise must fail. If no valid result remains, return a specific failure reason. Never invoke unconstrained generation or the retired scoring engine.
+Before publishing, check the 64 seeded classifications and mark the unilateral exercises. The classifications are marked approved without a reviewer, and some need correction. For example, Cable Deadlifts targets quadriceps.
 
-## 6. API, preview and persistence
+### API
 
-Preserve the existing authenticated recommendation routes, response envelopes and ownership checks. Verify Flutter `/api/v1` routes and preserve the prefix and role checks in the Express routers. Recommendation and adaptive session routes remain v1 only. Route names below are relative to the existing API prefix.
+Keep the current routes, ownership checks and response envelope. Update [api.md](Design/features/recommendations/api.md) with the implementation.
 
-| Operation | Behavior |
+| Route | Behavior |
 |---|---|
-| `POST /recommendations` | Generate a preview without creating a workout plan |
-| `POST /recommendations/:id/accept` | Validate the saved proposal and create exactly one private workout plan |
-| `POST /recommendations/:id/dismiss` | Close a pending proposal without changing any workout plan |
+| `POST /recommendations` | Return a preview without creating a plan |
+| `POST /recommendations/:id/accept` | Lock the run, generate again and compare. Save only if the plan is identical. Repeated requests return the same `planId` |
+| `POST /recommendations/:id/dismiss` | Close the preview |
 
-Preserve `runId`, `plan`, `plan.schedule`, `plan.items` and `selections` with existing field names. Add reference title and version, source links, session estimates, changes, reasons, assumptions and generation mode. Show sets, reps or timed duration and rest. Flutter should display the server session total to avoid summing rounded exercise times.
+The Flutter profile form accepts 15 minutes or more. Show there that a FiFB plan currently needs at least about 21 minutes, so users do not learn this only from an error.
 
-For unsuccessful generation preserve `problem` and add a stable code such as `PROFILE_INCOMPLETE`, `OUT_OF_SCOPE`, `NO_MATCH` or `GENERATION_UNAVAILABLE`. Do not expose an actionable plan or allow acceptance of failed runs.
+Generation is deterministic, so the existing recompute-and-compare check still works. Add to the preview: program title and version, rep range, sets, rest, session minutes, a reason for each exercise, the rules used with source links, and notices. When there is no plan, keep `problem` and add `code`: `PROFILE_INCOMPLETE`, `OUT_OF_SCOPE`, `UNSUPPORTED_FREQUENCY`, `NO_MATCH` or `TIME_BUDGET`.
 
-Store the minimum replayable input snapshot, eligible option references, knowledge and policy versions, model and prompt versions when used, validated output, change list, validation outcome, fallback reason, user decision and saved plan ID. Restrict snapshot access and define retention before release.
+### Wording in the app
 
-At acceptance, lock the user-owned plan run. Return the existing plan ID on a repeated successful request. Reject dismissed or stale proposals. Recheck relevant input versions and validate the saved plan against current data. If invalid, request a new preview. Never call the LLM or silently edit the proposal at acceptance. Insert the exact previewed plan and mark the run accepted in one transaction. Concurrent accept and dismiss requests must resolve to one consistent decision.
+- Use "Built from published training guidelines" with a link to the sources.
+- Do not use "expert approved", "scientifically optimal" or "safe for you".
+- Separate guideline reasons from personal ones. For example: "3 sets: ACSM 2026" and "Dumbbell Bench Press: you have no barbell".
 
-## 7. Replacement and rollout
+## 8. Optional LLM features
 
-1. Publish a reviewed pilot library and a coverage matrix. Add schema changes through new Flyway migrations. Preserve applied migrations and existing user plans.
-2. Build retrieval, plan construction and validation first. Verify an unchanged reference can pass end to end without a model.
-3. Add bounded model adaptation, source display and failure handling. Test against fixed provider responses and real provider samples with synthetic profiles.
-4. Switch plan generation and acceptance together. Require a fresh preview for pending legacy plan runs. Preserve previously accepted plans and repeat-accept behavior.
-5. Remove obsolete scoring, template generation and related admin dependencies after checking shared callers. Do not delete shared catalogue, feedback or session functionality. Review live substitution and progression separately before claiming professional grounding for either feature.
+Build these only after sections 4–7 work without an LLM.
 
-If a release must be disabled, serve only validated unchanged references or report unavailability. No legacy engine is required in production. Historical comparisons may use a frozen offline revision.
+- **Preferences.** Convert a sentence such as "I prefer machines" into structured preferences. Validate the result with Zod and let the user confirm it before it is saved.
+- **Explanations.** Reword facts the server already produced. The model may cite only the source IDs it receives.
 
-## 8. Verification and release gates
+Ask for consent before sending profile data to a provider. Exclude names, email, account IDs, limitations and notes. If the model fails or the user declines, the app shows the standard text and the same plan.
 
-| Scenario | Expected result |
+## 9. Delivery
+
+| Step | Work | Done when |
+|---|---|---|
+| 1 | Rule file, classification check, migration | Every value has a source or policy label. Flyway migrate and validate pass on an isolated database |
+| 2 | Generator and validator | Unit tests cover section 10 |
+| 3 | API and Flutter preview | A plan can be previewed, saved, reopened and performed with its rep range |
+| 4 | Replacement, progression and the four defects | No scoring remains in the recommendation module |
+| 5 | Evaluation | Results reported against thresholds set in advance |
+| 6 | LLM features, if time allows | Turning them off does not change any plan |
+
+Replace generation and acceptance in one release. Pending previews from the old rule version must be refreshed. Keep the old scoring in a Git tag for comparison only.
+
+## 10. Tests and evaluation
+
+### Acceptance tests
+
+- Each row in section 4.3 gives the listed result.
+- The same input always gives the same plan, regardless of database order.
+- A liked exercise is chosen when allowed. An excluded exercise never appears, including after a replacement.
+- Each configuration in section 5.2 is used at a suitable budget and meets R4.
+- With dumbbells, a bench, 21 minutes and a liked one-arm row, the user still receives a plan. `TIME_BUDGET` appears only when an exhaustive check finds no fitting combination.
+- The validator rejects a plan with a missing pull, too few weekly sets or unavailable equipment.
+- Replacing an exercise keeps sets, rep range, rest and slot. Logged sets stay with their slot.
+- Editing a saved plan in Flutter keeps its rep ranges and slot roles.
+- Each row in section 6.2 is tested, including 12 reps in every set with a hard rating, which never increases the load.
+- Changing data unrelated to the plan, such as a workout note, does not change the result.
+- Every reason shown matches the profile and the rule that caused it.
+- Two simultaneous accepts create one plan. A dismissed or outdated preview cannot be accepted.
+- Every value shown as guideline-based links to a source in section 2.
+
+### Comparison
+
+Use 30–40 fixed profiles covering equipment, time, exclusions, preferences and unsupported cases. Write the expected outcome for each profile before running the comparison. Compare three versions: the old scoring, the new rules with a preferred-first choice, and the new rules with the search in section 5.3. Add LLM preferences if step 6 is built.
+
+| Measure | Question |
 |---|---|
-| Eligible original already fits | Zero edits accepted with source attribution |
-| Excluded exercise has one approved replacement | Exact authorized substitution and matching explanation |
-| Required slot lacks options | Candidate rejected before model invocation |
-| Model invents a citation or changes a mandatory slot | Reject, repair at most once, then validate fallback |
-| Individually valid edits exceed the total time budget | Reject the combined plan |
-| Scope is unclear or profile incomplete | No external call and no actionable plan |
-| External processing declined | No data sent externally |
-| Source withdrawn or relevant profile changed after preview | Acceptance blocked and refresh requested |
-| Two simultaneous accepts | One plan ID and one stored plan |
-| Dismiss followed by accept | No plan created |
-| Provider unavailable | Valid unchanged reference or explicit failure |
+| Constraint violations | Does any plan break a hard constraint? |
+| Rule compliance | How many plans meet R1, R4 and R6? |
+| Coverage | How many supported profiles receive a plan? |
+| False rejections | How many users are refused although a valid plan exists? |
+| Preference satisfaction | How often is a feasible liked exercise or priority muscle used? |
+| Usability | Can 10–15 test users understand the reason for their plan? |
 
-Release requires all deterministic contract and integrity tests to pass, no known hard-constraint violations in displayed test proposals, traceable published sources for every program and change, and documented independent review of representative outputs. Exercise the server TypeScript typecheck and relevant Jest suites, Flutter analysis and tests, and Flyway migrate and validate in an isolated database for schema changes.
+A simulation on 2026-12-29 covered 7 equipment sets, 2 or 3 days, 15–60 minutes and at most one liked exercise. Preferred-first choice wrongly refused 370 of 14,640 feasible cases (2.5%), all at 21–23 minutes. The search refuses none by design. Report it as a correctness fix with a small effect, and include short sessions in the fixed profiles.
 
-Compare unchanged retrieval, deterministic adaptation and LLM adaptation on the same profile matrix. Include sparse equipment, missing history, exclusions, unsupported profiles and repeated runs. Report raw and post-validation violation rates separately, coverage, false refusals, program fidelity, preference satisfaction, source accuracy, repair rate, latency and cost. Use an independent professional rubric for exercise quality. Set evaluation thresholds before running the comparison.
+These measures show software quality and agreement with the cited rules. They do not show muscle or strength gains. Without professional review, state this limit in the report.
 
-User acceptance and adherence are separate outcomes. Passing software validation does not demonstrate long-term effectiveness or clinical safety.
+## 11. Related documents
 
-## 9. Decisions required before public release
-
-- Which specific program versions have documented usage rights and qualified review?
-- Which goals, equipment combinations and schedules have adequate verified coverage?
-- Which timing assumptions, workload calculations and adaptation options are approved for each version?
-- Which model, consent flow, retention period and operating limits meet the evaluation criteria?
-
-Until these decisions are recorded, use synthetic fixtures for development and label demonstrations accordingly.
+- [Workout_Routine_Sources.md](Workout_Routine_Sources.md) is background research. Its import workflow and pilot program choice no longer apply.
+- [FiFB_Final_Development_Plan.md](FiFB_Final_Development_Plan.md) sections 3.3, 6 and 13.2 and the [GR2 report](<Report GR2/GR2_Research_Direction_Report.md>) sections 2.3 and 3.2.3 still describe scoring weights or expert feedback. Update them to match this specification.
+- [Current recommendation design](Design/features/recommendations/spec.md) describes the implemented version until the new one is released.
