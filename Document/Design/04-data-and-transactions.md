@@ -1,38 +1,29 @@
 # 04. Dữ liệu, transaction và trạng thái dùng chung
 
-Bảng dữ liệu, các transaction và trạng thái dùng chung của server.
+Phần dùng chung của tầng dữ liệu. Cột, ràng buộc và transaction của từng tính năng nằm trong `features/<tính năng>/data.md`.
 
-## 1. Dữ liệu theo feature
+## 1. Dữ liệu theo tính năng
 
-| Feature | Bảng chính |
+| Tính năng | Bảng sở hữu |
 |---|---|
-| Auth, users | `app_users`; session và token nằm ở Redis |
-| Training profile | `user_training_profiles`, `user_available_equipments`, `user_priority_muscles`, `user_exercise_preferences` |
-| Exercises, taxonomy | `exercises`, `body_parts`, `equipments`, `muscles` và 3 bảng nối |
-| Favorites | `favorite_exercises` |
-| Workout plans | `workout_plans`, `workout_plan_items` |
-| Workout sessions | `workout_sessions`, `session_exercise_logs` |
-| Recommendations | `recommendation_exercises`, `recommendation_templates`, `recommendation_runs`, `recommendation_feedback` |
-| Trainer | `trainer_profiles`, chỉ được ghi khi đăng ký với role `trainer` |
-| Vận hành | `notifications`, `audit_logs` |
+| [Đăng ký, đăng nhập và khôi phục phiên](features/auth/data.md) | `trainer_profiles` |
+| [Tài khoản và thông tin cá nhân](features/users/data.md) | `app_users` |
+| [Khai báo hồ sơ tập luyện](features/trainingProfiles/data.md) | `user_training_profiles`, `user_available_equipments`, `user_priority_muscles`, `user_exercise_preferences` |
+| [Danh mục dụng cụ, bộ phận và nhóm cơ](features/exerciseTaxonomy/data.md) | `body_parts`, `equipments`, `muscles` |
+| [Thư viện bài tập và duyệt bài](features/exercises/data.md) | `exercises`, `exercise_body_parts`, `exercise_equipments`, `exercise_muscles` |
+| [Đánh dấu bài tập yêu thích](features/favorites/data.md) | `favorite_exercises` |
+| [Soạn lịch tập và xem buổi hôm nay](features/workoutPlans/data.md) | `workout_plans`, `workout_plan_items` |
+| [Tập trực tiếp, lưu set, phục hồi và thống kê](features/workoutSessions/data.md) | `workout_sessions`, `session_exercise_logs` |
+| [Gợi ý lịch, đổi bài và điều chỉnh mức tập](features/recommendations/data.md) | `recommendation_exercises`, `recommendation_templates`, `recommendation_runs`, `recommendation_feedback` |
+| [Thông báo trong ứng dụng và số chưa đọc](features/notifications/data.md) | `notifications` |
+| [Nhật ký thao tác quản trị](features/audit/data.md) | `audit_logs` |
+| [Gửi email và tra kết quả gửi](features/emailDeliveries/data.md) | Không có; lưu trong process |
+| [Admin](features/admin/spec.md) | Không có; dùng bảng của users, audit |
 | Giữ trong database, server không còn dùng | `trainer_certificates`, `trainer_reviews`, `trainer_connection_requests`, `user_trainer_connections`, `chat_messages` |
 
-## 2. Danh sách transaction
+## 2. Quy tắc transaction
 
 Mọi câu SQL trong callback phải chạy bằng biến client của transaction.
-
-| Feature | Hàm | Các bước phải cùng thành công hoặc cùng hủy |
-|---|---|---|
-| Auth | `register` | Kiểm tra email, tạo user, tạo trainer profile nếu có |
-| Auth | `login`, `refresh`, `logout`, `verifyEmail`, `requestPasswordReset`, `resetPassword`, `changePassword` | Đọc/ghi user; phần session/token nằm ở Redis, xem mục 3 |
-| Users | `updateUserStatus` | Đổi trạng thái, audit, notification |
-| Training profile | `save` | Khóa user, kiểm tra ID, thay toàn bộ 4 bảng, đọc lại |
-| Exercises | `createExercise`, `updateExercise`, `reviewExercise` | Exercise, bảng nối, audit, notification |
-| Favorites | `addFavorite` | Kiểm tra bài active, thêm favorite |
-| Workout plans | `create`, `update` | Plan, items, kiểm tra lịch |
-| Workout sessions | `create`, `addLog`, `changeLog` | Khóa, kiểm tra gửi trùng, ghi |
-| Recommendations | `reviewTemplate`, `preview`, `dismiss`, `accept` | Khóa run, tính lại, tạo plan, đánh dấu accepted |
-| Điều chỉnh buổi tập | `substitution`, `feedback`, `suggestion`, `accept` | Khóa session, tính lại, ghi snapshot và run |
 
 ### Bốn chỗ rủi ro nhất
 
@@ -62,12 +53,4 @@ Các hàm này có client mặc định. Quên truyền client thì **không bá
 
 ## 4. Chống gửi trùng
 
-Flutter gửi lại nguyên request khi mất mạng, nên các bước sau không được đổi thứ tự:
-
-1. **Tạo session:** `pg_advisory_xact_lock` theo `userId:clientOperationId` → tìm bản ghi cũ → so nội dung → tạo mới.
-2. **Thêm set:** khóa session bằng `FOR UPDATE` → tìm `clientOperationId` cũ → **sau đó** mới kiểm tra session đã hoàn thành chưa. Nhờ vậy gửi lại một set cũ vẫn thành công sau khi buổi tập kết thúc.
-3. **Accept recommendation:** khóa run bằng `FOR UPDATE` → nếu đã accept thì trả `planId` cũ → tính lại và so sánh → tạo plan.
-
-## 5. Socket.IO
-
-Socket chỉ còn đẩy `notification:new` và `notification:count`. `publishNotification` trong `notifications.repository` chạy sau khi transaction commit và gọi `emitters`, `emitters` lấy `io` từ `socket/index`. `socket/index` import `usersRepository` và hàm JWT; hai file này không được import ngược lại notifications để tránh vòng.
+Flutter gửi lại nguyên request khi mất mạng. Thứ tự bước bắt buộc nằm ở [workoutSessions](features/workoutSessions/data.md#chống-gửi-trùng) và [recommendations](features/recommendations/data.md#chống-gửi-trùng).

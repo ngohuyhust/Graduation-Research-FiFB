@@ -5,7 +5,7 @@ import { errorHandler } from "../src/middlewares/errorHandler";
 import * as jwtService from "../src/modules/auth/jwt.service";
 import { exercisesRoutes } from "../src/modules/exercises/exercises.routes";
 import { mockClient, selectResult } from "./database.fixtures";
-import { addTaxonomyFilter } from "../src/modules/exercises/exercises.repository";
+import { addTaxonomyFilter, replaceMappings } from "../src/modules/exercises/exercises.repository";
 
 describe("exercise taxonomy query scope", () => {
   test.each(["target", "secondary"])("keeps the %s muscle role inside its EXISTS subquery", (role) => {
@@ -24,6 +24,36 @@ describe("exercise taxonomy query scope", () => {
       `EXISTS (SELECT 1 FROM exercise_muscles x JOIN muscles n ON n.id = x.muscle_id WHERE x.exercise_id = e.id AND n.name ILIKE $1 AND x.muscle_role = '${role}')`,
     ]);
     expect(values).toEqual(["%lats%"]);
+  });
+});
+
+describe("exercise mapping replacement", () => {
+  const mappings = [
+    ["bodyPartIds", "exercise_body_parts", ""],
+    ["equipmentIds", "exercise_equipments", ""],
+    ["targetMuscleIds", "exercise_muscles", "'target'"],
+    ["secondaryMuscleIds", "exercise_muscles", "'secondary'"],
+  ] as const;
+
+  test.each(mappings)("%s replaces only its own mappings", async (field, table, role) => {
+    const query = jest.fn().mockResolvedValue(selectResult([]));
+    await replaceMappings(mockClient(query), "exercise-id", { [field]: ["new-id"] });
+    expect(query).toHaveBeenCalledTimes(2);
+    const [[remove, removeValues], [insert, insertValues]] = query.mock.calls;
+    expect(remove).toContain(`DELETE FROM ${table} WHERE exercise_id = $1`);
+    expect(remove).toContain(role && `AND muscle_role = ${role}`);
+    expect(removeValues).toEqual(["exercise-id"]);
+    expect(insert).toContain(`INSERT INTO ${table} VALUES`);
+    expect(insert).toContain(role);
+    expect(insertValues).toEqual(["exercise-id", "new-id"]);
+  });
+
+  test.each(mappings)("an empty %s clears only its own mappings", async (field, table, role) => {
+    const query = jest.fn().mockResolvedValue(selectResult([]));
+    await replaceMappings(mockClient(query), "exercise-id", { [field]: [] });
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0][0]).toContain(`DELETE FROM ${table} `);
+    expect(query.mock.calls[0][0]).toContain(role);
   });
 });
 
